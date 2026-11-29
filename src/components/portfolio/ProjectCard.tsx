@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { evidenceFor, EVIDENCE_LABEL } from "@/lib/portfolio-evidence";
 import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { Link } from "@tanstack/react-router";
 import ProjectVisual from "./ProjectVisual";
@@ -49,6 +50,7 @@ export default function ProjectCard({ p, index = 0, size = "md", className = "" 
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className="pc-name">{p.name}</h3>
+              <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{EVIDENCE_LABEL[evidenceFor(p.name).status]}</p>
               <ClaimGate id="portfolio-urls"><p className="pc-url">{p.url}</p></ClaimGate>
             </div>
             <span className="pc-arrow"><ArrowUpRight className="h-4 w-4" /></span>

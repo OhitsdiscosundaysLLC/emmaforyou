@@ -1,5 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts, useRouterState, redirect } from "@tanstack/react-router";
 import { isKnownRoute, liveConfig } from "../lib/live-config";
+import { currentHost, legacyRedirect } from "../lib/host-redirect";
 import { useEffect } from "react";
 import { I18nProvider } from "../lib/i18n";
 import { installClickTracking, track } from "../lib/analytics";
@@ -28,6 +29,12 @@ export const Route = createRootRoute({
   // published settings (so pageHead() server-renders SEO overrides) and answers live redirects
   // with a real HTTP 301/302. Redirects never apply to an address that has its own route.
   beforeLoad: async ({ location }) => {
+    // Old published address (emmaforyou.lovable.app) → same path on the canonical domain, permanently.
+    const legacy = legacyRedirect(await currentHost(), location.pathname, location.searchStr ?? "");
+    if (legacy) {
+      if (typeof window !== "undefined") { window.location.replace(legacy); return; }
+      throw redirect({ href: legacy, statusCode: 301 });
+    }
     if (location.pathname.startsWith("/api/")) return;
     let cfg; try { cfg = await liveConfig(); } catch { return; }
     const path = location.pathname.replace(/\/$/, "") || "/";

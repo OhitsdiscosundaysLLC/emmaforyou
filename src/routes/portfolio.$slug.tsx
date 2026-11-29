@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { evidenceFor, EVIDENCE_LABEL } from "@/lib/portfolio-evidence";
 import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { KineticText } from "@/components/future/Kinetic";
 import { motion } from "framer-motion";
@@ -99,6 +100,7 @@ function CaseStudyPage() {
               <div>
                 <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="hero-kicker"><span className="hero-kicker-dot" aria-hidden="true" />{featured?.niche ?? p.category}</motion.p>
                 <h1 className="hero-ink-title"><KineticText text={p.name} /></h1>
+                <p className="mt-3 inline-block rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-[#b3b8dc]">{EVIDENCE_LABEL[evidenceFor(p.name).status]}</p>
                 <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12 }} className="hero-ink-sub">{p.desc}</motion.p>
               </div>
               <motion.dl initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }} className="svc-facts">
@@ -133,7 +135,7 @@ function CaseStudyPage() {
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{p.desc}</p>
               {featured && <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{featured.desc}</p>}
 
-              {social && (
+              <ClaimGate id="portfolio-social">{social && (
                 <div className="mt-12">
                   <h3 className="font-display text-xl font-semibold">Social media: before and after</h3>
                   <div className="mt-4 grid grid-cols-[1fr_auto_1fr] gap-3">
@@ -142,7 +144,7 @@ function CaseStudyPage() {
                     <div className="pf-social-col is-after"><span className="text-xs text-[color:var(--emma-violet)]">After</span><p className="mt-1 text-sm font-medium">{social.after}</p></div>
                   </div>
                 </div>
-              )}
+              )}</ClaimGate>
             </motion.div>
 
             <motion.aside {...reveal} className="space-y-5">

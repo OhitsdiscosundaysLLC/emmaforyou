@@ -9,6 +9,7 @@ import Footer from "../components/Footer";
 import ProjectCard from "../components/portfolio/ProjectCard";
 import ClientWall from "../components/portfolio/ClientWall";
 import { useSettings } from "@/lib/site-settings";
+import { useClaim } from "@/lib/claims";
 import { liveProjects } from "@/lib/portfolio-live";
 import { ADS, AUTOMATIONS, FEATURED, PROJECTS, SOCIAL_BEFORE_AFTER, VIDEOS, findProject, projectSlug } from "@/lib/portfolio-data";
 import { buildWa } from "@/lib/leads";
@@ -51,6 +52,7 @@ function PortfolioPage() {
   const settings = useSettings();
   const shown = liveProjects(settings).filter((p) => filter === "All" || p.category === filter);
   const videos = VIDEOS.filter((v) => v.url);
+  const outcomeClaim = useClaim("portfolio-outcomes");
 
   return (
     <div className="bg-background text-foreground">
@@ -62,10 +64,13 @@ function PortfolioPage() {
           <div className="hero-ink-glow" aria-hidden="true" />
           <div className="hero-x-horizon" aria-hidden="true" />
           <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-32 md:px-8 lg:pt-40">
-            <motion.p {...enter(0)} className="hero-kicker"><span className="hero-kicker-dot" aria-hidden="true" />Selected client work</motion.p>
-            <h1 className="hero-ink-title max-w-[18ch]"><KineticText text="Real businesses. Real projects. Built and grown by EmmaForYou." shine={["EmmaForYou"]} /></h1>
+            <motion.p {...enter(0)} className="hero-kicker"><span className="hero-kicker-dot" aria-hidden="true" />Portfolio</motion.p>
+            <h1 className="hero-ink-title max-w-[18ch]"><KineticText text="Websites, stores and automation, built by EmmaForYou." shine={["EmmaForYou"]} /></h1>
             <motion.p {...enter(0.12)} className="hero-ink-sub">
-              Websites, online stores, automation, social media and ads for {PROJECTS.length} businesses across fashion, real estate, hospitality, health, education and coaching.
+              Websites, online stores, automation, social media and ads across fashion, real estate, hospitality, health, education and coaching.
+            </motion.p>
+            <motion.p {...enter(0.18)} className="mt-4 max-w-2xl text-sm text-[#b3b8dc]">
+              Every item is labelled. <strong className="text-white">Verified client project</strong>: work and results confirmed with the client. <strong className="text-white">Client project · details awaiting client approval</strong>: project details are being confirmed with the client, so results and screenshots aren't shown yet. <strong className="text-white">Demonstration</strong>: working demos you can try in <Link to="/solutions" className="underline">Solutions</Link> and the <Link to="/tools" className="underline">free tools</Link>.
             </motion.p>
             <div className="mt-12">
               <ClientWall tone="ink" />
@@ -93,7 +98,7 @@ function PortfolioPage() {
                       <span className="pf-metric pfx-metric">{f.metric}</span>
                       <span className="text-sm font-medium text-muted-foreground">{f.metricLabel}</span><ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" />
                     </div></ClaimGate>
-                    <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">{f.desc}</p>
+                    <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">{outcomeClaim.display === "hide" ? (p?.desc ?? f.desc) : f.desc}</p>
                     <Link to="/portfolio/$slug" params={{ slug: projectSlug(f.client) }} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--emma-violet)] hover:underline underline-offset-4">
                       Read the case study <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -129,6 +134,7 @@ function PortfolioPage() {
           </div>
         </section>
 
+        <ClaimGate id="portfolio-social">
         {/* Social transformations */}
         <section className="py-24 md:py-28">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
@@ -157,12 +163,15 @@ function PortfolioPage() {
           </div>
         </section>
 
+        </ClaimGate>
+
         {/* Ad creatives */}
         <section className="band-ink bg-[#0b0d24] py-24 text-white md:py-28">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <motion.div {...reveal} className="max-w-2xl">
               <p className="hero-kicker"><Megaphone className="h-4 w-4 text-[#3dd6f5]" /> Paid social & search</p>
-              <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-white md:text-5xl"><KineticText text="Ad creatives that convert" base={30} /></h2>
+              <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-white md:text-5xl"><KineticText text="Ad creative examples" base={30} /></h2>
+              <p className="mt-3 text-[#b3b8dc]">Examples of the ad formats and copy we write. Performance figures are shown only where a client has approved them.</p>
             </motion.div>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {ADS.map((ad) => (
@@ -175,7 +184,7 @@ function PortfolioPage() {
                   <p className="mt-2 text-sm text-[#b3b8dc]">{ad.body}</p>
                   <div className="mt-5 flex items-center justify-between gap-3">
                     <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#0b0d24]">{ad.cta}</span>
-                    <span className="text-xs text-[#7ee8fb]">{ad.stats}</span>
+                    <ClaimGate id="portfolio-ad-stats"><span className="text-xs text-[#7ee8fb]">{ad.stats}</span></ClaimGate>
                   </div>
                 </motion.div>
               ))}
@@ -187,8 +196,8 @@ function PortfolioPage() {
         <section className="py-24 md:py-28">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
             <motion.div {...reveal} className="max-w-2xl">
-              <h2 className="font-display text-3xl font-semibold tracking-tight md:text-5xl"><KineticText text="AI systems we've built" base={30} /></h2>
-              <p className="mt-3 text-muted-foreground">The automations behind many of the projects above.</p>
+              <h2 className="font-display text-3xl font-semibold tracking-tight md:text-5xl"><KineticText text="Automation systems we build" base={30} /></h2>
+              <p className="mt-3 text-muted-foreground">The building blocks behind our automation work. Try working versions in the <Link to="/solutions/automation" className="underline">automation demos</Link> and the <Link to="/ai-receptionist" className="underline">AI receptionist demo</Link>.</p>
             </motion.div>
             <ol className="mt-10 grid gap-3">
               {AUTOMATIONS.map((a, i) => (
@@ -198,7 +207,7 @@ function PortfolioPage() {
                     <p className="font-display font-semibold">{a.title}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{a.desc}</p>
                   </div>
-                  <span className="pf-auto-metric">{a.metric}</span>
+                  <ClaimGate id="portfolio-automation-metrics"><span className="pf-auto-metric">{a.metric}</span></ClaimGate>
                 </motion.li>
               ))}
             </ol>
