@@ -13,6 +13,8 @@ import { fetchArticleText, fetchFeed } from "./fetch";
 import { runQualityGate, type Check, type Draft, type Evidence } from "./quality";
 import { scoreItem, similarity, titleFingerprint, tokens } from "./score";
 import { INDUSTRIES, SEED_SOURCES, industryById, type Industry } from "./taxonomy";
+import { pingIndexNow } from "@/lib/indexnow";
+import { SITE_URL } from "@/lib/seo";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
@@ -341,6 +343,9 @@ export async function tick(request: Request, opts: { manual?: boolean; refresh?:
     }
     await db.from("blog_trends").update({ used_at: new Date().toISOString(), used_by: ins.data.id }).eq("id", t.id);
     note("publish", `/blog/${ins.data.slug}`);
+    // New article: ask IndexNow search engines to crawl it now (and the blog index that lists it).
+    const ping = await pingIndexNow(SITE_URL, [`/blog/${ins.data.slug}`, "/blog"]);
+    note("indexnow", ping === 200 || ping === 202 ? `submitted (${ping})` : `not accepted (${ping ?? "no response"})`);
     await finish(db, claimed.id, { status: "published", article_id: ins.data.id, trend_id: t.id, error: null }, log);
     return { ok: true, action: "published", slot: slot.key, article: { slug: ins.data.slug, title: ins.data.title } };
   }

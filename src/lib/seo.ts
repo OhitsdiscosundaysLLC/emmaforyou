@@ -2,12 +2,13 @@
  * Central SEO helpers. Every public route builds its <head> with `pageHead()` so titles,
  * descriptions, canonicals, social tags and JSON-LD stay consistent and unique.
  *
- * SITE_URL: set VITE_SITE_URL when a custom domain goes live; canonicals, sitemap,
- * robots.txt, llms.txt and structured data all follow it.
+ * SITE_URL: the one canonical address (www.emmaforyou.online since Nov 2026; the apex redirects to it with a 308).
+ * Every copy of the site (Vercel, emmaforyou.vercel.app, Lovable) points its canonicals, sitemap, robots.txt,
+ * llms.txt and structured data here, so search engines index one site, not three. VITE_SITE_URL overrides it.
  */
 
 export const SITE_URL = String(
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) || "https://emmaforyou.lovable.app",
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) || "https://www.emmaforyou.online",
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "EmmaForYou";
@@ -50,7 +51,12 @@ export const SERVICES_OFFERED = [
   "Book marketing and launch strategy",
 ];
 
-export const AREAS_SERVED = ["Nigeria", "United States", "United Kingdom", "France", "Germany", "South Africa", "Ghana"];
+/**
+ * Where clients come from: the work is delivered remotely worldwide. Countries listed are those with client work in
+ * portfolio-data (Nigeria, United States, Germany, France, South Africa); no office or address is implied.
+ */
+export const AREAS_SERVED = ["Nigeria", "United States", "Germany", "France", "South Africa"];
+const AREA_LD = [{ "@type": "Place", name: "Worldwide (remote delivery)" }, ...AREAS_SERVED.map((name) => ({ "@type": "Country", name }))];
 
 export function absoluteUrl(path = "/"): string {
   if (/^https?:\/\//.test(path)) return path;
@@ -161,7 +167,8 @@ export const FOUNDER_ID = `${SITE_URL}/#founder`;
 export function organizationLd(): JsonLd {
   return {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
+    // Organization, not LocalBusiness/ProfessionalService: EmmaForYou has no public premises or address.
+    "@type": "Organization",
     "@id": ORG_ID,
     name: SITE_NAME,
     url: SITE_URL,
@@ -169,7 +176,7 @@ export function organizationLd(): JsonLd {
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: ORG_DESCRIPTION,
     founder: { "@id": FOUNDER_ID },
-    areaServed: AREAS_SERVED.map((name) => ({ "@type": "Country", name })),
+    areaServed: AREA_LD,
     knowsAbout: SERVICES_OFFERED,
     slogan: "AI automation, websites and growth systems for ambitious businesses",
     hasOfferCatalog: {
@@ -227,7 +234,7 @@ export function serviceLd(s: { name: string; description: string; path: string; 
     description: s.description,
     url: absoluteUrl(s.path),
     provider: { "@id": ORG_ID },
-    areaServed: AREAS_SERVED.map((name) => ({ "@type": "Country", name })),
+    areaServed: AREA_LD,
   };
 }
 
@@ -287,7 +294,7 @@ export function itemListLd(name: string, items: { name: string; path: string }[]
  * Search Console / Bing Webmaster verification. Paste the token from each tool into the
  * environment variables VITE_GOOGLE_SITE_VERIFICATION and VITE_BING_SITE_VERIFICATION.
  */
-/** Google Search Console token for https://emmaforyou.lovable.app (public by design; it only proves ownership). */
+/** Google Search Console token for the emmaforyou.lovable.app property (public by design; it only proves ownership). For www.emmaforyou.online use a DNS (domain) property or set VITE_GOOGLE_SITE_VERIFICATION. */
 const GOOGLE_SITE_VERIFICATION = String(import.meta.env.VITE_GOOGLE_SITE_VERIFICATION || "j6roLB7t3mG0xjG29kUy-hB6o5zNN4ZtBlyJ1YKgNhw");
 
 export const VERIFICATION_META = [
