@@ -21,6 +21,7 @@ import FounderPresence from "../components/future/FounderPresence";
 import ScrollTop from "../components/future/ScrollTop";
 import DesignTokens from "../components/future/DesignTokens";
 import NotFoundComponent from "../components/future/NotFound";
+import ConsentNotice from "../components/tools/ConsentNotice";
 
 export const Route = createRootRoute({
   // Runs on the server for every page request (and on client navigations): loads the owner's
@@ -98,6 +99,7 @@ function RootComponent() {
       <SearchLauncher />
       <FounderPresence />
       <ScrollTop />
+      <ConsentNotice />
     </I18nProvider>
   );
 }

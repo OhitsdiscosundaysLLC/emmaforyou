@@ -1,8 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
+import { gaEvent } from "@/lib/google-tag";
 
 /**
  * First-party analytics. Events go straight to the `site_events` table (insert-only for visitors,
- * readable only by admins). No cookies and no third-party scripts: a random id in sessionStorage
+ * readable only by admins). Each event is also forwarded to Google Analytics, but only if the visitor
+ * accepted analytics cookies (see google-tag.ts). First-party side uses no cookies: a random id in sessionStorage
  * groups one visit's events together and disappears when the tab is closed.
  */
 
@@ -175,6 +177,7 @@ export function track(event: AnalyticsEvent, props: Props = {}): void {
       if (v === undefined || v === null) continue;
       cleanProps[k.slice(0, 40)] = typeof v === "string" ? v.slice(0, 200) : v;
     }
+    gaEvent(event, cleanProps);
     const attr = attribution();
     void supabase
       .from("site_events")

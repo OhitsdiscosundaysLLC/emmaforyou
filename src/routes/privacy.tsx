@@ -15,14 +15,14 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="22 October 2026">
+    <LegalPage title="Privacy policy" updated="29 November 2026">
       <p>This policy explains what information EmmaForYou ("we") collects through this website, why we collect it, and the choices you have. If anything is unclear, message us on WhatsApp or email and we'll explain.</p>
 
       <h2>What we collect</h2>
       <ul>
         <li><strong>Details you give us</strong> — when you use a form (the growth assessment, ROI calculator, service enquiries, business profile, free resources, quiz, waitlist or affiliate sign-up), we store what you enter, such as your name, business name, WhatsApp number, email and your answers.</li>
         <li><strong>Prototype requests</strong> — the description you type into the prototype builder is sent to an AI service to generate your preview. We keep a one-way, anonymised fingerprint of your connection (not your IP address) for one hour to apply the usage limit.</li>
-        <li><strong>Site usage</strong> — we record which pages are viewed and which buttons are used, together with the referring website, campaign tags, device type and language. A random visit ID is kept in your browser tab and removed when you close it. We don't use advertising cookies or third-party trackers, and we honour Do Not Track and Global Privacy Control signals.</li>
+        <li><strong>Site usage</strong> — we record which pages are viewed and which buttons are used, together with the referring website, campaign tags, device type and language. A random visit ID is kept in your browser tab and removed when you close it. We don't use advertising cookies. Google Analytics is used only if you accept it in the cookie notice (advertising features off); otherwise no third-party tracker loads. We honour Do Not Track and Global Privacy Control signals.</li>
         <li><strong>Client portal and dashboard</strong> — if you create an account, we store your email and the information needed to run your projects.</li>
         <li><strong>Community</strong> — if you join the community, we store your profile and what you post, comment and message, so it can be shown to the people you share it with.</li>
         <li><strong>Booking a call</strong> — calls are booked through Calendly. The booking calendar loads only when you choose to open it, and the details you enter there (such as your name, email and preferred time) are handled by Calendly under its own privacy policy and shared with us to arrange the call.</li>
