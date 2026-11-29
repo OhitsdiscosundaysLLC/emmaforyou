@@ -9,8 +9,9 @@
  * The tag ID is public (it appears in every page that uses it), so it is not a secret.
  */
 
+/** GA4 property "emmaforyou.online", web stream "EmmaForYou website" (stream 16441490941). */
 export const GOOGLE_TAG_ID = String(
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_GOOGLE_TAG_ID) || "GTM-P98HVT7X",
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_GA_MEASUREMENT_ID) || "G-VQRT3F7Q5C",
 ).trim();
 
 const CONSENT_KEY = "efy_ga_consent";
@@ -63,9 +64,10 @@ export function loadGoogleTag(): void {
   };
   w.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
   w.gtag("js", new Date());
+  w.gtag("config", GOOGLE_TAG_ID, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
   const s = document.createElement("script");
   s.async = true;
-  s.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GOOGLE_TAG_ID)}`;
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GOOGLE_TAG_ID)}`;
   document.head.appendChild(s);
 }
 
