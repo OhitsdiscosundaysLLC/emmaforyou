@@ -1,110 +1,106 @@
 # Organic ranking campaign
 
-Everything below is measured, with source and date, unless it is marked **estimate** or **recommendation**.
+Measured data carries its source and date. Anything not measured is labelled **recommendation**. No ranking dates are promised.
 
-## 1. Baseline (recorded 2026-11-29, before batch 1)
+## 0. Corrections to the first report (2026-11-29)
+- The first baseline used the old `emmaforyou.lovable.app` Search Console property and called the domain "not indexed". **Wrong.** `site:emmaforyou.online` (Google, Chrome, 2026-11-29) returns about 10 result pages of indexed URLs, with snippets dated from 2026-10-11. The domain property `sc-domain:emmaforyou.online` was verified today and is still "processing"; Google backfills history once processing finishes. Record it then; don't treat "processing" as zero.
+- Long-tail volumes were estimated as 10% of the head term. **Removed.** All volumes below are measured (Serpstat, Google US database, 2026-11-29).
+- The custom "opportunity score" was presented like a probability. **Removed.** Section 3 ranks by measured volume, measured difficulty, the type of page Google ranks, and fit with a real service.
+- A DataForSEO result outside the requested depth is reported as **"not found within checked depth"**, not "doesn't rank".
 
-### Search Console
-| Property | Period | Clicks | Impressions | Avg. position |
-|---|---|---|---|---|
-| `https://emmaforyou.lovable.app/` (old address) | 2026-10-12 → 2026-11-27 | 1 | 39 | 26.3 |
-| `sc-domain:emmaforyou.online` (verified 2026-11-29) | — | "Processing data" (no data yet) | — | — |
-
-Pages with impressions (old property): `/` 24 impr, 1 click, pos 11.0 · `/checklists/ai-automation-readiness-checklist` 10 impr, pos 67.2 · `/expertise/marketing-promotion` 7 impr, pos 5.3 · `/ai-receptionist` 5 impr, pos 16.0.
-Only query reported: "book ai receptionist demo" (1 impr, pos 63). Countries: US 20 impr, Singapore 6, Nigeria 4 (the only click), Bangladesh 4, others 1 each.
-
-URL Inspection (2026-11-29): `/`, `/services/website-design`, `/services/ai-automation`, `/services/email-marketing`, `/expertise/seo`, `/blog/ai-receptionist-small-business` are indexed. `/ai-receptionist` and `/blog/ai-consulting-small-business` were "URL is unknown to Google". `/services/ai-automation` and `/expertise/seo` show "Page is not served over HTTPS" from an old crawl (current site is HTTPS-only; recrawl requested).
-
-### Ranked keywords and backlinks (DataForSEO, 2026-11-29)
-- Ranked keywords for emmaforyou.online in Google US: **0**.
-- Backlinks: 5 from 5 referring domains (1 nofollow), domain rank 0.
-
-### Live Google results (DataForSEO SERP, desktop, 2026-11-29)
-| Keyword | Market | Monthly searches (Serpstat) | Difficulty | EmmaForYou | What ranks | Winnable? |
-|---|---|---|---|---|---|---|
-| website design company | US | 12,100 | 13 | not in top 100 | Directory "best agencies" lists (DesignRush etc.), local pack | Only via directory listings |
-| email marketing services | US | 9,900 | 15 | not in top 100 | Reviews of email *software* | No: intent is tools, not agencies |
-| ai receptionist | US | 74,000 | 37 | not in top 100 | Receptionist software and guides | Hard: product intent |
-| ai automation agency | US | 4,400 | 19 | not in top 100 | Small agencies' "for small business" pages + lists | Yes, medium-term |
-| ai receptionist for small business | US | n/a (long tail) | n/a | not in top 20 | Small sites' guides: neuralmarketer, salesbott, pfeifferdigital, dooza, calldone, getnextphone | **Yes** |
-| ai consulting for small business | US | n/a (long tail; "ai consulting" 8,100, KD 6) | n/a | not in top 20 | Cost guides: multiqos, talentelgia, vendasta, cloudmotiv, paretotalent | **Yes** |
-| website redesign services | US | 5,400 | 11 | not in top 20 | Agency service pages titled "Website Redesign Services" | Yes, needs a dedicated page |
-| small business website design | US | 1,900 | 8 | not in top 20 | Lists and how-to guides | Medium |
-| digital marketing agency in nigeria | NG | 1,000 | 3 | not in top 100 | GoodFirms, StarNgage, Nairaland, listicles | Via directories + a Nigeria page |
-| website design company in nigeria | NG | 210 | 5 | not in top 100 | Agencies, DesignRush, F6S, ensun.io, listicles | Via directories |
-
-## 2. Why competitors rank (gap report)
-
-For the winnable long-tail terms, the ranking pages are **not** big brands. They win because they:
-1. Open with a one-paragraph **quick answer**.
-2. Give **cost ranges**, often citing dated sources ("updated September 2026").
-3. Use **comparison tables** (options, tools, engagement types).
-4. End with an **FAQ** (and FAQPage markup).
-5. Show an **updated date**.
-
-EmmaForYou had none of these on its matching pages. Its unique advantage: a **live AI receptionist demo** and published prices, which none of the guide sites have.
-
-Backlinks are thin on both sides: `calldone.ai` ranks top 6 with ~59 referring domains, mostly spam; its genuine ones are GoodFirms, SaaSHub, LaunchIntel and AI-tool directories. `theaiconsultingnetwork.com` (764 referring domains) earns many from podcast guest appearances and AI directories.
-
-## 3. Opportunity scoring
-
-Score = monthly searches × (100 − difficulty)/100 × intent weight (transactional 1.5, commercial 1.2, informational 0.7) × SERP winnability (1.0 small sites/guides rank, 0.5 agency pages, 0.2 directories/tool reviews) × fit (1 = confirmed service). Long-tail terms without measured volume use the head term's volume × 0.1 and are marked **estimate**.
-
-| # | Keyword | Target page | Score | Status |
-|---|---|---|---|---|
-| 1 | ai receptionist for small business | /blog/ai-receptionist-small-business (+ /ai-receptionist) | 3,260 (estimate) | **Batch 1 done** |
-| 2 | ai consulting for small business | /blog/ai-consulting-small-business (new) | 914 (estimate) | **Batch 1 done** |
-| 3 | ai automation agency | /services/ai-automation | 3,207 × 0.5 | Batch 2 |
-| 4 | website redesign services | new /expertise/website-redesign | 4,806 × 0.5 | Batch 2 (needs owner OK for service page) |
-| 5 | small business website design | /services/website-design | 1,749 × 0.5 | Batch 2 |
-| 6 | law firm website design | /services/website-design + niche page | 2,160 × 0.5 | Batch 3 |
-| 7 | mobile app development company | /services/app-development | 3,456 × 0.5 | Batch 3 |
-| 8 | website audit (free) | /website-audit | 2,030 | Batch 2 (tool page, like /ai-receptionist) |
-| 9 | digital marketing agency in nigeria | directories + Nigeria page | via listings | Owner sign-ups |
-| 10 | website design company in nigeria | directories | via listings | Owner sign-ups |
-| 11 | ki agentur / ki automatisierung (DE) | German AI automation page | 910 / 792 × 0.8 | Batch 3 (needs real German copy) |
-| 12 | automatisation ia (FR) | French AI automation page | 670 × 0.8 | Batch 3 |
-| — | email marketing services | — | deprioritised | Intent is software reviews |
-| — | ai receptionist (head term) | — | deprioritised | Product intent |
-
-## 4. Batch log
-
-### Batch 1 — deployed 2026-11-29 (commit `a0f52fc`, production `dpl_E5QWPo38vKsuH7cu9zQ41oRFKs96`)
-- **Pages changed:** `/blog/ai-receptionist-small-business` (rewritten: quick answer, AI vs human vs answering-service table, published plan prices, worth-it criteria, 6-question FAQ, updated date); `/ai-receptionist` (title/H1 for small business, 3 new answers, FAQPage, links to guide/comparison/service/pricing); new `/blog/ai-consulting-small-business`.
-- **Site-wide:** blog tables, "Updated" date + `dateModified`, FAQPage from article FAQ sections; every service/expertise page now has a "Guides for …" block linking to its articles and comparisons.
-- **Verified live:** tables, FAQPage (6 and 4 questions), dateModified and guide links present in production HTML.
-- **Indexing requested (GSC):** both guides.
-- **Follow-up measurement:** 2026-12-13 and 2026-12-27 (same queries, same SERP settings).
-
-## 5. Measurement framework
-- **Rank tracking:** rerun the DataForSEO SERP calls above (US desktop, depth 20–100) on the follow-up dates; record position or "not in top N".
-- **Search Console (`sc-domain:emmaforyou.online`):** 28-day impressions, clicks, position per target page and query; compare equal periods only.
-- **GA4 (`G-VQRT3F7Q5C`, consent-gated):** organic sessions by landing page; `generate_lead` events (mark as key event once the first one arrives).
-- **First-party (`site_events`):** lead_submitted / call_booked / whatsapp_click by landing page, which works for visitors who decline cookies too.
-
-## 6. Authority plan
-
-**Published and verified links:** none yet.
-
-**Prospects (genuine, relevant, free to list):**
-| Site | Why | Status |
+## 1. Domain transition
+| Check | Finding (2026-11-29) | Status |
 |---|---|---|
-| goodfirms.co | Ranks for Nigeria agency terms; links to competitors | Needs owner sign-up |
-| designrush.com | Ranks #2 for "website design company in nigeria" and in US lists | Needs owner sign-up |
-| clutch.co | Agency directory, free profile | Needs owner sign-up (stopped at sign-in) |
-| f6s.com | Ranks #4 for "web design companies in nigeria" | Needs owner sign-up |
-| ensun.io | Ranks for "web design companies nigeria" | Needs owner sign-up |
-| saashub.com / launchintel | List free AI tools; link to calldone.ai | Submit the free AI receptionist demo, website audit and prototype builder (owner approval) |
-| Podcasts on small-business AI | Competitor earns links from podcast directories | Pitch below (owner approval to send) |
+| Canonical on www.emmaforyou.online | Every page declares `https://www.emmaforyou.online/...` | OK (verified in live HTML) |
+| emmaforyou.online → www | 308 redirect (Vercel) | OK |
+| emmaforyou.lovable.app | Still serves the **18 Nov build** with self-canonical `og:url https://emmaforyou.lovable.app/...` | **Problem: duplicate site** |
+| Why | Lovable's last synced commit is `b40cf58` (18 Nov). The GitHub repo moved to OhitsdiscosundaysLLC and Lovable stopped receiving pushes, so republishing would only republish the old build | Blocked: owner must reconnect GitHub in the Lovable editor (Settings → GitHub) |
+| Google index of old domain | `site:emmaforyou.lovable.app` = 4 URLs (home, /ai-receptionist, /expertise/marketing-promotion, /checklists/ai-automation-readiness-checklist) | Small; consolidates once Lovable serves the www canonical |
+| Old-domain GSC data | 12 Oct–27 Nov: 1 click, 39 impressions, avg pos 26.3 (all from those 4 URLs) | Kept as the old-domain baseline |
+| External links to old domain | DataForSEO: emmaforyou.online has 5 referring domains; lovable.app not separately measured | Recheck after Lovable reconnects |
 
-**Outreach draft: podcast guest pitch (not sent)**
-> Subject: Guest idea: what small businesses actually get from an AI receptionist
->
-> Hi {name}, I run EmmaForYou, a small agency that builds AI receptionists and websites for small businesses in Nigeria, the US and Europe. Your episode on {episode} made me think your listeners would like a practical one: what an AI receptionist can and can't do, what it costs, and how to test one before paying (we have a free live demo anyone can try at emmaforyou.online/ai-receptionist). No pitch, just specifics. Would that fit? — Emmanuel Oluwaseun Akinloye
+**Recommendation:** once Lovable is reconnected and republished, its pages declare www as canonical. A 301 from the lovable.app host to www would be stronger, but it would make the Lovable site unusable as a separate copy. Owner decision.
 
-## 7. Next 30 days
-1. Owner: sign up on GoodFirms, DesignRush, Clutch, F6S (then I fill the profiles from `directory-profile.md`).
-2. Batch 2: `/services/ai-automation` (small-business angle, quick answer, cost table, FAQ), `/website-audit` tool page, `/services/website-design` small-business section.
-3. Decide whether "website redesign" gets its own service page (it is a real service: the Pro plan includes "Custom website (or rebuild)").
-4. Mark `generate_lead` as a GA4 key event once received.
-5. Measure batch 1 on 2026-12-13.
+## 2. Claims audit
+| Claim | Where | Source | Class | Action |
+|---|---|---|---|---|
+| +312% traffic, 47 leads/mo, 65% more bookings, 60% less no-shows, 3.5x audience, 3x test drives, 2x bookings, +38% retention, +40% enrolments, +45% direct, +212% orders, 5x launch revenue | Portfolio, results strip, niche/locale pages, Why EmmaForYou | `portfolio-data.ts` (owner's records); no analytics, client approval or case-study evidence | 4. Unsupported until evidence is supplied | **Hidden** (`claim:portfolio-outcomes`, `claim:results-ticker`); removed from portfolio meta descriptions |
+| Client website addresses | Portfolio cards, project pages | `portfolio-data.ts` | Not the clients' sites: checked all 12 (see `claims.ts` note) | **Hidden** (`claim:portfolio-urls`) |
+| Service result cards ("Clinic, London: no-shows cut by 70%", "Realtor, Maryland: Top 3", etc.) | Every service page | `services-data.ts` | 2/4. Illustrative, presented as real; some contradict the portfolio | **Hidden** (`claim:service-results`); new pages have none |
+| "Load in 2 seconds… convert 3-5x better" | Website design page hero and meta | `services-data.ts` | 4. Unsupported | **Replaced** with factual copy (original kept in git history and claims note) |
+| "53% of mobile users leave >3s", "80% of your traffic is mobile" | Website design page | Uncited | 4 | **Replaced** |
+| Money-back guarantee / "Results in 30 days" | Homepage comparison table, pricing FAQ, FAQ page | Pricing FAQ says "Pro plan includes a 30-day money-back guarantee"; Pro features say "30-day results guarantee"; /terms has no refund policy | Unverified business term | Comparison rows **hidden** (`claim:comparison-guarantees`); FAQ wording **left for owner** (it is a policy, not a statistic) |
+| "Most clients see meaningful traction within 30 days" | /faq, homepage FAQ | Uncited | 3/4 | Owner to confirm or reword |
+| 500+ businesses, 500+ reviews, partners, since 2019, featured agency, 100+ case studies, 50+ niches, countdown, niche results | Homepage, service pages | `claims.ts` | 4 | Already hidden 2026-11-25 |
+| Testimonials | Homepage, /testimonials | Owner | Owner's | **Kept visible** (owner instruction) |
+| "12 businesses served", "3-5x conversion" as standalone lines | — | Searched site-wide: no other occurrence besides the hero sentence above | — | — |
+
+To bring any of these back: add evidence in the control room (Content → Claims) and set Verified + Show.
+
+## 3. Keywords: measured demand × what Google ranks
+Source: Serpstat `keywords/info`, Google US, 2026-11-29 (volume, difficulty 0–100). SERP: DataForSEO `serp/google-organic`, US, English, desktop, 2026-11-29.
+
+| Keyword | Volume | KD | What ranks (checked depth) | EmmaForYou (checked depth) | Target page | Verdict |
+|---|---|---|---|---|---|---|
+| ai receptionist for small business | 3,600 | 34 | Guides by small vendors: getnextphone.com/blog/best-ai-receptionist, neuralmarketer, salesbott, pfeifferdigital, dooza.ai, calldone.ai; Reddit (top 20) | Not found in top 20 | /blog/ai-receptionist-small-business | **Strong**: intent = guide/comparison, small sites rank |
+| website redesign services | 5,400 | 11 | Agency service pages: phenomenonstudio, digitalsilk, scnsoft, 3plains, twistwebstudio, appnet, WSI (top 20) | Not found in top 20 | /expertise/website-redesign (new) | **Strong**: real service, beatable pages |
+| website redesign | 2,900 | 11 | AI redesign tools (shuffle.dev, macaly, redesignr.ai), Figma/Wingify guides (top 10) | Not found in top 10 | /makeover (AI redesign tool) | Good fit for the free tool |
+| website audit | 3,600 | 6 | Explanatory guides: mytasker, webupon, mavlers, agencydashboard (top 10) | Not found in top 10 | /website-audit | Medium: tool + explanation |
+| small business website design | 1,900 | 8 | Lists, how-to guides, local pack (top 20) | Not found in top 20 | /services/website-design | Medium |
+| shopify expert | 1,300 | 1 | Hiring guides (ipraxa, naturaily, hiredigital), Reddit (top 10) | Not checked beyond top 10 | /expertise/shopify-ecommerce | Next batch: hiring-guide angle |
+| ai consulting for small business | 590 | 3 | Cost guides: multiqos, talentelgia, vendasta, cloudmotiv, paretotalent (top 20) | Not found in top 20 | /blog/ai-consulting-small-business | Good |
+| ai automation agency | 4,400 | 19 | Small agencies' small-business pages + lists (top 10) | Not found in top 100 | /services/ai-automation | Medium-term |
+| ai automation for small business | 210 | 3 | not checked | — | /services/ai-automation | Supporting term |
+| business process automation | 1,300 | 12 | not checked | — | /solutions/automation | Next batch: check SERP type |
+| workflow automation | 2,900 | 24 | not checked (likely software) | — | — | Check before targeting |
+| wordpress developer | 1,900 | 26 | not checked | — | /expertise/wordpress | Next batch |
+| shopify store setup | 1,000 | 22 | not checked | — | /expertise/shopify-ecommerce | Next batch |
+| ecommerce automation | 260 | 7 | not checked | — | /services/ecommerce | Supporting |
+| website redesign cost | 260 | 8 | not checked | — | /expertise/website-redesign FAQ | Supporting |
+| ai receptionist cost | 210 | 4 | not checked | — | receptionist guide (cost section) | Supporting |
+| website design company | 12,100 | 13 | Directory "best agencies" lists, local pack | Not found in top 100 | — | Only via directory listings |
+| email marketing services | 9,900 | 15 | Email software reviews | Not found in top 100 | — | Intent mismatch: skip |
+| ai receptionist | 74,000 | 37 | Receptionist software | Not found in top 100 | — | Product intent: skip |
+| digital marketing agency in nigeria (NG) | 1,000 | 3 | GoodFirms, StarNgage, Nairaland, listicles | Not found in top 100 | — | Via directories |
+| website design company in nigeria (NG) | 210 | 5 | Agencies, DesignRush, F6S, ensun.io | Not found in top 100 | — | Via directories |
+
+## 4. Positioning (recommendation)
+The homepage hero says "AI-native growth studio" and lists fashion stores, clinics, restaurants, coaches and real estate across 50+ business types, with two CTAs. The navigation exposes ~25 expertise pages, 6 solution areas with 100+ demo pages, 13 free tools, ecommerce and publishing suites, a community and Web3.
+- **Primary positioning:** "Websites and AI automation that win small businesses more customers." Core services: (1) website design and redesign, (2) AI automation (receptionist, booking, follow-up), (3) ecommerce/Shopify.
+- **Supporting capabilities:** marketing (SEO, ads, email, social), apps and custom software, UI/UX.
+- **Experimental/tools:** solutions catalogue demos, free tools, publishing, Web3, community.
+- **One primary CTA** per page (free strategy call or the matching free tool), WhatsApp as secondary.
+- Not changed yet: homepage restructure is a design decision for the owner.
+
+## 5. Batch log
+### Batch 1: 2026-11-29 (`a0f52fc`, `98997c6`)
+AI receptionist guide rewritten; AI consulting guide added; /ai-receptionist strengthened; GuideLinks on service pages; AI automation FAQs.
+**Audit (2026-11-29):** prices match `pricing-data.ts`. Pareto Talent and CloudMotiv figures match their pages verbatim (published 2026-10-07 and 2026-10-27; both are commercial AI firms, now stated). Removed "We don't sell a strategy document on its own" (unverified) and the unverified clinic result. All internal links resolve to sitemap routes. "Updated Nov 29, 2026" reflects a real rewrite.
+
+### Batch 2: 2026-11-29 (`0d3d548`)
+Claims corrections (section 2); /services/website-design rewritten for small businesses; new /expertise/website-redesign; /makeover retitled for "AI website redesign"; /website-audit explains what an audit includes.
+
+## 6. Authority prospects (none contacted; nothing sent)
+| Prospect | URL | Why EmmaForYou deserves the reference | Route | Status |
+|---|---|---|---|---|
+| Techpoint Africa | https://techpoint.africa/general/guest-contributor-techpoint/ | Nigerian tech audience; a practical "AI receptionists for Nigerian SMEs: what works on WhatsApp" piece with no self-promotion fits their rules | Full draft to their guest address, subject "Guest Contributor" | Draft needed; owner approval to send |
+| TechCabal | https://techcabal.com/come-write-for-us/ · https://techcabal.com/submit-an-opinion/ | Business-of-tech / opinion on SME automation in Africa | 300–400 word pitch | Owner approval |
+| Small Business Straight Talk (Amber De La Garza) | https://amberdelagarza.com/guestrequest/ | "Experts in complementary fields" interviews; AI receptionist topic | Guest form | Owner approval |
+| BIGVU Small Business Spotlight | https://bigvu.tv/creators/be-a-guest-on-the-bigvu-podcast/ | Small-business owner stories | Guest form | Owner approval |
+| AlternativeTo, SaaSHub, FutureTools, TopAI.tools | via https://grouglobal.com/blog/ai-tool-directories | Free listings for the free AI receptionist demo, website audit and prototype builder (real, working tools) | Free submission, needs an account | Owner sign-up |
+| GoodFirms, DesignRush, Clutch, F6S, ensun.io | — | They rank for the agency terms above | Free profiles | Owner sign-up (copy ready in directory-profile.md) |
+
+**Published and verified links: none yet.** Referring domains on 2026-11-29: 5 (DataForSEO).
+
+## 7. Measurement
+Compare equal 28-day periods. Keep this baseline.
+- **Search Console** (`sc-domain:emmaforyou.online` once processed; old property kept separately): clicks, impressions, CTR, position by page, query, country and device.
+- **Rank tracking:** same DataForSEO settings (US, en, desktop, depth 20 or 100) on the same keywords; report "not found within checked depth" where absent.
+- **Leads:** first-party `site_events` (lead_submitted, call_booked, whatsapp_click) by landing page, which also covers visitors who decline cookies; GA4 `generate_lead` once the first event arrives.
+- **Authority:** DataForSEO referring domains monthly; list each new link with its URL.
+
+| When | Check |
+|---|---|
+| 30 days (≈2026-12-29) | Pages indexed? (URL Inspection for the 8 changed URLs); impressions for the target queries; first referring domains from directories |
+| 60 days | Positions within top 100 / top 20 for section 3 keywords; CTR on pages with impressions; organic leads by landing page |
+| 90 days | Which pages moved and which didn't; second-round improvements; new referring domains vs competitors |
