@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ExpertiseTemplate from "@/components/ExpertiseTemplate";
 import { findExpertise, SERVICE_TO_EXPERTISE, SERVICES } from "@/lib/services-data";
-import { pageHead, breadcrumbLd, serviceLd, clip, seoTitleFor } from "@/lib/seo";
+import { pageHead, breadcrumbLd, serviceLd, clip, seoTitleFor, faqLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/services/$slug")({
   component: ServicePage,
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/services/$slug")({
           jsonLd: [
             breadcrumbLd([{ name: "Home", path: "/" }, { name: "Services", path: "/#services" }, { name: loaderData.name, path: `/services/${loaderData.slug}` }]),
             serviceLd({ name: loaderData.name, description: loaderData.data.hero.sub, path: `/services/${loaderData.slug}`, serviceType: loaderData.data.name }),
+            ...(loaderData.data.faqs?.length ? [faqLd(loaderData.data.faqs)] : []),
           ],
         })
       : { meta: [{ title: "Service not found — EmmaForYou" }, { name: "robots", content: "noindex" }] },

@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import ExpertiseTemplate from "@/components/ExpertiseTemplate";
 import GuideLinks from "@/components/service/GuideLinks";
 import { findExpertise, EXPERTISE } from "@/lib/services-data";
-import { pageHead, breadcrumbLd, serviceLd, clip, seoTitleFor } from "@/lib/seo";
+import { pageHead, breadcrumbLd, serviceLd, clip, seoTitleFor, faqLd } from "@/lib/seo";
 import { canonicalForExpertise } from "@/lib/expertise-canonical";
 
 export const Route = createFileRoute("/expertise/$slug")({
@@ -29,6 +29,7 @@ export const Route = createFileRoute("/expertise/$slug")({
         ? [
             breadcrumbLd([{ name: "Home", path: "/" }, { name: "Expertise", path: "/#services" }, { name: d.name, path: own }]),
             serviceLd({ name: d.name, description: d.hero.sub, path: own }),
+            ...(d.faqs?.length ? [faqLd(d.faqs)] : []),
           ]
         : [],
     });

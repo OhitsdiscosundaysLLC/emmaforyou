@@ -86,7 +86,15 @@ export const EXPERTISE: ServiceItem[] = [
       "You're ready to invest in something that pays for itself",
     ],
     tools: ["WhatsApp Business", "ManyChat", "Make.com", "n8n", "Zapier", "Claude AI"],
-    faqs: baseFaqs,
+    faqs: [
+      { q: "What does an AI automation agency do for a small business?", a: "We find the repetitive work that costs you customers or hours (slow replies, manual bookings, missed follow-ups, copied reports), then build and run automations for it: an AI receptionist on WhatsApp, Instagram and your website, booking and reminder flows, lead capture into a CRM and follow-up sequences." },
+      { q: "How much does AI automation cost?", a: "It's part of our published monthly plans: basic WhatsApp automation in Starter ($99/month), full WhatsApp and email automation in Growth ($299/month), and AI chatbot deployment with CRM setup in Pro ($799/month). Custom integrations and phone-call answering are quoted after a free call." },
+      { q: "How long does setup take?", a: "A contained automation such as an AI receptionist usually goes live in two to three weeks, including testing on your real past conversations before it talks to a customer." },
+      { q: "Do I need AI consulting first?", a: "Usually not. If the problem is clear (slow replies, manual bookings, no follow-up), a small working automation teaches you more than a strategy document. Our guide to AI consulting for small business explains when a strategy phase is worth paying for." },
+      { q: "Will the AI make things up?", a: "It answers only from the prices, hours and policies you approve. When something isn't covered, it says it will check with your team and hands the conversation to a person." },
+      { q: "Can I try it before paying?", a: "Yes. Our free AI receptionist demo lets you chat with or talk to a sample salon, clinic or restaurant and try to book." },
+      ...baseFaqs.filter((f) => /contract|current tools/i.test(f.q)),
+    ],
   },
   {
     slug: "lead-generation",

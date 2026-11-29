@@ -343,7 +343,7 @@ Our [conversion rate optimisation](/expertise/conversion-rate-optimisation) serv
     seoTitle: "AI Consulting for Small Business: Cost, Deliverables & When to Hire",
     title: "AI Consulting for Small Business: What It Costs, What You Should Get, and When to Hire",
     category: "AI Automation",
-    excerpt: "Most small businesses don't need an AI strategy document; they need one or two working automations. Here is what AI consulting typically costs in 2026, what a good engagement delivers, the questions to ask, and when to skip consulting and build.",
+    excerpt: "What AI consulting costs a small business in 2026, what a good engagement should deliver, the questions to ask, and when to skip the strategy and just build.",
     read: "8 min", date: "Nov 29, 2026", author: EMMA,
     cover: { from: "#ddd6fe", to: "#4f46e5", emoji: "🧭" },
     tool: { label: "Check your AI automation readiness", to: "/checklists/ai-automation-readiness-checklist", text: "A free checklist that shows which of your processes are ready to automate first." },
