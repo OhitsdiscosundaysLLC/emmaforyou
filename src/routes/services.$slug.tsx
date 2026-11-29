@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ExpertiseTemplate from "@/components/ExpertiseTemplate";
 import { findExpertise, SERVICE_TO_EXPERTISE, SERVICES } from "@/lib/services-data";
-import { pageHead, breadcrumbLd, serviceLd, clip } from "@/lib/seo";
+import { pageHead, breadcrumbLd, serviceLd, clip, seoTitleFor } from "@/lib/seo";
 
 export const Route = createFileRoute("/services/$slug")({
   component: ServicePage,
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/services/$slug")({
   head: ({ loaderData }) =>
     loaderData
       ? pageHead({
-          title: `${loaderData.name} Services | EmmaForYou`,
+          title: seoTitleFor(`/services/${loaderData.slug}`, `${loaderData.name} Services | EmmaForYou`),
           description: clip(`${loaderData.data.hero.sub}`),
           ogDescription: loaderData.data.hero.headline,
           path: `/services/${loaderData.slug}`,

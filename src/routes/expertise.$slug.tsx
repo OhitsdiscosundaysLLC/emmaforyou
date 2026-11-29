@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ExpertiseTemplate from "@/components/ExpertiseTemplate";
 import { findExpertise, EXPERTISE } from "@/lib/services-data";
-import { pageHead, breadcrumbLd, serviceLd, clip } from "@/lib/seo";
+import { pageHead, breadcrumbLd, serviceLd, clip, seoTitleFor } from "@/lib/seo";
 import { canonicalForExpertise } from "@/lib/expertise-canonical";
 
 export const Route = createFileRoute("/expertise/$slug")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/expertise/$slug")({
     const own = `/expertise/${d.slug}`;
     const canonical = canonicalForExpertise(d.slug);
     const head = pageHead({
-      title: `${d.name} | EmmaForYou`,
+      title: seoTitleFor(canonical, `${d.name} | EmmaForYou`),
       description: clip(d.hero.sub),
       ogDescription: d.hero.headline,
       path: canonical,

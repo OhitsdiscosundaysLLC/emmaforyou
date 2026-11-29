@@ -309,3 +309,36 @@ export const HOME_ALTERNATES = [
   { hreflang: "de", path: "/de" },
   { hreflang: "x-default", path: "/" },
 ];
+
+/**
+ * Search titles for the main commercial pages, written around measured buyer searches (Serpstat, Nov 2026; see
+ * docs/seo/keyword-map.csv). Each one only names what the page offers. Pages not listed keep their built titles;
+ * the owner can still override any title from the control room (seo:/path).
+ */
+export const SEO_TITLES: Record<string, string> = {
+  "/services/website-design": "Website Design & Development Company for Small Businesses",
+  "/services/ai-automation": "AI Automation Agency: AI Agents, Chatbots & Workflows",
+  "/services/email-marketing": "Email Marketing Services & Automation for Small Businesses",
+  "/services/social-media": "Social Media Management & Marketing Services",
+  "/services/ad-marketing": "Facebook, Instagram & Google Ads Management",
+  "/services/ecommerce": "Ecommerce & Shopify Store Development and Growth",
+  "/services/app-development": "Mobile App & Web Application Development Company",
+  "/services/ebook-publishing": "eBook Design, Formatting & Publishing Services",
+  "/expertise/seo": "SEO Services for Small Businesses: Technical, Local & On-Page",
+  "/expertise/wordpress": "WordPress Developer: Website Design, WooCommerce & Speed",
+  "/expertise/shopify-ecommerce": "Shopify Expert: Store Setup, Themes & Conversion",
+  "/expertise/business-consulting": "Business Consultant for Small Business Growth",
+  "/expertise/ui-ux-design": "UI/UX Design Services for Websites, Apps & Dashboards",
+  "/expertise/web3-development": "Web3 & dApp Development Company",
+  "/expertise/smart-contract-development": "Smart Contract Development (Solidity)",
+  "/expertise/crm-systems": "CRM Setup & Automation for Small Businesses",
+  "/expertise/lead-generation": "Lead Generation Services for Small Businesses",
+  "/expertise/funnel-building": "Sales Funnel Building Services",
+};
+
+/** "<keyword title> | EmmaForYou", kept within ~70 characters. */
+export function seoTitleFor(path: string, fallback: string): string {
+  const t = SEO_TITLES[path];
+  if (!t) return fallback;
+  return `${t} | EmmaForYou`.length <= 72 ? `${t} | EmmaForYou` : t;
+}
