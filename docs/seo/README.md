@@ -84,7 +84,13 @@ Only "Confirmed active service" items may be marketed as services. Others must n
 - New blog articles ping IndexNow (Bing, Yandex, Seznam, Naver) automatically when published.
 - Keyword-led titles for the main service and expertise pages (`SEO_TITLES` in `src/lib/seo.ts`).
 
-## Needs owner access (cannot be done without it)
+## Done in the live accounts (2026-11-29)
+- Google Search Console: Domain property `sc-domain:emmaforyou.online` verified by DNS TXT in Cloudflare. Sitemap https://www.emmaforyou.online/sitemap.xml submitted: status Success, 442 URLs discovered. Indexing requested for /, /services/website-design, /ai-receptionist (was not on Google), /services/ai-automation, /services/email-marketing, /expertise/seo.
+- Bing Webmaster Tools: https://www.emmaforyou.online/ added and verified by DNS CNAME. Sitemap submitted (processing).
+- Cloudflare DNS: only two records added (Google TXT, Bing CNAME, DNS only). The 7 existing records are unchanged.
+- Brand search finding: Google rewrites "EmmaForYou" to "miaForYou" and no EmmaForYou social profiles were found. The brand needs entity signals (profiles, directory listings).
+
+## Needs owner approval (historical list below kept for reference)
 1. **Google Search Console**: add a Domain property for emmaforyou.online, verify with the DNS TXT record in Cloudflare, then submit `https://www.emmaforyou.online/sitemap.xml`. Or paste the HTML-tag token into Vercel env `VITE_GOOGLE_SITE_VERIFICATION`.
 2. **Bing Webmaster Tools**: "Import from Google Search Console" after step 1, or set `VITE_BING_SITE_VERIFICATION`.
 3. **GA4 / GTM**: create a GA4 property and share the Measurement ID (G-…), not a password.
