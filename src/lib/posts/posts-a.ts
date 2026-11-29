@@ -73,7 +73,7 @@ It is usually worth it when:
 
 It is usually not worth it yet when you get only a handful of messages a week, or when almost every enquiry needs a custom quote. In that case, start with a faster reply process and a booking link.
 
-Every business is different, so be wary of anyone promising a specific percentage. What you can realistically expect: replies drop from hours to seconds, fewer enquiries are lost overnight, and you get hours back every week. One of our clients, [Wellness Clinic Halle](/portfolio/wellness-clinic-halle), combined automated booking with reminders: their recorded result is 60% fewer no-shows. That came from the whole system (replies, booking and reminders) working together, not from the chat alone.
+Every business is different, so be wary of anyone promising a specific percentage. What you can realistically expect: replies drop from hours to seconds, fewer enquiries are lost overnight, and you get hours back every week. The biggest gains usually come from the whole system (replies, booking and reminders) working together, not from the chat alone.
 
 ## How we set it up (two to three weeks)
 
@@ -348,8 +348,8 @@ Our [conversion rate optimisation](/expertise/conversion-rate-optimisation) serv
     cover: { from: "#ddd6fe", to: "#4f46e5", emoji: "🧭" },
     tool: { label: "Check your AI automation readiness", to: "/checklists/ai-automation-readiness-checklist", text: "A free checklist that shows which of your processes are ready to automate first." },
     sources: [
-      { title: "AI Consultant for Small Business: Costs & Options (2026)", url: "https://paretotalent.com/guides/ai-consultant-for-small-business/", publisher: "Pareto Talent", published_at: null },
-      { title: "AI Consulting Cost for Small Business: 2026 Pricing Guide", url: "https://cloudmotiv.ai/blog/ai-consulting-cost-for-small-business", publisher: "CloudMotiv", published_at: null },
+      { title: "AI Consultant for Small Business: Costs & Options (2026)", url: "https://paretotalent.com/guides/ai-consultant-for-small-business/", publisher: "Pareto Talent (an AI talent provider)", published_at: "2026-10-07" },
+      { title: "AI Consulting Cost for Small Business: 2026 Pricing Guide", url: "https://cloudmotiv.ai/blog/ai-consulting-cost-for-small-business", publisher: "CloudMotiv (an AI consultancy)", published_at: "2026-10-27" },
     ],
     body: `!> **Quick answer:** AI consulting for a small business usually means an audit of your workflows, a prioritised plan and, in the better engagements, one or two automations actually built. Published 2026 pricing guides put independent advisors at roughly $100 to $350 an hour, and a first fixed-scope project at about $2,500 to $25,000 (sources below). If you already know the problem (slow replies, missed bookings, manual follow-up), you can often skip the strategy phase and build a small working system first.
 
@@ -368,7 +368,7 @@ The most common disappointment is paying for a roadmap when what you needed was 
 
 ## What it costs in 2026
 
-Two independent 2026 pricing guides give similar ranges for small businesses:
+Two 2026 pricing guides, both published by firms that sell AI services, give similar ranges for small businesses:
 
 | Engagement | Pareto Talent guide (2026) | CloudMotiv guide (2026) |
 |---|---|---|
@@ -381,7 +381,7 @@ These are market ranges from those guides, not quotes. What moves the price: how
 
 ### How EmmaForYou prices it
 
-We don't sell a strategy document on its own. Automation is part of our published monthly plans: basic WhatsApp automation in Starter ($99/month), full WhatsApp and email automation in Growth ($299/month), and AI chatbot deployment with CRM setup in Pro ($799/month). Consulting and anything custom is quoted after a free call. See the [pricing page](/pricing) or get an [instant proposal](/proposal).
+Automation is part of our published monthly plans: basic WhatsApp automation in Starter ($99/month), full WhatsApp and email automation in Growth ($299/month), and AI chatbot deployment with CRM setup in Pro ($799/month). Consulting and anything custom is quoted after a free call. See the [pricing page](/pricing) or get an [instant proposal](/proposal).
 
 ## What a good engagement should deliver
 

@@ -176,7 +176,7 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
 
       {/* Client results */}
       {data.results.length > 0 && (
-        <Block title="What happens after we set this up" lead="Results from businesses we've built this for.">
+        <ClaimGate id="service-results"><Block title="What happens after we set this up" lead="Results from businesses we've built this for.">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {data.results.map((r) => (
               <motion.div key={r.business} {...reveal} className="svc-scenario" data-tilt="3">
@@ -187,7 +187,7 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
               </motion.div>
             ))}
           </div>
-        </Block>
+        </Block></ClaimGate>
       )}
 
       {/* Direct answers */}

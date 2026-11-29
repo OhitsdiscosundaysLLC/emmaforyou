@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import type { Project } from "@/lib/portfolio-data";
 
 const HUE: Record<string, string> = { Ecommerce: "#ff8a4c", Websites: "#3dd6f5", Automation: "#8b7bff", "Social Media": "#ff6bb5", Ads: "#3ddc97", Branding: "#f5b544" };
@@ -13,7 +14,7 @@ export default function ProjectVisual({ p, className = "" }: { p: Project; class
   return (
     <div className={`pv ${className}`} style={{ ["--hue" as string]: hue }} role="img" aria-label={`Illustrative preview of the ${p.name} project (not a screenshot)`}>
       <div className="pv-browser">
-        <div className="pv-bar"><i /><i /><i /><span>{p.url}</span></div>
+        <div className="pv-bar"><i /><i /><i /><ClaimGate id="portfolio-urls"><span>{p.url}</span></ClaimGate></div>
         <div className="pv-page">
           <div className="pv-nav"><b>{p.name}</b><span /><span /><span /></div>
           <div className="pv-hero"><p>{p.desc.split(/[—.]/)[0]}</p><em /></div>

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { KineticText } from "@/components/future/Kinetic";
 import { useMemo, useState } from "react";
 import { LayoutGroup, motion } from "framer-motion";
@@ -87,11 +88,11 @@ function PortfolioPage() {
                   <div>
                     <ul className="flex flex-wrap gap-2">{f.tags.map((t) => <li key={t} className="pf-tag">{t}</li>)}</ul>
                     <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight md:text-4xl"><KineticText text={f.client} base={30} /></h2>
-                    {p && <p className="mt-1 text-sm text-muted-foreground">{p.url}</p>}
-                    <div className="mt-6 flex items-baseline gap-3">
+                    {p && <ClaimGate id="portfolio-urls"><p className="mt-1 text-sm text-muted-foreground">{p.url}</p></ClaimGate>}
+<ClaimGate id="portfolio-outcomes"><div className="mt-6 flex items-baseline gap-3">
                       <span className="pf-metric pfx-metric">{f.metric}</span>
-                      <span className="text-sm font-medium text-muted-foreground">{f.metricLabel}</span>
-                    </div>
+                      <span className="text-sm font-medium text-muted-foreground">{f.metricLabel}</span><ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" />
+                    </div></ClaimGate>
                     <p className="mt-5 max-w-xl leading-relaxed text-muted-foreground">{f.desc}</p>
                     <Link to="/portfolio/$slug" params={{ slug: projectSlug(f.client) }} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--emma-violet)] hover:underline underline-offset-4">
                       Read the case study <ArrowRight className="h-4 w-4" />

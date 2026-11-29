@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { ArrowRight, CheckCircle2, MessageCircle } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -93,7 +94,7 @@ export default function LocaleLanding({ code }: { code: LocaleCode }) {
                 <div className="p-5">
                   <p className="text-xs text-muted-foreground">{label}</p>
                   <h3 className="mt-1 font-display text-lg font-semibold">{p!.name}</h3>
-                  <p className="mt-2 inline-block rounded-full bg-muted px-3 py-1 text-sm font-semibold" lang="en">{p!.outcome}</p>
+                  <ClaimGate id="portfolio-outcomes"><p className="mt-2 inline-block rounded-full bg-muted px-3 py-1 text-sm font-semibold" lang="en">{p!.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></p></ClaimGate>
                   <Link to="/portfolio/$slug" params={{ slug: projectSlug(p!.name) }} hrefLang="en" className="mt-4 block text-sm font-semibold text-[var(--emma-violet)]">{c.viewProject} →</Link>
                 </div>
               </li>

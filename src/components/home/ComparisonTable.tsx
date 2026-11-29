@@ -1,15 +1,16 @@
 import { Check, Minus } from "lucide-react";
 import SectionHead from "../future/SectionHead";
+import { useClaim } from "@/lib/claims";
 
-const ROWS = [
+const ALL_ROWS: { feature: string; us: string; agency: string; freelancer: string; claim?: string }[] = [
   { feature: "Personalised strategy", us: "✓", agency: "Sometimes", freelancer: "✗" },
   { feature: "AI automation included", us: "✓", agency: "Extra cost", freelancer: "✗" },
   { feature: "Africa & global market expertise", us: "✓", agency: "✗", freelancer: "Maybe" },
   { feature: "Same-day WhatsApp support", us: "✓", agency: "✗", freelancer: "Maybe" },
-  { feature: "Results in 30 days", us: "✓", agency: "✗", freelancer: "Maybe" },
+  { feature: "Results in 30 days", us: "✓", agency: "✗", freelancer: "Maybe", claim: "comparison-guarantees" },
   { feature: "Transparent pricing", us: "✓", agency: "✗", freelancer: "Variable" },
   { feature: "Dedicated account manager", us: "✓", agency: "$$$+", freelancer: "✗" },
-  { feature: "Money-back guarantee", us: "✓", agency: "✗", freelancer: "✗" },
+  { feature: "Money-back guarantee", us: "✓", agency: "✗", freelancer: "✗", claim: "comparison-guarantees" },
 ];
 
 function Cell({ v, us }: { v: string; us?: boolean }) {
@@ -23,6 +24,8 @@ function Cell({ v, us }: { v: string; us?: boolean }) {
  * draw in one after another. On phones the table becomes one card per feature (no sideways scroll).
  */
 export default function ComparisonTable() {
+  const guarantees = useClaim("comparison-guarantees");
+  const ROWS = ALL_ROWS.filter((r) => !r.claim || guarantees.display !== "hide");
   return (
     <section className="ct section-padding" aria-labelledby="ct-h">
       <div className="mx-auto max-w-5xl">

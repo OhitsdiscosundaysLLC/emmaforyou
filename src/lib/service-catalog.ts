@@ -30,7 +30,7 @@ export const FAMILIES: Family[] = [
 ];
 
 const FAMILY_OF: Record<string, FamilyId> = {
-  "website-design": "web", "website-landing-pages": "web", wordpress: "web", "funnel-building": "web", "conversion-rate-optimisation": "web",
+  "website-design": "web", "website-landing-pages": "web", "website-redesign": "web", wordpress: "web", "funnel-building": "web", "conversion-rate-optimisation": "web",
   ecommerce: "ecom", "shopify-ecommerce": "ecom",
   "ui-ux-design": "design", copywriting: "design",
   "ai-automation": "ai", "crm-systems": "ai", "social-media-automation": "ai",

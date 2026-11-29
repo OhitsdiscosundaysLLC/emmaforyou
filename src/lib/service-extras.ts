@@ -137,11 +137,19 @@ export const SERVICE_EXTRAS: Record<string, ServiceExtra> = {
   },
   "website-landing-pages": {
     audience: "Businesses whose website doesn't bring enquiries, or who don't have one yet.",
-    deliverables: ["Fast, mobile-first design", "Clear pricing, services and proof", "Online booking, ordering or enquiries", "WhatsApp chat and analytics", "Basic SEO and Google Business Profile setup"],
+    deliverables: ["Mobile-first design in your brand", "Clear services, prices and areas served", "Online booking, ordering or enquiry forms", "WhatsApp chat and analytics", "Page titles, sitemap and Search Console set up", "Google Business Profile linked", "Free prototype before you commit"],
     timeline: "2–4 weeks",
     engagement: "Project, then optional care plan",
     demo: "site",
     questions: [SITE_NOW, { id: "needs", label: "What should it do?", options: ["Take bookings", "Sell products", "Capture enquiries", "Show portfolio"], multi: true }, START],
+  },
+  "website-redesign": {
+    audience: "Businesses with a website that looks dated, converts poorly or is hard to change, who can't afford to lose search visibility.",
+    deliverables: ["Free audit of your current site", "Inventory of pages and content to keep", "New design and clearer page structure", "Content carried over and improved", "Old page addresses kept or redirected", "New sitemap submitted to Google and Bing", "Forms, booking and payments tested before launch"],
+    timeline: "2–4 weeks for most small business sites",
+    engagement: "Project, then optional care plan",
+    demo: "site",
+    questions: [SITE_NOW, { id: "why", label: "What's wrong with it today?", options: ["Looks dated", "Few enquiries", "Hard to update", "Slow on mobile"], multi: true }, START],
   },
   "shopify-ecommerce": {
     audience: "Brands selling products online who want a store that converts and runs smoothly.",
@@ -348,6 +356,11 @@ export const SERVICE_QA: Record<string, ServiceQA[]> = {
     { q: "What should a business prepare before hiring a web development agency?", a: "Your goals for the site, examples of sites you like, your logo and photos, the services and prices you want shown, and how customers should contact or buy from you. Clear inputs make the project faster and cheaper." },
     { q: "How long does it take to build a website?", a: "A focused business website typically takes two to four weeks, depending on content readiness and features such as booking or payments." },
   ],
+  "website-redesign": [
+    { q: "What is a website redesign service?", a: "A website redesign rebuilds an existing site's design, structure and content so it converts better and is easier to manage, while keeping what already works: valuable pages, page addresses and search visibility." },
+    { q: "What should I prepare for a redesign?", a: "Access to your current site and domain, Google Search Console if you have it, a list of what customers ask most, and examples of sites you like. We'll run a free audit of the current site first." },
+    { q: "How do you protect my search visibility?", a: "We list every current page address, keep or redirect each one to its new equivalent, carry over content that brings visitors, and submit the new sitemap to Google and Bing at launch." },
+  ],
   "shopify-ecommerce": [
     { q: "How can an ecommerce business improve conversion rates?", a: "Speed up the store on mobile, write product pages that answer buyer questions, show clear delivery costs and times early, offer familiar payment options, and recover abandoned carts with automated reminders." },
     { q: "Is Shopify right for my store?", a: "Shopify suits most product businesses that want a reliable store without managing servers. Very custom marketplaces or complex B2B pricing may need a different setup — we'll advise on the call." },
@@ -415,6 +428,7 @@ export const SERVICE_WORK_MATCH: Record<string, { categories?: string[]; stack?:
   "social-media-automation": { categories: ["Social Media", "Branding"], stack: ["Instagram", "Reels"] },
   "email-marketing": { stack: ["Klaviyo", "Mailchimp", "ConvertKit"] },
   "website-landing-pages": { categories: ["Websites"] },
+  "website-redesign": { categories: ["Websites", "Ecommerce"] },
   "shopify-ecommerce": { categories: ["Ecommerce"] },
   "paid-ads": { stack: ["Meta Ads", "Google Ads"] },
   seo: { stack: ["GBP"] },

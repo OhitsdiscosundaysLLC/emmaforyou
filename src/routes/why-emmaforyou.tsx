@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { KineticText } from "@/components/future/Kinetic";
 import { CheckCircle2, XCircle } from "lucide-react";
 import ToolShell from "../components/tools/ToolShell";
@@ -88,7 +89,7 @@ function Page() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{p.category}</p>
                   <h3 className="mt-1 font-semibold">{p.name}</h3>
                   <p className="mt-1.5 text-sm text-muted-foreground">{p.desc}</p>
-                  <p className="mt-3 font-display text-lg font-semibold text-[var(--emma-violet)]">{p.outcome}</p>
+                  <ClaimGate id="portfolio-outcomes"><p className="mt-3 font-display text-lg font-semibold text-[var(--emma-violet)]">{p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></p></ClaimGate>
                 </Link>
               </li>
             ))}

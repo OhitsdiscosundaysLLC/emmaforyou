@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { KineticText } from "@/components/future/Kinetic";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Layers, Target } from "lucide-react";
@@ -42,7 +43,8 @@ export const Route = createFileRoute("/portfolio/$slug")({
     const image = f?.img;
     return pageHead({
       title: `${p.name} — ${p.category} Case Study | EmmaForYou`,
-      description: clip(loaderData.study?.challenge ? `${p.name}: ${loaderData.study.challenge} Outcome: ${f ? `${f.metric} ${f.metricLabel}` : p.outcome}.` : `${p.desc} Outcome: ${f ? `${f.metric} ${f.metricLabel}` : p.outcome}.`),
+      // Outcome figures are unverified claims (claims.ts "portfolio-outcomes"), so they stay out of search snippets.
+      description: clip(loaderData.study?.challenge ? `${p.name}: ${loaderData.study.challenge}` : p.desc),
       path,
       image,
       imageAlt: image ? `${p.name} project` : undefined,
@@ -100,17 +102,17 @@ function CaseStudyPage() {
                 <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12 }} className="hero-ink-sub">{p.desc}</motion.p>
               </div>
               <motion.dl initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }} className="svc-facts">
-                <div className="svc-fact">
+<ClaimGate id="portfolio-outcomes"><div className="svc-fact">
                   <span className="svc-fact-icon"><Target /></span>
-                  <div><dt className="text-xs text-[#8f94bf]">Outcome</dt><dd className="mt-0.5 font-display text-xl font-semibold text-white">{featured ? `${featured.metric} ${featured.metricLabel}` : p.outcome}</dd></div>
-                </div>
+                  <div><dt className="text-xs text-[#8f94bf]">Outcome</dt><dd className="mt-0.5 font-display text-xl font-semibold text-white">{featured ? `${featured.metric} ${featured.metricLabel}` : p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></dd></div>
+                </div></ClaimGate>
                 <div className="svc-fact">
                   <span className="svc-fact-icon"><Layers /></span>
                   <div><dt className="text-xs text-[#8f94bf]">Category</dt><dd className="mt-0.5 text-sm text-white">{p.category}</dd></div>
                 </div>
                 <div className="svc-fact">
                   <span className="svc-fact-icon"><ArrowUpRight /></span>
-                  <div><dt className="text-xs text-[#8f94bf]">Project</dt><dd className="mt-0.5 text-sm text-white">{p.url}</dd></div>
+                  <ClaimGate id="portfolio-urls"><div><dt className="text-xs text-[#8f94bf]">Project</dt><dd className="mt-0.5 text-sm text-white">{p.url}</dd></div></ClaimGate>
                 </div>
               </motion.dl>
             </div>
@@ -152,11 +154,11 @@ function CaseStudyPage() {
                   ))}
                 </ul>
               </div>
-              <div className="svc-panel">
+              <ClaimGate id="portfolio-outcomes"><div className="svc-panel">
                 <h3 className="font-display font-semibold">Result</h3>
-                <p className="pf-metric mt-2">{featured?.metric ?? p.outcome}</p>
+                <p className="pf-metric mt-2">{featured?.metric ?? p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></p>
                 {featured && <p className="text-sm text-muted-foreground">{featured.metricLabel}</p>}
-              </div>
+              </div></ClaimGate>
               <Link to="/services/$slug" params={{ slug: service.slug }} className="flex items-center justify-between gap-3 rounded-[18px] border border-border bg-card p-5 text-sm font-semibold hover:border-[color:var(--emma-violet)]">
                 How {service.name} works <ArrowRight className="h-4 w-4 text-[color:var(--emma-violet)]" />
               </Link>

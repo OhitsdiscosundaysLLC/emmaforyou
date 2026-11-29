@@ -317,7 +317,8 @@ export const HOME_ALTERNATES = [
  * the owner can still override any title from the control room (seo:/path).
  */
 export const SEO_TITLES: Record<string, string> = {
-  "/services/website-design": "Website Design & Development Company for Small Businesses",
+  "/services/website-design": "Small Business Website Design & Development",
+  "/expertise/website-redesign": "Website Redesign Services (Keep Your Google Rankings)",
   "/services/ai-automation": "AI Automation Agency: AI Agents, Chatbots & Workflows",
   "/services/email-marketing": "Email Marketing Services & Automation for Small Businesses",
   "/services/social-media": "Social Media Management & Marketing Services",

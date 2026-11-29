@@ -117,7 +117,7 @@ function NichePage() {
               {projects.map((p) => (
                 <li key={p.name}>
                   <Link to="/portfolio/$slug" params={{ slug: p.slug }} className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition hover:border-[var(--emma-violet)]">
-                    <p className="font-display text-3xl font-extrabold gradient-text">{p.outcome}</p>
+                    <ClaimGate id="portfolio-outcomes"><p className="font-display text-3xl font-extrabold gradient-text">{p.outcome}</p><ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></ClaimGate>
                     <p className="mt-2 font-semibold">{p.name}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{p.desc}</p>
                     <span className="mt-auto pt-4 text-sm font-semibold text-[var(--emma-violet)]">See the project →</span>

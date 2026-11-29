@@ -16,6 +16,7 @@ const INCLUDED_IN: Record<string, { tier: string; feature: string }> = {
   "crm-systems": { tier: "Pro", feature: "Advanced CRM setup" },
   "website-landing-pages": { tier: "Pro", feature: "Custom website (or rebuild)" },
   "website-design": { tier: "Pro", feature: "Custom website (or rebuild)" },
+  "website-redesign": { tier: "Pro", feature: "Custom website (or rebuild)" },
   "wordpress": { tier: "Pro", feature: "Custom website (or rebuild)" },
   "shopify-ecommerce": { tier: "Pro", feature: "Custom website (or rebuild)" },
   "ecommerce": { tier: "Pro", feature: "Custom website (or rebuild)" },

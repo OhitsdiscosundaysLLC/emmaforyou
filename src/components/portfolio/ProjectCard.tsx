@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { Link } from "@tanstack/react-router";
 import ProjectVisual from "./ProjectVisual";
 import { useSettings } from "@/lib/site-settings";
@@ -42,13 +43,13 @@ export default function ProjectCard({ p, index = 0, size = "md", className = "" 
           <span className="pc-glare" aria-hidden="true" />
           <span className="pc-cat">{p.category}</span>
           {standIn && state !== "broken" && <span className="pc-standin" title="Stock photo shown until the client's own screenshots are added">Illustrative photo</span>}
-          <span className="pc-outcome">{p.outcome}</span>
+          <ClaimGate id="portfolio-outcomes"><span className="pc-outcome">{p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></span></ClaimGate>
         </div>
         <div className="pc-body">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className="pc-name">{p.name}</h3>
-              <p className="pc-url">{p.url}</p>
+              <ClaimGate id="portfolio-urls"><p className="pc-url">{p.url}</p></ClaimGate>
             </div>
             <span className="pc-arrow"><ArrowUpRight className="h-4 w-4" /></span>
           </div>
