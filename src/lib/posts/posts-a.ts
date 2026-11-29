@@ -5,69 +5,109 @@ const EMMA = { name: "Emmanuel Oluwaseun Akinloye", role: "Founder, EmmaForYou",
 export const POSTS_A: BlogPost[] = [
   {
     slug: "ai-receptionist-small-business",
-    seoTitle: "AI Receptionist for Small Business: Reply and Book 24/7",
-    title: "Missed Messages Are Missed Money: How an AI Receptionist Books Customers While You Sleep",
+    seoTitle: "AI Receptionist for Small Business: Cost, Setup & Options (2026)",
+    title: "AI Receptionist for Small Business: What It Does, What It Costs and How to Set One Up",
     category: "AI Automation",
-    excerpt: "Customers message at 11pm, on Sundays and while you're with a client. Here's how an AI receptionist answers in seconds, books appointments and hands the tricky ones to you.",
-    read: "7 min", date: "Oct 13, 2026", author: EMMA,
+    excerpt: "An AI receptionist answers customer messages and books appointments 24/7 from the information you approve, and hands tricky conversations to a person. Here is what it can and can't do, what it costs, how it compares with a human or an answering service, and how to try one free.",
+    read: "10 min", date: "Oct 13, 2026", updated: "Nov 29, 2026", author: EMMA,
     cover: { from: "#c7d2fe", to: "#6d5bff", emoji: "🤖" },
-    tool: { label: "Talk to an AI receptionist", to: "/ai-receptionist", text: "Chat or speak to a demo salon, clinic or restaurant and try to book an appointment." },
-    body: `## The problem: people buy from whoever answers first
+    tool: { label: "Talk to an AI receptionist", to: "/ai-receptionist", text: "Chat or speak to a demo salon, clinic or restaurant and try to book an appointment. No sign-up." },
+    body: `!> **Quick answer:** an AI receptionist is an assistant that replies to your customers on WhatsApp, Instagram, Facebook Messenger and your website within seconds, day and night. It answers from your approved prices, hours and policies, books appointments into your calendar, and passes complaints or complex requests to a person. With EmmaForYou it is included from the [Growth plan ($299/month)](/pricing), and you can [try a live demo](/ai-receptionist) before you decide.
 
-Think about the last time you needed a plumber, a salon slot or a table for six. You probably messaged two or three places and went with the first one that replied clearly. Your customers do exactly the same.
+## Why small businesses lose customers between messages
 
-For most small businesses, replies depend on one person's phone. That person is also serving customers, driving, sleeping or in a meeting. So messages wait for hours, the customer books somewhere else, and you never even find out you lost them.
+People buy from whoever answers first. When someone needs a salon slot, a dentist or a table for six, they message two or three places and book with the first clear reply.
 
-The common symptoms:
+In most small businesses, replies depend on one person's phone. That person is also serving customers, driving, sleeping or in a meeting. Messages wait for hours, the customer books elsewhere, and you never learn you lost them. The usual signs:
 
 - The same questions every day: "How much?", "Are you open on Sunday?", "Do you deliver to Lekki?"
 - Enquiries that arrive after hours and get answered the next morning
 - No record of who asked what, so nobody follows up
-- Staff time spent copying and pasting prices instead of serving paying customers
+- Staff time spent copying prices instead of serving paying customers
 
-## The solution: an AI receptionist trained on your business
+## What an AI receptionist actually does
 
-An AI receptionist is an assistant that replies to customers on WhatsApp, Instagram, Facebook Messenger and your website, 24 hours a day. It isn't a menu of buttons. It understands normal messages ("can I come in tomorrow around 4?") and answers using the information you approve: your services, prices, opening hours, location and policies.
-
-A good setup does four jobs:
+It is not a menu of buttons. It understands normal messages ("can I come in tomorrow around 4?") and answers using the information you approve. A good setup does four jobs:
 
 1. **Answers questions instantly** from your real price list and FAQs.
 2. **Books appointments or orders** by asking for whatever is missing (service, day, time, name) and staying inside your opening hours.
 3. **Follows up** with people who asked but didn't book.
 4. **Hands over to a human** when a conversation needs one: a complaint, a complex quote, a VIP customer.
 
-!> Try it yourself: our [AI receptionist demo](/ai-receptionist) lets you chat with, or talk out loud to, a sample salon, dental clinic or restaurant. Ask a price, then try to book.
+### What it should not do
 
-## "Won't it sound like a robot?"
+It should never invent a price, promise availability you don't have, or pretend to be a person when asked. Ours only answers from your approved information; when a question isn't covered, it says it will check with the team and passes the conversation on.
 
-Not if it's set up properly. We write its instructions in your brand's voice, test it on real conversations from your inbox, and keep the replies short, the way a good receptionist would. It can reply in English, Pidgin, French, Spanish and more.
+## AI receptionist vs human receptionist vs answering service
 
-It also shouldn't make things up. Ours only answers from your approved information. When a question isn't covered, it says it will check with the team and passes the conversation on.
+| | AI receptionist | Human receptionist | Call answering service |
+|---|---|---|---|
+| Hours covered | 24/7, including weekends | Working hours | Depends on the plan |
+| Reply speed | Seconds | Fast when free, slow when busy | Minutes, takes a message |
+| Books appointments itself | Yes, into your calendar | Yes | Usually not, takes a message |
+| Handles complaints and judgement calls | Hands them to a person | Yes | Passes them on |
+| Channels | WhatsApp, Instagram, Messenger, website chat | Phone, in person | Phone |
+| Cost pattern | Monthly fee | Salary | Per call or per minute |
 
-## What results to expect
+Most small businesses end up with a hybrid: the AI handles instant replies and bookings, a person handles the conversations that need judgement. Our full [AI receptionist vs human receptionist comparison](/compare/ai-receptionist-vs-human-receptionist) goes through cost, speed and quality in more detail.
 
-Every business is different, so be wary of anyone promising a specific percentage. What you can realistically expect:
+## What it costs with EmmaForYou
 
-- **Reply time drops from hours to seconds**, including nights and weekends.
-- **Fewer lost enquiries**, because nobody waits long enough to go elsewhere.
-- **Hours back every week** that used to go on repetitive questions.
-- **A clear record** of every enquiry, so follow-up stops depending on memory.
+Prices are our published monthly plans; ad spend and phone-line costs are separate.
 
-One of our clients, [Wellness Clinic Halle](/portfolio/wellness-clinic-halle), combined automated booking with reminders and saw far fewer no-shows. Results like that come from the whole system (replies, booking and reminders) working together.
+| Plan | Price | What it includes for messaging |
+|---|---|---|
+| Starter | $99/month | Basic WhatsApp automation |
+| Growth | $299/month | Full WhatsApp + email automation, lead capture |
+| Pro | $799/month | AI chatbot deployment, advanced CRM setup, email sequences |
 
-## How EmmaForYou sets it up
+Phone-call answering (a voice AI on your phone number) is possible, but it depends on your phone provider and country, so we quote it after a free call. See every plan on the [pricing page](/pricing), or get an [instant proposal](/proposal) for your business.
+
+## Is it worth it for a business your size?
+
+It is usually worth it when:
+
+- you get the same questions many times a week,
+- enquiries arrive outside your opening hours,
+- a missed booking costs you real money (salons, clinics, restaurants, trades, real estate).
+
+It is usually not worth it yet when you get only a handful of messages a week, or when almost every enquiry needs a custom quote. In that case, start with a faster reply process and a booking link.
+
+Every business is different, so be wary of anyone promising a specific percentage. What you can realistically expect: replies drop from hours to seconds, fewer enquiries are lost overnight, and you get hours back every week. One of our clients, [Wellness Clinic Halle](/portfolio/wellness-clinic-halle), combined automated booking with reminders: their recorded result is 60% fewer no-shows. That came from the whole system (replies, booking and reminders) working together, not from the chat alone.
+
+## How we set it up (two to three weeks)
 
 1. **Discovery call.** We look at where your enquiries come from and what people ask most.
-2. **Training.** We turn your price list, FAQs and policies into the assistant's knowledge and tone.
+2. **Training.** We turn your price list, FAQs and policies into the assistant's knowledge and your brand's voice.
 3. **Connection.** WhatsApp Business, Instagram, your website and your calendar.
 4. **Testing.** We run real past conversations through it before it ever speaks to a customer.
 5. **Tuning.** Monthly reviews of conversations to improve answers and catch gaps.
 
-Most setups go live in two to three weeks. See exactly what's included on our [AI automation service page](/services/ai-automation), or check what it could be worth with the [ROI calculator](/roi-calculator).
+It can reply in English, Pidgin, French, Spanish and more. Everything that's included is on the [AI automation service page](/services/ai-automation), and the [ROI calculator](/roi-calculator) shows what faster replies could be worth to you.
 
-## The bottom line
+## Frequently asked questions
 
-You don't need to answer every message yourself to give every customer a fast, helpful reply. An AI receptionist covers the hours you can't, and you step in where you add the most value.`,
+### How much does an AI receptionist cost for a small business?
+With EmmaForYou, messaging automation starts at $99/month (Starter, basic WhatsApp automation); full WhatsApp and email automation is in the Growth plan at $299/month, and AI chatbot deployment with CRM setup is in Pro at $799/month. Phone-call answering is quoted separately because it depends on your phone provider.
+
+### Can an AI receptionist answer phone calls?
+Yes, with a separate telephony setup on your business number. Our live demo covers chat and voice in the browser; phone answering is scoped on a strategy call.
+
+### Will customers know they're talking to AI?
+They should, and it's worth insisting on: a good setup says it is an automated assistant when asked and hands over to a person whenever a customer wants one. Ask any provider (including us) to show you this during the demo.
+
+### What happens when it doesn't know the answer?
+It says it will check with your team and passes the conversation to a person, instead of guessing.
+
+### Which channels does it work on?
+WhatsApp, Instagram, Facebook Messenger and your website chat, with bookings going into your calendar.
+
+### How long does setup take?
+Most setups go live in two to three weeks, including testing on real past conversations.
+
+## Try it before you decide
+
+You don't need to answer every message yourself to give every customer a fast, helpful reply. [Talk to the demo receptionist](/ai-receptionist), then [book a free call](/book) if you'd like one trained on your business.`,
   },
   {
     slug: "website-mistakes-costing-customers",
@@ -297,5 +337,101 @@ CRO compounds. Small improvements at several steps multiply together. A realisti
 ## How EmmaForYou does CRO
 
 Our [conversion rate optimisation](/expertise/conversion-rate-optimisation) service follows exactly this process: audit and tracking, prioritised fixes, testing where traffic allows, and a monthly report showing what changed and what it did. Because we also design, build and run ads, we can fix the leak and the traffic in one place.`,
+  },
+  {
+    slug: "ai-consulting-small-business",
+    seoTitle: "AI Consulting for Small Business: Cost, Deliverables & When to Hire",
+    title: "AI Consulting for Small Business: What It Costs, What You Should Get, and When to Hire",
+    category: "AI Automation",
+    excerpt: "Most small businesses don't need an AI strategy document; they need one or two working automations. Here is what AI consulting typically costs in 2026, what a good engagement delivers, the questions to ask, and when to skip consulting and build.",
+    read: "8 min", date: "Nov 29, 2026", author: EMMA,
+    cover: { from: "#ddd6fe", to: "#4f46e5", emoji: "🧭" },
+    tool: { label: "Check your AI automation readiness", to: "/checklists/ai-automation-readiness-checklist", text: "A free checklist that shows which of your processes are ready to automate first." },
+    sources: [
+      { title: "AI Consultant for Small Business: Costs & Options (2026)", url: "https://paretotalent.com/guides/ai-consultant-for-small-business/", publisher: "Pareto Talent", published_at: null },
+      { title: "AI Consulting Cost for Small Business: 2026 Pricing Guide", url: "https://cloudmotiv.ai/blog/ai-consulting-cost-for-small-business", publisher: "CloudMotiv", published_at: null },
+    ],
+    body: `!> **Quick answer:** AI consulting for a small business usually means an audit of your workflows, a prioritised plan and, in the better engagements, one or two automations actually built. Published 2026 pricing guides put independent advisors at roughly $100 to $350 an hour, and a first fixed-scope project at about $2,500 to $25,000 (sources below). If you already know the problem (slow replies, missed bookings, manual follow-up), you can often skip the strategy phase and build a small working system first.
+
+## What "AI consulting" actually covers
+
+The phrase covers very different services, which is why prices vary so much. Before you compare quotes, check which of these you're being offered:
+
+| Type of engagement | What you get | Good for |
+|---|---|---|
+| Advisory (hourly) | Answers, tool recommendations, a review of your ideas | Owners who will build it themselves |
+| Strategy / assessment | A workflow audit and a prioritised roadmap | Businesses with many processes and no clear starting point |
+| Build (fixed scope) | One working automation, tested and handed over | A known problem such as replies, bookings or follow-up |
+| Retainer | Ongoing improvements and support each month | Businesses running several automations |
+
+The most common disappointment is paying for a roadmap when what you needed was a working system. Ask up front whether anything will be deployed, and what "done" looks like.
+
+## What it costs in 2026
+
+Two independent 2026 pricing guides give similar ranges for small businesses:
+
+| Engagement | Pareto Talent guide (2026) | CloudMotiv guide (2026) |
+|---|---|---|
+| Hourly advisory | $100 to $350 an hour | $100 to $350 an hour |
+| First fixed project | $2,500 to $25,000 | $2,500 to $15,000 per workflow |
+| Multi-workflow build | Not listed | $10,000 to $75,000 |
+| Monthly retainer | $1,500 to $8,000 a month | Not listed |
+
+These are market ranges from those guides, not quotes. What moves the price: how many tools need connecting, how messy your data is, whether anything has to integrate with a phone system or accounting software, and who maintains it afterwards.
+
+### How EmmaForYou prices it
+
+We don't sell a strategy document on its own. Automation is part of our published monthly plans: basic WhatsApp automation in Starter ($99/month), full WhatsApp and email automation in Growth ($299/month), and AI chatbot deployment with CRM setup in Pro ($799/month). Consulting and anything custom is quoted after a free call. See the [pricing page](/pricing) or get an [instant proposal](/proposal).
+
+## What a good engagement should deliver
+
+Whoever you hire, expect these in writing:
+
+1. **A short list of workflows**, ranked by time saved or revenue protected, with the first one clearly chosen.
+2. **A cost model**: build cost plus the monthly running cost (AI usage, software subscriptions) at your volume.
+3. **One working automation**, tested on your real data before it touches a customer.
+4. **Hand-over rules**: when the AI stops and a person takes over.
+5. **Ownership**: whose accounts the tools sit in. They should be yours.
+6. **A review date** to check what changed and what to do next.
+
+## When to hire a consultant, and when to just build
+
+Hire for strategy first when you have many processes, several teams, or regulated data and no clear starting point.
+
+Skip straight to a small build when the problem is obvious and contained, for example:
+
+- customers wait hours for replies on WhatsApp or Instagram,
+- bookings and reminders are done by hand,
+- leads arrive but nobody follows up,
+- the same reports are copied into spreadsheets every week.
+
+For these, a fixed-scope build that goes live in a few weeks usually teaches you more than a long assessment. You can see one in action in our [AI receptionist demo](/ai-receptionist), and read how it works in the [AI receptionist guide](/blog/ai-receptionist-small-business).
+
+## Questions to ask before you sign
+
+- What exactly will be live and working at the end, and by when?
+- What will it cost per month to run after the project ends?
+- Which accounts will the tools and data live in?
+- How does it hand over to a person, and who checks the answers it gives?
+- What happens if the AI provider changes its prices or models?
+- Can I see something you've built that's similar to what I need?
+
+## Frequently asked questions
+
+### How much does AI consulting cost for a small business?
+Published 2026 pricing guides put independent advisors at about $100 to $350 an hour and a first fixed-scope project at about $2,500 to $25,000. With EmmaForYou, automation is included in monthly plans from $99/month, and consulting or custom work is quoted after a free call.
+
+### Do I need an AI strategy before I automate anything?
+Not always. If the problem is clear and contained, such as slow replies or manual bookings, a small working automation is often a better first step than a strategy document.
+
+### What should an AI consultant deliver?
+A ranked list of workflows, a cost model including monthly running costs, at least one tested automation, clear hand-over rules to a person, and tools that sit in your own accounts.
+
+### How long does a first AI automation take?
+A contained automation such as an AI receptionist on WhatsApp and Instagram usually goes live in two to three weeks, including testing on real conversations.
+
+## Next step
+
+Start with the free [AI automation readiness checklist](/checklists/ai-automation-readiness-checklist), see what's included in our [AI automation service](/services/ai-automation), or [book a free call](/book) and we'll tell you honestly whether you need consulting or just a build.`,
   },
 ];

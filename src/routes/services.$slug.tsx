@@ -1,5 +1,6 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import ShowcaseStrip from "@/components/showcase/ShowcaseStrip";
+import GuideLinks from "@/components/service/GuideLinks";
 import { KineticText } from "@/components/future/Kinetic";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -44,11 +45,12 @@ export const Route = createFileRoute("/services/$slug")({
 });
 
 function ServicePage() {
-  const { data } = Route.useLoaderData();
+  const { data, slug, name } = Route.useLoaderData();
   return (
     <>
       <Navbar />
       <ExpertiseTemplate data={data} />
+      <GuideLinks path={`/services/${slug}`} name={name} />
       <ShowcaseStrip />
       <Footer />
     </>

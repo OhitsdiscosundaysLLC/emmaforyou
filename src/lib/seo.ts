@@ -245,7 +245,7 @@ export function isoDate(input: string): string | undefined {
   return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
 }
 
-export function articleLd(a: { headline: string; description: string; path: string; datePublished?: string; authorName?: string; authorRole?: string; section?: string; type?: "Article" | "BlogPosting" }): JsonLd {
+export function articleLd(a: { headline: string; description: string; path: string; datePublished?: string; dateModified?: string; authorName?: string; authorRole?: string; section?: string; type?: "Article" | "BlogPosting" }): JsonLd {
   const isFounder = a.authorName === FOUNDER.name;
   return {
     "@context": "https://schema.org",
@@ -256,6 +256,7 @@ export function articleLd(a: { headline: string; description: string; path: stri
     url: absoluteUrl(a.path),
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     ...(a.datePublished ? { datePublished: a.datePublished } : {}),
+    ...(a.dateModified || a.datePublished ? { dateModified: a.dateModified || a.datePublished } : {}),
     ...(a.section ? { articleSection: a.section } : {}),
     author: isFounder
       ? { "@id": FOUNDER_ID }
@@ -341,4 +342,29 @@ export function seoTitleFor(path: string, fallback: string): string {
   const t = SEO_TITLES[path];
   if (!t) return fallback;
   return `${t} | EmmaForYou`.length <= 72 ? `${t} | EmmaForYou` : t;
+}
+
+/** FAQPage markup for questions that are visibly answered on the page. */
+export function faqLd(items: { q: string; a: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+}
+
+/**
+ * Questions from an article's "## Frequently asked questions" section: each "### Question" heading
+ * followed by its answer paragraph(s), up to the next "## " heading. Markdown links/bold are stripped.
+ */
+export function articleFaqs(body: string): { q: string; a: string }[] {
+  const m = body.split(/\n## /).find((sec) => /^Frequently asked questions/i.test(sec));
+  if (!m) return [];
+  const out: { q: string; a: string }[] = [];
+  for (const part of m.split(/\n### /).slice(1)) {
+    const [q, ...rest] = part.split("\n");
+    const a = rest.join(" ").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+    if (q.trim() && a) out.push({ q: q.trim(), a });
+  }
+  return out;
 }

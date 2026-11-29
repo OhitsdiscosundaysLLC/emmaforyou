@@ -7,6 +7,8 @@ export interface BlogPost {
   excerpt: string;
   read: string;
   date: string;
+  /** Date of the last substantial revision, shown as "Updated" and used as dateModified. */
+  updated?: string;
   author: { name: string; role: string; initials: string };
   cover: { from: string; to: string; emoji: string };
   body: string;

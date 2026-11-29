@@ -4,7 +4,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { getBlogPost } from "@/lib/blog-server";
 import { serviceForTopic } from "@/lib/topic-service";
-import { pageHead, breadcrumbLd, articleLd, describe, withBrand, isoDate } from "@/lib/seo";
+import { pageHead, breadcrumbLd, articleLd, describe, withBrand, isoDate, faqLd, articleFaqs } from "@/lib/seo";
 
 const WHATSAPP_URL = "https://wa.me/message/HHGMMWMRJFYUC1";
 
@@ -40,10 +40,12 @@ export const Route = createFileRoute("/blog/$slug")({
               description: loaderData.post.excerpt,
               path: `/blog/${loaderData.post.slug}`,
               datePublished: isoDate(loaderData.post.date),
+              dateModified: loaderData.post.updated ? isoDate(loaderData.post.updated) : undefined,
               authorName: loaderData.post.author.name,
               authorRole: loaderData.post.author.role,
               section: loaderData.post.category,
             }),
+            ...(articleFaqs(loaderData.post.body).length ? [faqLd(articleFaqs(loaderData.post.body))] : []),
           ],
         })
       : { meta: [{ title: "Post not found — EmmaForYou" }, { name: "robots", content: "noindex" }] },
@@ -88,7 +90,7 @@ function BlogArticle() {
                 </div>
               </div>
               <span className="hidden md:inline">·</span>
-              <span>{post.date}</span>
+              <span>{post.updated ? <>Updated {post.updated}</> : post.date}</span>
               <span>·</span>
               <span>📖 {post.read} read</span>
             </div>
@@ -119,6 +121,27 @@ function BlogArticle() {
                   <h2 key={i} className="mt-10 font-display text-2xl font-bold md:text-3xl">
                     {trimmed.replace(/^##\s+/, "")}
                   </h2>
+                );
+              }
+              if (trimmed.startsWith("|") && trimmed.split("\n").length >= 2) {
+                const rows = trimmed.split("\n").filter((l: string) => !/^\|[\s|:-]+\|$/.test(l.trim()));
+                const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+                const [head, ...body] = rows;
+                return (
+                  <div key={i} className="overflow-x-auto rounded-2xl border border-border">
+                    <table className="w-full text-left text-[0.95rem]">
+                      <thead className="bg-muted/50">
+                        <tr>{cells(head).map((c, j) => <th key={j} scope="col" className="px-4 py-3 font-semibold">{renderInline(c)}</th>)}</tr>
+                      </thead>
+                      <tbody>
+                        {body.map((r: string, k: number) => (
+                          <tr key={k} className="border-t border-border align-top">
+                            {cells(r).map((c, j) => j === 0 ? <th key={j} scope="row" className="px-4 py-3 font-semibold">{renderInline(c)}</th> : <td key={j} className="px-4 py-3">{renderInline(c)}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 );
               }
               if (/^\d+\.\s/.test(trimmed)) {
