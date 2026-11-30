@@ -12,6 +12,8 @@ export const Route = createFileRoute("/testimonials")({
       title: "Client Testimonials by Industry and Location | EmmaForYou",
       description: "What business owners across Nigeria, the USA, Europe and Africa say about working with EmmaForYou, filterable by industry and location.",
       path: "/testimonials",
+      // Sample reviews written for this page (disclosed on the page): kept out of search results until real reviews replace them.
+      noindex: true,
       jsonLd: [breadcrumbLd([{ name: "Home", path: "/" }, { name: "Testimonials", path: "/testimonials" }])],
     }),
 });

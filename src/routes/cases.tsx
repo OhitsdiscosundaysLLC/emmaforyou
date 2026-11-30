@@ -11,6 +11,8 @@ export const Route = createFileRoute("/cases")({
       title: "Case Studies — Before & After Results by Industry | EmmaForYou",
       description: "Before-and-after case studies across fashion, clinics, real estate, restaurants, salons and more — filter by industry and result type.",
       path: "/cases",
+      // Procedurally generated examples (generateCases), not client records: kept out of search results (see docs/seo/campaign.md).
+      noindex: true,
       jsonLd: [breadcrumbLd([{ name: "Home", path: "/" }, { name: "Case studies", path: "/cases" }])],
     }),
 });

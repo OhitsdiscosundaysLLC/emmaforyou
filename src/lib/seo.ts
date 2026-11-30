@@ -128,8 +128,11 @@ export function pageHead(input: PageHeadInput) {
   const p: PageHeadInput = o ? { ...input, title: o.title || input.title, description: o.description || input.description, noindex: input.noindex || !!o.noindex } : input;
   const url = absoluteUrl(p.path);
   const image = absoluteUrl(p.image || DEFAULT_OG_IMAGE);
+  // Google truncates titles past ~60 characters; when the brand suffix is what pushes a title over, drop it from
+  // <title> only (the page name is what searchers scan). Social titles keep the full text.
+  const docTitle = p.title.length > 62 && /\s[|—–-]\s*EmmaForYou$/.test(p.title) ? p.title.replace(/\s[|—–-]\s*EmmaForYou$/, "") : p.title;
   const meta: Record<string, string>[] = [
-    { title: p.title },
+    { title: docTitle },
     { name: "description", content: p.description },
     { name: "robots", content: p.noindex ? "noindex, follow" : "index, follow, max-image-preview:large" },
     { property: "og:type", content: p.type || "website" },

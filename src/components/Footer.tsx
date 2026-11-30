@@ -31,6 +31,7 @@ const RESOURCES: L[] = [
   { to: "/ecommerce", label: "Ecommerce Intelligence" },
   { to: "/publishing", label: "Book publishing tools" },
   { to: "/tools", label: "Free tools" },
+  { to: "/lab", label: "EmmaForYou Lab (new tools)" },
   { to: "/inspiration", label: "Inspiration library" },
   { to: "/free-resources", label: "Free resources" },
   { to: "/watch", label: "How we work (video)" },
