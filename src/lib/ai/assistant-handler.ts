@@ -61,6 +61,34 @@ type AiReply = {
   lead?: { name?: string; whatsapp?: string; email?: string; need?: string } | null;
 };
 
+/**
+ * Outcome figures in client-project sources follow the owner's claim switch (claim:portfolio-outcomes): when it is
+ * hidden on the site, Emma doesn't see the figures either, so she can't quote them. Cached for 5 minutes.
+ */
+let outcomesCache: { at: number; show: boolean } | null = null;
+async function outcomesShown(): Promise<boolean> {
+  if (outcomesCache && Date.now() - outcomesCache.at < 300000) return outcomesCache.show;
+  let show = false;
+  try {
+    const db = await adminDb();
+    const { data } = await db.from("site_settings").select("published").eq("key", "claim:portfolio-outcomes").maybeSingle();
+    const v = (data?.published ?? null) as { display?: string } | null;
+    show = !v || v.display !== "hide";
+  } catch { show = false; }
+  outcomesCache = { at: Date.now(), show };
+  return show;
+}
+export const withoutOutcome = (s: Source): Source => (s.kind === "Work" ? { ...s, text: s.text.replace(/ Outcome recorded by EmmaForYou:[\s\S]*? Category:/, " Category:") } : s);
+
+/** The visible reply only: drop any metadata object the model appended to plain text instead of returning JSON. */
+export function visibleReply(raw: string, parsed: { reply?: unknown } | null): string {
+  if (parsed && typeof parsed.reply === "string" && parsed.reply.trim()) return parsed.reply;
+  let t = raw.replace(/```(?:json)?/gi, "");
+  const i = t.search(/\{\s*"(?:cite|confidence|handoff|qualification|links|lead|reply)"/);
+  if (i >= 0) t = t.slice(0, i);
+  return t;
+}
+
 export const handleAssistant = createServerOnlyFn(async (request: Request) => {
   const bad = checkOrigin(request);
   if (bad) return bad.response;
@@ -76,7 +104,8 @@ export const handleAssistant = createServerOnlyFn(async (request: Request) => {
   const users = input.messages.filter((m) => m.role === "user");
   const last = users[users.length - 1]?.content ?? "";
   const query = users.slice(-2).map((m) => m.content).join(" ");
-  const pool = [...baseSources(), ...(await blogSources())];
+  const showOutcomes = await outcomesShown();
+  const pool = [...(showOutcomes ? baseSources() : baseSources().map(withoutOutcome)), ...(await blogSources())];
   const sources = retrieve(query, pool, { page: input.page, limit: 8 });
   const wantsHuman = HUMAN_RE.test(last);
 
@@ -115,7 +144,7 @@ ${sourcesBlock(sources) || "(no matching source for this question)"}`;
     confidence = top ? "high" : "low";
   } else {
     j = extractJson<AiReply>(ai.text);
-    reply = String(j?.reply || ai.text).replace(/^["\s]+|["\s]+$/g, "").slice(0, 1200);
+    reply = visibleReply(ai.text, j).replace(/^["\s]+|["\s]+$/g, "").slice(0, 1200);
     const allowed = allowedPaths(sources);
     links = (Array.isArray(j?.links) ? j!.links : [])
       .filter((l) => typeof l?.path === "string" && (allowed.has(l.path.split("#")[0]) || ALWAYS_LINKS.has(l.path)))
