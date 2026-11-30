@@ -56,6 +56,11 @@
   --font-body: var(--font-inter);
 }
 
+/* Core Web Vitals: local fallbacks sized to match Poppins/Inter, so the font swap (display=swap) doesn't move text.
+   Lighthouse mobile showed CLS 0.289 on /ai-receptionist from "Web font loaded" shifts. */
+@font-face { font-family: "Poppins Fallback"; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); ascent-override: 93.62%; descent-override: 31.21%; line-gap-override: 8.92%; size-adjust: 112.16%; }
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; size-adjust: 107.12%; }
+
 :root {
   --radius: 0.75rem;
   --background: #f6f7fb;
@@ -114,9 +119,9 @@
   --shadow-card-hover: 0 2px 4px rgba(11, 13, 36, 0.05), 0 24px 48px -20px rgba(11, 13, 36, 0.28);
 
   /* Fonts */
-  --font-sora: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-inter: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-dm-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sora: 'Poppins', 'Poppins Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-inter: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-dm-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Sidebar */
   --sidebar: oklch(0.98 0.003 280);
