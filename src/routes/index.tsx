@@ -8,6 +8,7 @@ import ProblemSection from "../components/ProblemSection";
 import ServicesSection from "../components/ServicesSection";
 import AnalyserTeaser from "../components/AnalyserTeaser";
 import TestimonialsPreview from "../components/TestimonialsPreview";
+import HowItWorksPricing from "../components/home/HowItWorksPricing";
 import AboutTeaser from "../components/AboutTeaser";
 import ComparisonTable from "../components/home/ComparisonTable";
 import IntakeSection from "../components/home/IntakeSection";
@@ -142,16 +143,20 @@ function HomePage() {
           <a href="#work" className="hero-x-cue" aria-label="Scroll to selected work"><span aria-hidden="true" /></a>
         </section>
 
-        {/* Conversion journey: understand the offer → "this is for me" → real proof → live AI output → services →
-            how we work → tools → trust → a 60-second enquiry. Owner switches: control room → Content → Homepage. */}
+        {/* Conversion journey: offer → "this is for me" (audiences, problems) → core services → real work and live AI output →
+            free tools → how it works + prices → proof and trust (testimonials unchanged) → FAQ → enquiry/call/brief.
+            Owner switches: control room → Content → Homepage. */}
         <ResultsTicker />
         <Flag id="home-audiences"><AudiencePaths /></Flag>
+        <ProblemSection />
+        <ServicesSection />
+        <Flag id="home-finder"><SolutionFinder /></Flag>
         <SelectedWork />
         <Flag id="home-showcase"><HomeShowcase title={hx.showcaseTitle} /></Flag>
         <Flag id="home-prototype"><PrototypeBuilder /></Flag>
-        <ServicesSection />
-        <GrowthStory />
         <Flag id="home-tools"><ToolsHub /></Flag>
+        <GrowthStory />
+        <Flag id="home-how-it-works"><HowItWorksPricing /></Flag>
         <SocialProofBar />
         <TransformationSlider />
         <Flag id="home-explorer"><ServiceExplorer /></Flag>
@@ -165,13 +170,12 @@ function HomePage() {
         <Flag id="home-testimonials"><TestimonialsPreview /></Flag>
         <Flag id="home-trust"><TrustBadges /></Flag>
         <Flag id="home-interns"><InternsSection /></Flag>
+        <FaqAccordion />
+        <MissionSection />
+        {/* The page ends on conversion: quick enquiry → book a call → full brief. */}
         <Flag id="home-quick-enquiry"><QuickEnquiry /></Flag>
         <StrategyCallSection />
         <IntakeSection />
-        <FaqAccordion />
-        <ProblemSection />
-        <Flag id="home-finder"><SolutionFinder /></Flag>
-        <MissionSection />
         <Flag id="home-countdown"><CountdownUrgency /></Flag>
         <Flag id="home-waitlist"><WaitlistSection /></Flag>
       </main>

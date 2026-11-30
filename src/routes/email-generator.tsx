@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toCsv, toText, toWhatsApp, mailtoTest } from "@/lib/email-tools";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
@@ -59,6 +59,7 @@ function EmailGen() {
   const download = (name: string, text: string, type: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); window.setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const [showChoice, setShowChoice] = useShowcaseChoice("emails");
   const [shown, setShown] = useState<string | null>(null);
+  const lastPub = useRef<{ key: string; slug: string } | null>(null);
 
   const seqKey = pickSequence(goal, businessType);
   const templateItems = applyTone(SEQUENCES[seqKey]?.({ businessName: businessName || "Your Brand", ownerName: name || "Friend" }) || [], tone);
@@ -78,7 +79,11 @@ function EmailGen() {
       setAiItems(gen.data.emails as EmailItem[]);
       const sc = gen.data.showcase as { content?: unknown; sig?: string } | undefined;
       setShown(null);
-      if (sc?.sig && showChoice.show) void publishToShowcase({ kind: "emails", sig: sc.sig, content: sc.content, business: businessName.trim() || undefined, choice: showChoice }, lang).then((r) => r && setShown(r.slug));
+      if (sc?.sig && showChoice.show) {
+        const key = businessName.trim().toLowerCase();
+        const replaceSlug = lastPub.current?.key === key ? lastPub.current.slug : undefined;
+        void publishToShowcase({ kind: "emails", sig: sc.sig, content: sc.content, business: businessName.trim() || undefined, choice: showChoice, replaceSlug }, lang).then((r) => { if (r) { setShown(r.slug); lastPub.current = { key, slug: r.slug }; } });
+      }
     }
     else if (!gen.ok && typeof gen.data.message === "string" && /used your|busy/i.test(gen.data.message)) setError(gen.data.message);
     setBusy(false);

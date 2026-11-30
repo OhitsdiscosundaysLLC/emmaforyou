@@ -49,18 +49,22 @@ export function ShowcaseOptIn({ kind, choice, onChange, business, compact = fals
 
 export interface PublishInput {
   kind: ShowcaseKind; sig: string; content: unknown; prompt?: string; business?: string; place?: string; choice: ShowcaseChoice;
+  /** Slug of this visitor's previous item from the same session; it is replaced by the new one. */
+  replaceSlug?: string;
 }
 
 /** Publish (only if the visitor chose to). Remembers the private remove token in this browser. */
 export async function publishToShowcase(p: PublishInput, lang = "en"): Promise<{ slug: string; title: string } | null> {
   if (!p.choice.show || !p.sig) return null;
+  const prev = p.replaceSlug ? myItems().find((x) => x.slug === p.replaceSlug) : undefined;
   try {
     const res = await fetch("/api/showcase", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: p.kind, sig: p.sig, content: p.content, prompt: p.prompt, business: p.business || undefined, showBusiness: p.choice.showBusiness, showSite: p.choice.showSite, place: p.place || undefined, lang }),
+      body: JSON.stringify({ kind: p.kind, sig: p.sig, content: p.content, prompt: p.prompt, business: p.business || undefined, showBusiness: p.choice.showBusiness, showSite: p.choice.showSite, replace: prev ? { slug: prev.slug, token: prev.token } : undefined, place: p.place || undefined, lang }),
     });
     const v = (await res.json().catch(() => ({}))) as { slug?: string; token?: string; title?: string };
     if (!res.ok || !v.slug || !v.token) return null;
+    if (prev) forgetItem(prev.slug);
     rememberItem({ slug: v.slug, token: v.token, title: v.title ?? KIND_LABEL[p.kind].one, kind: p.kind, at: new Date().toISOString() });
     track("showcase_published", { kind: p.kind });
     return { slug: v.slug, title: v.title ?? "" };

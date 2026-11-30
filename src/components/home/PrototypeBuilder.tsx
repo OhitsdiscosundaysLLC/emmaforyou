@@ -77,6 +77,8 @@ async function readLogo(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
+import { clearProject, loadProject, saveProject, type SavedProject } from "@/lib/prototype-project";
+
 interface Built { kind: ProtoKind; html: string; sig: string; prompt: string; plan?: ProtoPlan; pages?: string[]; style?: DesignStyle }
 
 export default function PrototypeBuilder() {
@@ -121,6 +123,8 @@ export default function PrototypeBuilder() {
   const [shown, setShown] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  /** A project this visitor saved in this browser on an earlier visit (offered, never restored automatically). */
+  const [resume, setResume] = useState<SavedProject | null>(null);
 
   useEffect(() => () => { abort.current?.abort(); }, []);
   // Industry pages link here with the idea filled in: /?proto_kind=app&proto_idea=…#prototype
@@ -130,6 +134,7 @@ export default function PrototypeBuilder() {
       const idea = q.get("proto_idea");
       const k = q.get("proto_kind");
       if (k === "app" || k === "website") setKind(k);
+      if (!idea) setResume(loadProject());
       if (idea) {
         setPrompt(idea.slice(0, 500));
         track("prototype_prefilled", { kind: k ?? "website" });
@@ -142,6 +147,27 @@ export default function PrototypeBuilder() {
     const timer = setInterval(() => setStage((s) => Math.min(s + 1, 2)), 6000);
     return () => clearInterval(timer);
   }, [busy]);
+
+  // Keep the project in this browser after every build, refinement or version switch.
+  useEffect(() => {
+    if (!built || busy || !versions.length) return;
+    const current = Math.max(0, versions.findIndex((v) => v.html === built.html));
+    saveProject({ current, versions: versions.map((v) => ({ ...v, plan: v.plan as unknown, style: v.style })),
+      inputs: { kind: built.kind, prompt, business, color, colorSet, logo, showcase: shown } });
+  }, [built, versions, busy, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function continueProject(p: SavedProject) {
+    const vs = p.versions.map((v) => ({ ...v, plan: v.plan as ProtoPlan | undefined, style: v.style as DesignStyle | undefined }));
+    const cur = vs[p.current];
+    setKind(p.inputs.kind); setPrompt(p.inputs.prompt); setBusiness(p.inputs.business); setColor(p.inputs.color); setColorSet(p.inputs.colorSet);
+    if (p.inputs.logo) setLogo(p.inputs.logo);
+    if (cur.pages) setPages(cur.pages);
+    if (cur.plan) setPlan(cur.plan);
+    setVersions(vs); setBuilt(cur); setShown(p.inputs.showcase); setResume(null); setFrameKey((n) => n + 1);
+    repairBudget.current = 1;
+    track("prototype_resumed", { kind: cur.kind, versions: vs.length });
+    window.setTimeout(() => previewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
 
   const brand = { name: business.trim() || undefined, color: colorSet ? color : undefined, hasLogo: Boolean(logo) };
   const showApp = built ? built.kind === "app" : kind === "app";
@@ -471,13 +497,23 @@ export default function PrototypeBuilder() {
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
           <div className="min-w-0 lg:sticky lg:top-28">
+            {resume && !built && !busy && (
+              <div className="mb-4 rounded-2xl border border-[color:var(--emma-violet)]/40 bg-[color:var(--emma-violet)]/5 p-4 text-sm" data-proto-resume>
+                <p className="font-semibold text-foreground">Continue your last {resume.versions[resume.current].kind === "app" ? "app" : "website"}?</p>
+                <p className="mt-1 line-clamp-2 text-muted-foreground">"{resume.versions[resume.current].prompt.slice(0, 120)}" · {resume.versions.length} version{resume.versions.length === 1 ? "" : "s"} · saved in this browser only</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button type="button" size="sm" className="rounded-full" onClick={() => continueProject(resume)}>Continue editing</Button>
+                  <Button type="button" size="sm" variant="ghost" className="rounded-full" onClick={() => { clearProject(); setResume(null); track("prototype_resume_discarded"); }}>Start fresh</Button>
+                </div>
+              </div>
+            )}
             {kind === "app" && plan && !built ? (
               <PlanEditor plan={plan} onChange={setPlan} onBuild={() => void generate("new")} onBack={() => setPlan(null)} busy={busy} aiWritten={planAi} c={p} />
             ) : (
               ideaForm
             )}
             {built && !busy && (
-              <Button type="button" variant="ghost" size="sm" className="mt-3 rounded-full" onClick={() => { setBuilt(null); setSaved(null); setShown(null); setVersions([]); setRefining(false); }}>{p.backToIdea}</Button>
+              <Button type="button" variant="ghost" size="sm" className="mt-3 rounded-full" onClick={() => { setBuilt(null); setSaved(null); setShown(null); setVersions([]); setRefining(false); clearProject(); }}>{p.backToIdea}</Button>
             )}
             <p className="mt-5 text-xs text-muted-foreground">
               {remaining !== null && remaining > 0 ? (remaining === 1 ? c.remainingOne : c.remaining.replace("{n}", String(remaining))) : c.freeNote}
@@ -542,6 +578,13 @@ export default function PrototypeBuilder() {
             {shown && <div className="flex justify-center"><ShowcasePublished key={shown} slug={shown} /></div>}
             {versions.length > 1 && (
               <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs" role="group" aria-label="Versions" data-proto-versions>
+                {(() => {
+                  const i = versions.findIndex((v) => v.html === built.html);
+                  return i > 0 ? (
+                    <button type="button" className="mr-1 rounded-full border border-border px-3 py-1 hover:border-[var(--emma-violet)]" data-proto-undo
+                      onClick={() => { setBuilt(versions[i - 1]); setFrameKey((n) => n + 1); track("prototype_undo", { to: i }); }}>↶ Undo</button>
+                  ) : null;
+                })()}
                 <span className="text-muted-foreground">Versions:</span>
                 {versions.map((v, i) => {
                   const on = v.html === built.html;

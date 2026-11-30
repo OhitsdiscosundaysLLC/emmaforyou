@@ -104,6 +104,8 @@ export const showcaseRequestSchema = z.object({
   place: z.string().trim().max(60).optional(),
   showSite: z.boolean().default(false),
   lang: z.string().regex(/^[a-z]{2}$/).default("en"),
+  /** The visitor's previous item from the same tool session: removed once the new version is live (no duplicates). */
+  replace: z.object({ slug: z.string().max(20), token: z.string().max(64) }).optional(),
 });
 export type ShowcaseRequest = z.infer<typeof showcaseRequestSchema>;
 

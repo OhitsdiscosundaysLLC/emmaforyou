@@ -59,6 +59,8 @@ export default function AiMakeover() {
   const [full, setFull] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  /** Last showcase item for this image: regenerating the same screenshot replaces it instead of adding a duplicate. */
+  const lastPub = useRef<{ image: unknown; slug: string } | null>(null);
 
   // Render the streaming design at most every ~600ms to keep the page smooth.
   const [shown, setShown] = useState("");
@@ -122,8 +124,9 @@ export default function AiMakeover() {
       if (text.trim()) {
         track("makeover_generated", { style });
         if (sig && showChoice.show) {
-          const r = await publishToShowcase({ kind: "makeover", sig, content: { html: cleanGeneratedHtml(text), style }, prompt: notes.trim() || undefined, choice: showChoice }, lang);
-          if (r) setPublished(r.slug);
+          const replaceSlug = lastPub.current && lastPub.current.image === image ? lastPub.current.slug : undefined;
+          const r = await publishToShowcase({ kind: "makeover", sig, content: { html: cleanGeneratedHtml(text), style }, prompt: notes.trim() || undefined, choice: showChoice, replaceSlug }, lang);
+          if (r) { setPublished(r.slug); lastPub.current = { image, slug: r.slug }; }
         }
       }
     } catch (e) {

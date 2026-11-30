@@ -1,5 +1,5 @@
 // @ts-nocheck -- generated DB/router types lag behind; runtime verified
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { planProgress, planToIcs } from "@/lib/goal-calendar";
 import { Link } from "@tanstack/react-router";
 import { CalendarPlus, CalendarRange, CheckCircle2, Download, Flag, Loader2, Repeat, Target } from "lucide-react";
@@ -20,6 +20,7 @@ export default function GoalPlanner() {
   const { lang } = useI18n();
   const [showChoice, setShowChoice] = useShowcaseChoice("plan");
   const [shown, setShown] = useState<string | null>(null);
+  const lastPub = useRef<{ key: string; slug: string } | null>(null);
   // The plan and ticks are kept in this browser so the visitor can come back and continue.
   const SAVE = "efy_goal_plan_v1";
   const [resume, setResume] = useState<{ plan: GoalPlan; form: PlanRequest; done: string[]; aiWritten: boolean; savedAt: string } | null>(null);
@@ -55,7 +56,11 @@ export default function GoalPlanner() {
       setShown(null);
       // Only AI-written plans go to the showcase (the standard framework isn't anyone's own work).
       const sc = data.showcase as { content?: unknown; sig?: string } | undefined;
-      if (sc?.sig && data.aiWritten !== false && showChoice.show) void publishToShowcase({ kind: "plan", sig: sc.sig, content: sc.content, prompt: form.goal, choice: showChoice }, lang).then((r) => r && setShown(r.slug));
+      if (sc?.sig && data.aiWritten !== false && showChoice.show) {
+        const key = form.goal.trim().toLowerCase();
+        const replaceSlug = lastPub.current?.key === key ? lastPub.current.slug : undefined;
+        void publishToShowcase({ kind: "plan", sig: sc.sig, content: sc.content, prompt: form.goal, choice: showChoice, replaceSlug }, lang).then((r) => { if (r) { setShown(r.slug); lastPub.current = { key, slug: r.slug }; } });
+      }
       track("plan_generated", { role: form.role, obstacle: form.obstacle });
       window.setTimeout(() => document.getElementById("goal-plan")?.scrollIntoView({ behavior: "smooth" }), 50);
     } catch (err) {

@@ -47,5 +47,7 @@ export const handleShowcase = createServerOnlyFn(async (request: Request) => {
   // 2-4. Privacy-safe item, suitability check, insert (shared with the prototype builder's server-side publish).
   const r = await publishShowcaseItem(request, v);
   if (!r.ok) return bad(r.message, r.status);
-  return Response.json({ slug: r.slug, token: r.token, title: r.title, path: r.path }, { headers: { "Cache-Control": "no-store" } });
+  // A newer version replaces the visitor's previous item; only the private token can remove it.
+  const replaced = v.replace ? (await removeShowcaseItem(v.replace.slug, v.replace.token)).removed > 0 : false;
+  return Response.json({ slug: r.slug, token: r.token, title: r.title, path: r.path, replaced }, { headers: { "Cache-Control": "no-store" } });
 });
