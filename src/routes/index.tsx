@@ -94,14 +94,9 @@ function HomePage() {
                 <KineticText text={`${t("hero_title_1")} ${t("hero_title_2")} ${t("hero_title_3")}${t("hero_title_4")}.`} shine={t("hero_title_4").split(" ")} />
               </h1>
               <p className="mt-4 text-sm font-medium tracking-wide text-[var(--emma-cyan)]/90">Helping businesses grow — from Lagos to the world.</p>
-              <motion.p
-                className="hero-ink-sub"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {t("hero_sub")}
-              </motion.p>
+              {/* Plain text on purpose: this paragraph is the mobile LCP element, and a JS fade-in from opacity 0
+                  held LCP back until hydration (Lighthouse mobile 11.9 s). */}
+              <p className="hero-ink-sub">{t("hero_sub")}</p>
               <motion.div
                 className="mt-9 flex flex-wrap items-center gap-3"
                 initial={{ opacity: 0, y: 12 }}

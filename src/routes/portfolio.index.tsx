@@ -66,9 +66,9 @@ function PortfolioPage() {
           <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-32 md:px-8 lg:pt-40">
             <motion.p {...enter(0)} className="hero-kicker"><span className="hero-kicker-dot" aria-hidden="true" />Portfolio</motion.p>
             <h1 className="hero-ink-title max-w-[18ch]"><KineticText text="Websites, stores and automation, built by EmmaForYou." shine={["EmmaForYou"]} /></h1>
-            <motion.p {...enter(0.12)} className="hero-ink-sub">
+            <p className="hero-ink-sub">
               Websites, online stores, automation, social media and ads across fashion, real estate, hospitality, health, education and coaching.
-            </motion.p>
+            </p>
             <motion.p {...enter(0.18)} className="mt-4 max-w-2xl text-sm text-[#b3b8dc]">
               Every item is labelled. <strong className="text-white">Verified client project</strong>: work and results confirmed with the client. <strong className="text-white">Client project · details awaiting client approval</strong>: project details are being confirmed with the client, so results and screenshots aren't shown yet. <strong className="text-white">Demonstration</strong>: working demos you can try in <Link to="/solutions" className="underline">Solutions</Link> and the <Link to="/tools" className="underline">free tools</Link>.
             </motion.p>

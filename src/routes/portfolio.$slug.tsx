@@ -101,7 +101,7 @@ function CaseStudyPage() {
                 <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="hero-kicker"><span className="hero-kicker-dot" aria-hidden="true" />{featured?.niche ?? p.category}</motion.p>
                 <h1 className="hero-ink-title"><KineticText text={p.name} /></h1>
                 <p className="mt-3 inline-block rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-[#b3b8dc]">{EVIDENCE_LABEL[evidenceFor(p.name).status]}</p>
-                <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.12 }} className="hero-ink-sub">{p.desc}</motion.p>
+                <p className="hero-ink-sub">{p.desc}</p>
               </div>
               <motion.dl initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }} className="svc-facts">
 <ClaimGate id="portfolio-outcomes"><div className="svc-fact">

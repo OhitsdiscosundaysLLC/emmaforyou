@@ -83,9 +83,10 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
               <span className="text-white">{data.name}</span>
             </nav>
             <h1 className="svc-title"><KineticText text={data.hero.headline} base={80} /></h1>
-            <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} className="hero-ink-sub">
+            {/* Not animated: this is the mobile LCP element (see routes/index.tsx). */}
+            <p className="hero-ink-sub">
               {data.short} {x.audience}
-            </motion.p>
+            </p>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.2 }} className="mt-8 flex flex-wrap gap-3">
               <a href="#inquiry" data-track={`svc_${data.slug}_hero_inquiry`} className="btn-gold inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[15px]">
                 Tell us about your project <ArrowRight className="h-4 w-4" />

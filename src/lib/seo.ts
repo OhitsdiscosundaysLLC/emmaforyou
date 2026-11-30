@@ -174,6 +174,8 @@ export function organizationLd(): JsonLd {
     "@type": "Organization",
     "@id": ORG_ID,
     name: SITE_NAME,
+    // How people type the brand: Google currently auto-corrects "emmaforyou" to another name, so spell the variants out.
+    alternateName: ["Emma For You", "EmmaForYou.online"],
     url: SITE_URL,
     logo: absoluteUrl("/icons/icon-512.png"),
     image: absoluteUrl(DEFAULT_OG_IMAGE),
@@ -198,6 +200,7 @@ export function websiteLd(): JsonLd {
     "@id": WEBSITE_ID,
     url: SITE_URL,
     name: SITE_NAME,
+    alternateName: ["Emma For You", "EmmaForYou.online"],
     description: ORG_DESCRIPTION,
     publisher: { "@id": ORG_ID },
     inLanguage: "en",
