@@ -314,3 +314,72 @@ GoodFirms free listing: requires a **business-domain email** sign-up with passwo
 2. **Directories:** sign up on GoodFirms/Clutch/DesignRush with a business email on your domain; paste the copy from `directory-profile.md`.
 3. **Lovable:** reconnect GitHub and publish, so `emmaforyou.lovable.app` 301s to the canonical domain (today it serves a full duplicate, self-canonical, indexable).
 4. **`/cases`** (100 generated case studies with invented results) and **`/testimonials`** (sample reviews): now noindex; decide whether to hide or replace them with real ones.
+
+---
+
+# Phase 4: SEO execution (2026-11-30)
+Status key: **Verified** (observed on production / in the tool), **Done** (change made, effect pending Google), **Attempted**, **Pending**, **Blocked (owner)**.
+
+## P4.1 Phase 3 fixes re-checked on production (Verified, 2026-11-30)
+Trailing slash → 308; `/cases`, `/testimonials` noindex; shortened titles live; sitemap 446 URLs, 0 non-www; robots.txt points to the sitemap. 12 homepage testimonials unchanged (no diff to `TestimonialsPreview.tsx` since the backup commit `55a6ca1`).
+
+## P4.2 Google Business Profile (ID 15462257085602639728)
+| Field | Value | Status |
+|---|---|---|
+| Name / primary category | EmmaForYou / Website designer | Verified in editor |
+| Business location | "No location; deliveries and home services only" (address hidden) | Verified |
+| Service area | Lagos, Nigeria | Verified |
+| Phone | 0915 300 5047 (+234 915 300 5047) | **Added**, shown on profile |
+| Website | https://www.emmaforyou.online/ | Verified |
+| Description | 496/750 chars, only facts published on the site | **Added**, saved |
+| Services | Application development, Mobile app development, Software development (Google's), plus Website design, Website redesign, Shopify & ecommerce websites, AI automation & chatbots, AI receptionist for WhatsApp & web, Website audit & SEO | **Added (9)** |
+| Hours | "Open with no main hours" | Pending: owner's real hours |
+| Logo / photos | none | Pending: owner's real logo/photos |
+| Verification | "Verification required" | **Blocked (owner): real mailing address, then Google's method** |
+Only one EmmaForYou profile exists in the account (the account's other two businesses were not touched).
+
+## P4.3 Indexing (Search Console URL inspection, 2026-11-30)
+| URL | Google status |
+|---|---|
+| /services/website-design, /expertise/website-redesign, /services/ai-automation, /ai-receptionist, /services/app-development, /website-audit, /makeover, /blog/ai-receptionist-small-business, /blog/ai-consulting-small-business, / | **Indexed** |
+| /services/ecommerce | **"URL is unknown to Google"** (200, indexable, self-canonical, in sitemap, linked from home/services). First in tomorrow's requests |
+| /website-design-lagos | New today; in sitemap; IndexNow sent |
+Request indexing: **refused twice: "Quota Exceeded"** (daily quota; resets on Google's day). Retry order: /services/ecommerce, /website-design-lagos, /services/website-design, /expertise/website-redesign, /services/ai-automation.
+IndexNow (api.indexnow.org): 5 URLs incl. /website-design-lagos and /contact → **HTTP 200**.
+Domain-property Performance/Page-indexing reports: still "processing" (verified 2026-11-29).
+Lovable duplicate: `emmaforyou.lovable.app` still serves the old build (200, self-canonical, own sitemap). Repo redirect (`host-redirect.ts`, 7/7 tests: exact host, same path, cannot loop) reaches it only after the owner reconnects Lovable to GitHub and publishes.
+
+## P4.4 Keyword recheck
+Serpstat Google US (2026-11-30): website redesign services 5,400 / KD 11; website design services 4,400 / 46; ai automation agency 4,400 / 19 (commercial); website audit 3,600 / 6; ai receptionist for small business 3,600 / 34 (informational); small business website design 1,900 / 8; shopify expert 1,300 / 1; ecommerce website development 1,000 / 44; ai consulting for small business 590 / 3.
+Serpstat Google UK: website redesign services 1,300 / 9; small business website design 1,000 / 32; shopify expert 390 / 12; ai receptionist for small business 140 / 5.
+**New: DataForSEO (Google Ads), Nigeria, Oct 2026:** website design in lagos **480**, web design company in lagos **480**, website designer in lagos **480** (all LOW competition), website design company in nigeria 210, ai automation agency 170, website redesign services 110. Ranking Nigerian competitor (taculiadesigns.com.ng) has 16 referring domains → most winnable market.
+
+## P4.5 Changes deployed (branch `seo-phase4`, merged to main, Verified on production)
+- **New `/website-design-lagos`**: the business's real base and in-person service; H1 "Website design in Lagos", Service + FAQPage schema, links to website design / redesign / audit / ecommerce / pricing, phone, WhatsApp and booking CTAs; no local client names or results. 200, indexable, self-canonical, ~840 words, no console errors, no overflow (desktop + mobile).
+- **Business identity (NAP) matches the Business Profile**: Organization schema `telephone`, `email`, `address` (Lagos, Lagos State, NG; no street), `areaServed` Lagos; phone + email on /contact and in the footer; footer "Based in Lagos, Nigeria" links to the Lagos page; contact FAQ corrected (in-person meetings across Lagos).
+- `/services/ecommerce` title → "Shopify Expert & Ecommerce Website Development" (targets shopify expert 1,300/KD 1, ecommerce website development 1,000).
+
+## P4.6 Authority (details: backlinks.md, directories.md, outreach-drafts.md §6–7)
+- Current referring domains: 5, all scraper/spam (spam 15–55). **Real links: 0.** Nothing to disavow.
+- Competitor gap measured for theaiautomationagency.ai (102 RDs), getnextphone.com (648), buildableworks.com (348), taculiadesigns.com.ng (16).
+- GoodFirms: not a refusal; it needs a business-domain email. Form now **pre-filled** with help@emmaforyou.online in the owner's Chrome; owner sets password, passes the Cloudflare check, confirms the email.
+- Editorial: Today Africa (contact@todayafrica.co) pitch and Peekwire flag text drafted. **Nothing sent.**
+- **New backlinks acquired: none.**
+
+## P4.7 Analytics
+- GA4 property `a417721660p566235650`, stream 16441490941, measurement ID **G-VQRT3F7Q5C** (matches the site). Stream: "No data received in past 48 hours"; Events: none yet; key events: only GA defaults. `generate_lead` / `whatsapp_click` can't be starred until they arrive. Likely cause: consent-gated tag + GA's bot filtering of our headless tests; owner's Chrome sends GPC so it correctly never loads the tag. Recheck in 48 h; if still empty, test from a normal browser without GPC and accept cookies.
+- First-party `site_events`, last 28 days: **7 search-referred sessions** (/: 4, /services/ecommerce: 2, /pricing: 1), 0 lead submissions, 4 WhatsApp clicks (≥1 was our test). Nov 28–30 session totals are inflated by our own browser tests.
+
+## P4.8 Owner actions
+1. **Business Profile verification**: enter the *real* mailing address (hidden from customers), complete Google's method. Never a generated or virtual address; Google suspends profiles for that.
+2. Hours, logo, photos for the profile.
+3. GoodFirms: finish the pre-filled sign-up; then Clutch, DesignRush, TechBehemoths with help@emmaforyou.online (copy in directory-profile.md).
+4. Approve or edit the Today Africa email (§6); flag EmmaForYou on Peekwire (§7).
+5. Lovable: reconnect to GitHub + publish (activates the 301 from lovable.app).
+
+## P4.9 Next execution steps
+1. 2026-12-01: request indexing for /services/ecommerce, /website-design-lagos, then the 3 commercial pages.
+2. Recheck GSC Performance/Indexing once processed; record first queries and impressions.
+3. When GA4 receives events, mark `generate_lead` and `whatsapp_click` as key events.
+4. After the Business Profile is verified: add the Maps URL to Organization `sameAs`; add each live directory profile URL as it's verified.
+5. Rank recheck 2026-12-13 (same DataForSEO settings), adding "website design in lagos" (NG) and "website designer in lagos" (NG).
