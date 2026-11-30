@@ -223,3 +223,65 @@ Distinct intents checked: website-design (new build) vs website-redesign (existi
 3. The real refund/guarantee policy (pricing says money-back, Pro plan says results guarantee, terms say neither).
 4. Reconnect Lovable to GitHub and publish (activates the 301).
 5. Approve sending Techpoint / TechCabal / podcast drafts; sign up for directories and Shopify Partners.
+
+---
+
+# Phase 3: Google SEO execution (2026-11-29, night)
+Execution record. "Verified" = observed on production or in the named tool on this date.
+
+## P3.1 Search Console (owner's Chrome, account with the domain property)
+| Item | Result | Evidence |
+|---|---|---|
+| `sc-domain:emmaforyou.online` performance | "Processing data, please check again in a day or so" (no query data yet) | Performance report, 28 days |
+| Old property `https://emmaforyou.lovable.app/`, last 90 days (Oct 12–Nov 27) | **1 click, 39 impressions, CTR 2.6%, avg position 26.3**. Pages: `/` 1 click/24 impr; `/checklists/ai-automation-readiness-checklist` 10; `/expertise/marketing-promotion` 7; `/ai-receptionist` 5. Only 1 query shown ("book ai receptionist demo") | Performance → Pages |
+| Sitemap | `https://www.emmaforyou.online/sitemap.xml`: submitted and read Nov 29, **Success, 442 discovered** | Sitemaps report |
+| Homepage URL inspection | **Indexed**; crawled Nov 29 12:16 (Googlebot smartphone); user-declared canonical = Google-selected canonical = `https://www.emmaforyou.online/` | URL Inspection |
+| Re-index request | Homepage: **"Indexing requested"** (it changed after the last crawl) | URL Inspection dialog |
+
+## P3.2 Google Business Profile
+- **Rules read** (support.google.com/business/answer/13763036, /3038177): a business must "make in-person contact with customers during its stated hours"; service-area businesses travel to customers and hide their address; online-only businesses are ineligible; virtual offices / P.O. boxes are not allowed; service area should stay within ~2 hours' drive of the base.
+- **Owner's answer (2026-11-29):** the owner visits clients in person. → **Eligible as a service-area business.**
+- **Created** in Business Profile Manager under the owner-chosen Google account: name **EmmaForYou**, primary category **Website designer** (Google has no AI-automation category), no customer-facing location, service area **Lagos, Nigeria**, website `https://www.emmaforyou.online/`. No phone (none published; not invented).
+- **Status: NOT verified.** Google's next step asks for the owner's **mailing address** (hidden from the public; P.O. boxes not allowed) and then a verification method. Owner must complete it. "Worldwide" can't be a service area; overseas clients are reached through organic search, not the profile.
+
+## P3.3 Production crawl (483 URLs: 444 sitemap + discovered internal links; Vercel sandbox iad1)
+| Check | Result |
+|---|---|
+| Status | 481 × 200, 1 × 307 (`/login?next=…`, noindex), 1 × 404 (`/cdn-cgi/l/email-protection`) |
+| Titles / descriptions | 0 missing; duplicates only on query-parameter variants that canonicalise to the clean URL; 20 titles > 65 chars |
+| H1 | 0 multiple; missing only on 2 noindex app pages |
+| Canonicals | All indexable pages self-canonical; noindex pages carry none (intended) |
+| noindex in sitemap | 0 |
+| Images without alt | 0 of 1,823 |
+| JSON-LD | 0 invalid; Organization/WebSite/Person on all; BreadcrumbList 445, FAQPage 230, Service 222, BlogPosting/Article 129 |
+| Orphans (in sitemap, no internal link) | `/lab`, 6 `/free-resources/*` toolkits (linked only after the lead form) |
+| Indexable but outside sitemap | `/cases`, `/testimonials`, `/community/groups` |
+| External links | 144; 2 × 403 (retaildive.com blocks bots; links fine in browsers) |
+| Host variants | `http://emmaforyou.online` → 308 → 308 → www (2 hops); apex/http-www → 308 → www; `emmaforyou.vercel.app` → 200 with canonical www (kept on purpose for cron); **`emmaforyou.lovable.app` → 200, self-canonical, indexable (duplicate site; needs the Lovable reconnect)** |
+| Trailing slash | `/services/website-design/` → **307** (temporary) |
+| `/cdn-cgi/l/email-protection` | Cloudflare email obfuscation rewrites example addresses (e.g. hello@company.com) in 2 knowledge-base articles and `/ecommerce/profit` into a link that 404s for bots. Low impact; left as is |
+
+**Fixed (commit `c3c344e`, verified on production):** trailing slash → **308**; `<title>` drops " | EmmaForYou" when it pushes past ~60 chars (og:title unchanged); `/cases` (100 procedurally generated case studies with invented results, no disclosure) and `/testimonials` (disclosed sample reviews) → **noindex** (pages kept, owner decides); `/lab` linked from the footer.
+
+## P3.4 Core Web Vitals (Lighthouse 12, own run: the keyless PageSpeed API quota was exhausted)
+| Page | Mobile perf / LCP / CLS | Desktop perf / LCP / CLS | SEO |
+|---|---|---|---|
+| `/` | 50 / **11.9 s** / 0 | 72 / 2.8 s / 0.026 | 100 |
+| `/services/website-design` | 62 / 6.9 s / 0.023 | 91 / 1.4 s / 0.01 | 100 |
+| `/services/ai-automation` | 63 / 7.0 s / 0.034 | 93 / 1.2 s / 0.009 | 100 |
+| `/ai-receptionist` | 53 / 5.1 s / **0.289** | 94 / 1.2 s / 0.08 | 100 |
+Causes found: the mobile LCP element was the hero subtitle, animated in JS from opacity 0 (waits for hydration); CLS on `/ai-receptionist` = "Web font loaded" shifts. Fixes: subtitle rendered as plain text (`5cab911`); metric-matched local fallbacks for Poppins/Inter (`3b8f19f`). After-values in P3.7.
+
+## P3.5 Rank baseline (DataForSEO `serp/google-organic`, desktop, language en, 2026-11-30 01:57 UTC)
+| Keyword | US | NG | UK | DE | FR | ZA |
+|---|---|---|---|---|---|---|
+| ai automation agency (depth 100) | not found | not found | not found | not found | not found | not found |
+| website redesign services (100) | not found | not found | not found | — | — | not found |
+| ai receptionist for small business (100) | not found | not found | not found | — | — | — |
+| emmaforyou (10) | not found; **Google rewrites the query to "miaforyou"** | same | | | | |
+| emmaforyou.online (10, US) | not found | | | | | |
+Reading: the new domain is indexed but has almost no ranking signals yet (5 referring domains; brand not recognised as an entity). Brand signals are the first lever: verified Business Profile, consistent listings, `alternateName` in Organization/WebSite schema (added in `5cab911`), then `sameAs` once real profiles exist.
+
+## P3.6 Authority
+- Unlinked brand mentions: web search for "EmmaForYou" and "emmaforyou.online" outside the site found **none**.
+- Directory/editorial prospects: unchanged from P2.6; **verified new backlinks: none.**
