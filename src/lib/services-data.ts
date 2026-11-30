@@ -380,6 +380,8 @@ export const EXPERTISE: ServiceItem[] = [
       { q: "Redesign or start again?", a: "Redesign when the content and structure mostly work and the design, speed or conversion is the problem. Start again when the platform can't do what you need or the content has to be rewritten anyway." },
       { q: "Can you redesign a WordPress, Wix or Shopify site?", a: "Yes. We can redesign on the same platform or move you to a better fit, carrying your content and page addresses across." },
       { q: "How long does a redesign take?", a: "Usually two to four weeks for a small business site, longer when there are many pages, a store or custom features to move." },
+      { q: "How often should a business redesign its website?", a: "There's no fixed schedule. Redesign when the site no longer explains what you sell, is hard to use on a phone, can't be updated without a developer, or when the business itself has changed. In between, small regular improvements usually beat a big redesign." },
+      { q: "Can you redesign my website without changing my domain name?", a: "Yes. Your domain stays the same; only the site behind it changes. Keeping the domain and existing page addresses is the simplest way to keep the search visibility you've already earned." },
       ...baseFaqs.filter((f) => /contract/i.test(f.q)),
     ],
   },

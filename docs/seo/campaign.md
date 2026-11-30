@@ -104,3 +104,122 @@ Compare equal 28-day periods. Keep this baseline.
 | 30 days (≈2026-12-29) | Pages indexed? (URL Inspection for the 8 changed URLs); impressions for the target queries; first referring domains from directories |
 | 60 days | Positions within top 100 / top 20 for section 3 keywords; CTR on pages with impressions; organic leads by landing page |
 | 90 days | Which pages moved and which didn't; second-round improvements; new referring domains vs competitors |
+
+
+---
+
+# Phase 2 (2026-11-29, evening)
+
+## P2.1 Portfolio evidence
+Full registry: `docs/seo/portfolio-evidence.md`; machine-readable status: `src/lib/portfolio-evidence.ts`; untouched backup of every record: `docs/seo/portfolio-records-backup-2026-11-29.json` (commit `f738a98`).
+- 12 client projects → **2. CLIENT PROJECT, EVIDENCE OR APPROVAL REQUIRED** (none verifiable; an inaccessible domain is not treated as proof the work didn't happen).
+- Ad examples, automation systems → **3. DEMONSTRATION**; videos without URLs → **4. ARCHIVE**.
+- Homepage testimonials (12 named quotes) → class 2; `/testimonials` page reviews are **generated in code** → recommended **4. REMOVE/ARCHIVE** (owner decision; currently labelled "Sample").
+- Live: /portfolio shows names, descriptions and stack with "Client project · details awaiting client approval"; URLs, figures and result panels hidden; project titles say "Project", not "Case Study".
+
+## P2.2 Domain migration
+| Host | Behaviour now | Target |
+|---|---|---|
+| www.emmaforyou.online | Canonical; sitemap, robots, structured data and og:url all on www (verified live) | — |
+| emmaforyou.online | 308 → www (Vercel) | done |
+| emmaforyou.vercel.app | Serves the same build with canonical www | **Kept on purpose:** `blog_settings.site_url` and the cron jobs call it; a redirect would turn their POSTs into GETs and stop the blog autopilot |
+| emmaforyou.lovable.app | Old 18 Nov build, self-canonical | 301 to the same path on www: **code done** (`src/lib/host-redirect.ts`, exact-host match, 7/7 tests) but only runs once Lovable builds current code |
+
+**Why Lovable is stuck:** its last synced commit is `b40cf58` (2026-11-18). The repo moved to OhitsdiscosundaysLLC/emmaforyou afterwards; Lovable hasn't received a commit since. GitHub's API is not available to this session, so the connection state couldn't be read directly.
+**Owner step:** Lovable editor → Settings → GitHub → reconnect to `OhitsdiscosundaysLLC/emmaforyou` (branch `main`) → Publish. Then check `https://emmaforyou.lovable.app/ai-receptionist` returns 301 to www.
+**URL map:** same path → same path. The 4 URLs Google has indexed on lovable.app (`/`, `/ai-receptionist`, `/expertise/marketing-promotion`, `/checklists/ai-automation-readiness-checklist`) all exist on www (checked against the sitemap). After the 301 is live, use Search Console's Change of Address only if the lovable.app property is verified for this account (it is: `https://emmaforyou.lovable.app/`).
+**DNS:** no changes needed or made; MX, SPF, DKIM and the two verification records untouched.
+
+## P2.3 Positioning (commit `53b5455`)
+Homepage services section is now **"Websites, AI Automation & Digital Growth for Businesses"** with six core groups, each linking to a real page and a free tool or demo:
+| Group | Page | Evidence/demo available |
+|---|---|---|
+| Website Design & Development | /services/website-design | Free prototype builder |
+| Website Redesign & Optimisation | /expertise/website-redesign | Free audit, AI redesign tool |
+| AI Automation & Business Workflows | /services/ai-automation | /solutions/automation demos |
+| AI Receptionist & Customer Messaging | /ai-receptionist | Live demo |
+| Ecommerce & Shopify | /services/ecommerce | Ecommerce Intelligence tools |
+| Business Apps & Custom Software | /services/app-development | /solutions/business-apps demos |
+Email, social, ads, SEO, UI/UX, WordPress, Web3, eBooks and consulting: "Also from EmmaForYou" links plus the full service explorer (nothing removed; no owner overrides existed). All six still need **verified client evidence** before claims of past results return.
+
+## P2.4 Competitor dossier
+Search engine data: Google US, English, desktop, 2026-11-29. Volume/KD: Serpstat. Ranking URLs: Firecrawl web search (US) and DataForSEO SERP. Referring domains: DataForSEO backlinks summary (2026-11-29). Firecrawl's web search is not identical to a Google SERP; positions are indicative.
+
+### Website redesign services (5,400/mo, KD 11): intent = hire an agency
+| # | URL | Offer / structure | USP | Ref. domains |
+|---|---|---|---|---|
+| 1 | phenomenonstudio.com/service/website-redesign-services/ | UX/branding/performance redesign | Design studio portfolio | 1,287 |
+| 2 | impactplus.com/services/website-redesign | Redesign + team training | "A site your team can manage" | 14,124 |
+| 3 | appnet.com/websites/website-redesign/ | What is a redesign → signs → protecting SEO → why us → FAQ; no proof, no prices | SEO protection | 1,134 |
+| 4 | digitalsilk.com/web-design/website-redesign-services/ | ROI-focused agency page | Big-brand portfolio | not measured |
+| 5 | superside.com/blog/website-redesign-services | "12 services" listicle | Comparison | not measured |
+| 6 | 3plains.com, fiverr.com | Niche agency / marketplace | — | not measured |
+**Gap EmmaForYou can address:** published price route, free audit + AI redesign concept first, explicit URL-keeping process. **Hard part:** authority (1,000+ referring domains). Expect this to take links, not just content.
+
+### AI automation agency (4,400/mo, KD 19) / for small business (210, KD 3)
+| # | URL | Offer / structure | Ref. domains |
+|---|---|---|---|
+| 1 | theaiautomationagency.ai | 90-day done-for-you offer; 7 automation categories; "100+ uses"; pricing table (call / £87 weekly support); partner logos; testimonials; revenue claim | 141 (site first seen Nov 2025) |
+| 2 | dappasol.com/guides/best-ai-automation-agencies-for-small-business/ | Listicle | 95 |
+| 3–7 | Reddit / Quora / LinkedIn threads | Discussions | — |
+**Gap:** EmmaForYou has published monthly prices and working demos; the leader has neither demos nor prices. A clear "what we automate" category list linking to /solutions/automation demos plus a fixed first-project offer would match its structure honestly. **Most winnable cluster** (leader has 141 referring domains).
+
+### AI receptionist for small business (3,600/mo, KD 34)
+| URL | Type | Ref. domains |
+|---|---|---|
+| getnextphone.com/blog/best-ai-receptionist | Vendor comparison guide, tested picks, FAQ, prices | 660 |
+| goto.com/connect/ai-virtual-receptionist | Product page | not measured |
+| calldone.ai blog | Options guide | ~59 |
+| neuralmarketer, salesbott, pfeifferdigital, dooza.ai | Guides | not measured |
+| reddit.com/r/AIReceptionists, r/Entrepreneur | Discussions | — |
+**Gap:** EmmaForYou is the only one with a free live demo of the experience; guide now covers cost, comparison, when not to use one (batch 1).
+
+### Small business website design (1,900/mo, KD 8): intent = mostly informational
+forbes.com/advisor (best practices), reddit r/smallbusiness ×2, dribbble.com tags, canva.com (builder), innovativemediacreators.com (examples), quora. **Not agency pages.** The service page alone won't match; a practical guide ("what a small business website needs, with examples") linking to the service would. Next batch.
+
+### Shopify expert (1,300/mo, KD 1) / hire shopify expert
+shopify.com/partners/directory, upwork.com, pro.fiverr.com, reddit r/shopify ×2, quora, ecommerce.folio3.com (hire page with $50–$200/hr). **Marketplaces dominate**; the realistic route is a **Shopify Partners directory listing** (requires a Shopify Partner account; owner) plus the hiring FAQ now on /services/ecommerce.
+
+### Custom business software for small business (210/mo, KD 13)
+buildableworks.com/industries/custom-software-for-small-businesses (356 RDs), vrinsofts.com (cost $20k–$60k claim; 2,118 RDs, mostly low quality), milesit.com listicle, zite.com, fively.dev, clutch.co/developers/small-business. **Gap:** working demos in /solutions/business-apps; an honest "buy vs build" guide.
+
+## P2.5 Service page changes
+| Page | Change | Commit |
+|---|---|---|
+| /services/ai-automation | Removed unsupported "500+ businesses across 3 continents" from the hero; specific FAQs (batch 1) | `53b5455` |
+| /services/ecommerce (Shopify) | Factual hero; FAQs: what a Shopify expert does, how to hire, price route, timeline, Shopify vs WooCommerce | `53b5455` |
+| /services/app-development | FAQs: what we build, Enterprise quote route, first version, ownership agreed in writing, buy vs build | `53b5455` |
+| /expertise/website-redesign | Added "how often to redesign" and "keep my domain" answers (Appnet gap) | this commit |
+| /portfolio/* | "Project" instead of "Case Study" in titles | `53b5455` |
+
+Distinct intents checked: website-design (new build) vs website-redesign (existing site) vs /makeover (AI redesign tool) vs /website-audit (audit tool/explainer); /services/ecommerce is canonical for the Shopify expertise page (no duplicate).
+
+## P2.6 Authority prospects
+| Prospect | Relevance | Submission requirements | Cost | Editorial standard | EmmaForYou contribution | Status |
+|---|---|---|---|---|---|---|
+| Techpoint Africa | Nigerian tech/business readers | Full Doc to the guest address, subject "Guest Contributor" | Free | Original, not self-promotional, sourced data, no product reviews | Article "Before you put an AI assistant on your business WhatsApp" (**draft ready**, outreach-drafts.md §1) | Awaiting approval |
+| TechCabal | African tech business | 300–400-word pitch / opinion submission | Free | New knowledge about a sector | Opinion pitch (§2) | Awaiting approval |
+| Small Business Straight Talk | US small-business owners | Guest form ("experts in complementary fields") | Free (as published) | Practical | AI receptionist topic (§3) | Awaiting approval |
+| BIGVU Small Business Spotlight | Small-business owners | Airtable form | Free (as published) | Owner stories | §4 (only with verified clients) | Awaiting approval |
+| AlternativeTo, SaaSHub, FutureTools, TopAI.tools | Free-tool discovery | Account + listing form | Free tiers (grouglobal 2026 test) | Real, working tools | 4 free tools (§5 text) | Owner sign-up |
+| Shopify Partners directory | Ranks #1 for "hire shopify expert" | Shopify Partner account | Free to join | Requires store work | Listing | Owner decision |
+| GoodFirms, DesignRush, Clutch, F6S | Rank for agency/Nigeria terms | Accounts | Free basic tiers | Accurate profile | directory-profile.md | Owner sign-up |
+**Verified new links: none.** Referring domains 2026-11-29 evening: **5** (unchanged).
+
+## P2.7 Measurement status (evidence)
+| Source | State | Evidence |
+|---|---|---|
+| GA4 `G-VQRT3F7Q5C` | **Working** | Headless Chrome (Vercel sandbox, iad1, 2026-11-29 ~16:58 PT): 0 Google requests before consent; after Accept, gtag loaded and `/g/collect` returned 204 for page_view (gcs=G101, npa=1) on 2 pages; `whatsapp_click` reached /g/collect; after "No thanks", 0 Google requests. These test visits appear in GA Realtime as US visitors. |
+| GA4 key events | Pending | `generate_lead` can be starred once the first real lead event arrives; `whatsapp_click` now exists and can be starred. |
+| Search Console | Domain property verified; data was "processing" at last check | Recheck when the owner's Chrome is online (this session's browser was offline) |
+| Bing Webmaster | Verified, sitemap processing | — |
+| First-party `site_events` | Working (independent of cookies) | — |
+| Rank tracking | DataForSEO, settings above | Rerun 2026-12-13 / 12-27 |
+| Referring domains | DataForSEO summary | 5 on 2026-11-29 |
+
+## P2.8 Decisions still needed from the owner
+1. Evidence per client (real URL + confirmation + permission) → projects move to class 1 and their results return.
+2. `/testimonials` generated reviews: archive (recommended) or keep labelled.
+3. The real refund/guarantee policy (pricing says money-back, Pro plan says results guarantee, terms say neither).
+4. Reconnect Lovable to GitHub and publish (activates the 301).
+5. Approve sending Techpoint / TechCabal / podcast drafts; sign up for directories and Shopify Partners.
