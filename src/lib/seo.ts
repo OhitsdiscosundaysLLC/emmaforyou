@@ -13,6 +13,10 @@ export const SITE_URL = String(
 
 export const SITE_NAME = "EmmaForYou";
 export const WHATSAPP_URL = "https://wa.me/message/HHGMMWMRJFYUC1";
+/** Public business contact details, identical on the site, in structured data and on the Google Business Profile. */
+export const BUSINESS_PHONE = "+2349153005047";
+export const BUSINESS_PHONE_DISPLAY = "+234 915 300 5047";
+export const BUSINESS_EMAIL = "help@emmaforyou.online";
 export const DEFAULT_OG_IMAGE = "/og/emmaforyou-og.png";
 
 export const FOUNDER = {
@@ -56,7 +60,7 @@ export const SERVICES_OFFERED = [
  * portfolio-data (Nigeria, United States, Germany, France, South Africa); no office or address is implied.
  */
 export const AREAS_SERVED = ["Nigeria", "United States", "Germany", "France", "South Africa"];
-const AREA_LD = [{ "@type": "Place", name: "Worldwide (remote delivery)" }, ...AREAS_SERVED.map((name) => ({ "@type": "Country", name }))];
+const AREA_LD = [{ "@type": "City", name: "Lagos", containedInPlace: { "@type": "Country", name: "Nigeria" } }, { "@type": "Place", name: "Worldwide (remote delivery)" }, ...AREAS_SERVED.map((name) => ({ "@type": "Country", name }))];
 
 export function absoluteUrl(path = "/"): string {
   if (/^https?:\/\//.test(path)) return path;
@@ -189,7 +193,11 @@ export function organizationLd(): JsonLd {
       name: "EmmaForYou services",
       itemListElement: SERVICES_OFFERED.map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
     },
-    contactPoint: [{ "@type": "ContactPoint", contactType: "sales", url: WHATSAPP_URL, availableLanguage: ["English", "French", "Spanish", "German"] }],
+    telephone: BUSINESS_PHONE,
+    email: BUSINESS_EMAIL,
+    // Base only (service-area business: the street address is not public, as on the Google Business Profile).
+    address: { "@type": "PostalAddress", addressLocality: "Lagos", addressRegion: "Lagos State", addressCountry: "NG" },
+    contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: BUSINESS_PHONE, email: BUSINESS_EMAIL, url: WHATSAPP_URL, areaServed: "Worldwide", availableLanguage: ["English", "French", "Spanish", "German"] }],
   };
 }
 
@@ -329,7 +337,7 @@ export const SEO_TITLES: Record<string, string> = {
   "/services/email-marketing": "Email Marketing Services & Automation for Small Businesses",
   "/services/social-media": "Social Media Management & Marketing Services",
   "/services/ad-marketing": "Facebook, Instagram & Google Ads Management",
-  "/services/ecommerce": "Ecommerce & Shopify Store Development and Growth",
+  "/services/ecommerce": "Shopify Expert & Ecommerce Website Development",
   "/services/app-development": "Mobile App & Web Application Development Company",
   "/services/ebook-publishing": "eBook Design, Formatting & Publishing Services",
   "/expertise/seo": "SEO Services for Small Businesses: Technical, Local & On-Page",

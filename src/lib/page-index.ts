@@ -48,6 +48,7 @@ const STATIC: PageEntry[] = [
   { kind: "Page", title: "All free tools", href: "/tools" },
   { kind: "Page", title: "Service world (3D map)", href: "/explore", keywords: "3d immersive map world explore districts" },
   { kind: "Page", title: "EmmaForYou Lab (beta tools)", href: "/lab", keywords: "lab beta new tools experiments" },
+  { kind: "Service", title: "Website design in Lagos", href: "/website-design-lagos", keywords: "lagos nigeria web designer website design company in person" },
   { kind: "Tool", title: "Ecommerce Intelligence", href: "/ecommerce", keywords: "store shop online" },
   { kind: "Tool", title: "Ecommerce launch roadmap", href: "/ecommerce/start", keywords: "start store" },
   { kind: "Tool", title: "Product research & validation", href: "/ecommerce/research" },

@@ -5,6 +5,7 @@ import Wordmark from "./brand/Wordmark";
 import { SOLUTION_CATEGORIES } from "@/lib/solutions/categories";
 import { SERVICES } from "@/lib/services-data";
 import { useAccount } from "@/lib/auth/use-account";
+import { BUSINESS_EMAIL, BUSINESS_PHONE, BUSINESS_PHONE_DISPLAY } from "@/lib/seo";
 
 /**
  * The site-wide footer (rendered by the shared page layouts, never per page). Midnight band using
@@ -39,7 +40,7 @@ const RESOURCES: L[] = [
   { to: "/faq", label: "FAQ" },
 ];
 const LOCATIONS: { label: string; to?: string; lang?: string }[] = [
-  { label: "Lagos, Nigeria" },
+  { label: "Based in Lagos, Nigeria", to: "/website-design-lagos" },
   { label: "Hanover MD, USA" },
   { label: "Toulon, France", to: "/fr", lang: "fr" },
   { label: "Halle, Germany", to: "/de", lang: "de" },
@@ -94,6 +95,11 @@ export default function Footer() {
             <Link to="/" aria-label="EmmaForYou, home" className="inline-flex rounded-lg"><Wordmark /></Link>
             <p className="mt-5 font-display text-[1.05rem] font-semibold leading-snug text-foreground">Helping businesses grow — from Lagos to the world.</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Websites, business apps, AI and automation, designed and built to help businesses win more customers and run more smoothly.</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              <a href={`tel:${BUSINESS_PHONE}`} className="footer-link-inline">{BUSINESS_PHONE_DISPLAY}</a>
+              <span aria-hidden="true"> · </span>
+              <a href={`mailto:${BUSINESS_EMAIL}`} className="footer-link-inline">{BUSINESS_EMAIL}</a>
+            </p>
           </div>
             <div className="flex flex-wrap gap-2 lg:justify-end">
               <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="footer-cta"><MessageCircle className="h-4 w-4" aria-hidden="true" />Chat on WhatsApp<ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
@@ -122,7 +128,7 @@ export default function Footer() {
             {LOCATIONS.map((loc) => (
               <li key={loc.label} className="inline-flex items-center gap-1.5">
                 <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[var(--emma-violet)]" />
-                {loc.to ? <Link to={loc.to} hrefLang={loc.lang} className="footer-link-inline">{loc.label} · {loc.lang?.toUpperCase()}</Link> : loc.label}
+                {loc.to ? <Link to={loc.to} hrefLang={loc.lang} className="footer-link-inline">{loc.label}{loc.lang ? ` · ${loc.lang.toUpperCase()}` : ""}</Link> : loc.label}
               </li>
             ))}
           </ul>
