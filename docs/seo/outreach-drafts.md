@@ -80,3 +80,23 @@ For AlternativeTo, SaaSHub, FutureTools, TopAI.tools (free tiers per grouglobal.
 - **Free website audit.** Paste a URL and get speed (Lighthouse), SEO tags, mobile and conversion checks with prioritised fixes. https://www.emmaforyou.online/website-audit
 - **Free website and app prototype builder.** Describe a business; get a clickable multi-page website or mobile app prototype. https://www.emmaforyou.online/#prototype
 - **AI website redesign.** Upload a homepage screenshot; see a redesigned concept. https://www.emmaforyou.online/makeover
+
+---
+
+## 6. Today Africa: roundup update + founder interview (NOT SENT, needs owner approval)
+**To:** contact@todayafrica.co (site's published contact; "give us up to 48 hours to respond")
+**Context:** "20 best AI consulting firms for business process automation" by Chibuike Orji-Oko (2026-02-12, updated 02-18) already lists African firms (Savanna IQ, AI Kenya Solutions, Africon, AI Consult ZA) but no Nigerian firm. Today Africa also publishes "Quickfire Questions with [founder]" interviews.
+**Subject:** A Lagos firm for your AI consulting roundup, and a founder for Quickfire Questions
+
+> Hello Today Africa team, and Chibuike if this reaches you,
+>
+> Your February roundup of AI consulting firms for business process automation is one of the few that includes firms working across Africa. I run EmmaForYou in Lagos: we build AI chat and booking assistants that answer customers on WhatsApp and the web, plus websites and online stores, for small businesses.
+>
+> If you update the list, two things may help readers judge us quickly: our prices are published (https://www.emmaforyou.online/pricing), and our assistant can be tested free before anyone pays (https://www.emmaforyou.online/ai-receptionist). I'm also happy to answer your Quickfire Questions, on what small Nigerian businesses should automate first and what they should leave to a person.
+>
+> Thank you for considering it.
+> Emmanuel Oluwaseun Akinloye, founder, EmmaForYou · +234 915 300 5047 · help@emmaforyou.online
+
+## 7. Peekwire: flag for review (free per their FAQ; NOT SUBMITTED)
+Peekwire's FAQ: "You can flag your business for our team to review. It won't affect how we rank or whether you're included." Their "5 AI Automation Agencies worth knowing" scores pricing clarity, free consultation and plain-language process.
+**Text to paste:** EmmaForYou (Lagos, Nigeria) builds AI automation for small businesses: an AI receptionist that answers and books on WhatsApp and the web, follow-ups and booking reminders. Published monthly plans from $99 (https://www.emmaforyou.online/pricing), a free 30-minute consultation, and a free live demo at https://www.emmaforyou.online/ai-receptionist.
