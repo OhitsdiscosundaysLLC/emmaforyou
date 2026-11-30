@@ -7,16 +7,25 @@ import { useSettings } from "@/lib/site-settings";
 export type Kind = "ai" | "web" | "email" | "social" | "ads" | "ecom" | "app" | "ux" | "web3" | "book";
 
 const SERVICES: { kind: Kind; slug: string; id: string; name: string; desc: string; tags: string[]; to?: string }[] = [
-  { kind: "ai", slug: "ai-automation", id: "service-ai", name: "AI Automation", desc: "Automate follow-ups, bookings, and lead nurturing with intelligent AI systems that work 24/7.", tags: ["WhatsApp & chat agents", "Bookings", "Follow-up"] },
-  { kind: "web", slug: "website-design", id: "service-web", name: "Website Design & Dev", desc: "Stunning, conversion-optimized websites that build credibility and capture leads on autopilot.", tags: ["Design", "Development", "SEO-ready"] },
-  { kind: "email", slug: "email-marketing", id: "service-email", name: "Email Marketing", desc: "High-converting email sequences that nurture leads, recover abandoned carts, and drive repeat sales.", tags: ["Sequences", "Newsletters"] },
-  { kind: "social", slug: "social-media", id: "service-social", name: "Social Media Management", desc: "Consistent, engaging content that grows your audience and turns followers into paying customers.", tags: ["Content", "Community"] },
-  { kind: "ads", slug: "ad-marketing", id: "service-ads", name: "Ad Marketing", desc: "Targeted ad campaigns on Google, Facebook, and Instagram that deliver measurable ROI.", tags: ["Meta", "Google"] },
-  { kind: "ecom", slug: "ecommerce", id: "service-ecommerce", name: "Ecommerce Growth", desc: "End-to-end ecommerce solutions from Shopify setup to conversion optimization and scaling.", tags: ["Shopify", "Conversion"] },
-  { kind: "app", slug: "app-development", id: "service-app", name: "App Development", desc: "Custom mobile and web applications that streamline operations and delight your customers.", tags: ["Mobile", "Web apps", "Dashboards"] },
-  { kind: "ux", slug: "ui-ux-design", id: "service-uiux", name: "UI/UX Design", desc: "Interfaces people understand at first glance: research, wireframes, prototypes and design systems for websites and apps.", tags: ["Research", "Prototypes", "Design systems"], to: "/expertise/ui-ux-design" },
-  { kind: "web3", slug: "web3-development", id: "service-web3", name: "Web3 & Blockchain", desc: "dApps, wallet connections, Solidity smart contracts and crypto projects with a Web2-quality experience.", tags: ["dApps", "Solidity", "Wallets"], to: "/expertise/web3-development" },
-  { kind: "book", slug: "ebook-publishing", id: "service-ebook", name: "eBook Publishing & Marketing", desc: "Manuscripts turned into professional eBooks and paperbacks: formatting, cover design, 3D mockups, listing copy, launch plans and book marketing.", tags: ["eBook creation", "Cover design", "Mockups", "Book marketing"] },
+  { kind: "ai", slug: "ai-automation", id: "service-ai", name: "AI Automation & Business Workflows", desc: "Follow-ups, bookings, lead capture and reports that run without anyone copying and pasting: WhatsApp, email, your CRM and calendar, connected.", tags: ["Follow-up", "Bookings", "CRM", "Reports"] },
+  { kind: "web", slug: "website-design", id: "service-web", name: "Website Design & Development", desc: "Small business websites with clear services and prices, booking or enquiry forms, WhatsApp chat and analytics. See a free prototype first.", tags: ["Design", "Development", "SEO groundwork"] },
+  { kind: "ux", slug: "website-redesign", id: "service-redesign", name: "Website Redesign & Optimisation", desc: "Redesign your current site without losing what Google already knows: content carried over, page addresses kept or redirected. Start with a free audit.", tags: ["Audit", "Redesign", "Speed"], to: "/expertise/website-redesign" },
+  { kind: "email", slug: "ai-receptionist", id: "service-receptionist", name: "AI Receptionist & Customer Messaging", desc: "Answers customer questions and books appointments 24/7 on WhatsApp, Instagram and your website, and hands tricky conversations to you. Try the live demo.", tags: ["WhatsApp", "Instagram", "Website chat"], to: "/ai-receptionist" },
+  { kind: "ecom", slug: "ecommerce", id: "service-ecommerce", name: "Ecommerce & Shopify", desc: "Store setup and redesigns, product pages, payments and shipping, abandoned-cart and post-purchase flows.", tags: ["Shopify", "Product pages", "Automation"] },
+  { kind: "app", slug: "app-development", id: "service-app", name: "Business Apps & Custom Software", desc: "Booking apps, client portals, dashboards and internal tools built around how your team works. Try working demos before you decide.", tags: ["Portals", "Dashboards", "Mobile-first"] },
+];
+
+/** Genuine services kept one click away, below the core six. */
+const MORE: { name: string; to: string }[] = [
+  { name: "Email marketing", to: "/services/email-marketing" },
+  { name: "Social media management", to: "/services/social-media" },
+  { name: "Paid ads (Meta & Google)", to: "/services/ad-marketing" },
+  { name: "SEO", to: "/expertise/seo" },
+  { name: "UI/UX design", to: "/expertise/ui-ux-design" },
+  { name: "WordPress", to: "/expertise/wordpress" },
+  { name: "Web3 & smart contracts", to: "/expertise/web3-development" },
+  { name: "eBook publishing", to: "/services/ebook-publishing" },
+  { name: "Business consulting", to: "/expertise/business-consulting" },
 ];
 
 /**
@@ -32,8 +41,8 @@ export default function ServicesSection() {
   return (
     <section id="services" className="sv section-padding" aria-labelledby="sv-h">
       <div className="mx-auto max-w-7xl">
-        <SectionHead id="sv-h" align="center" className="max-w-3xl" kicker="What we do" title="Everything Your Business Needs to Dominate Online" shine={["Dominate", "Online"]}
-          sub="From AI automation to full-stack web development — we deliver the digital infrastructure your business needs to grow." />
+        <SectionHead id="sv-h" align="center" className="max-w-3xl" kicker="What we do" title="Websites, AI Automation & Digital Growth for Businesses" shine={["AI", "Automation"]}
+          sub="Six core services. Most come with a free tool or live demo, so you can see the work before you pay for it." />
 
         <ul className="sv-bento grid mt-14">
           {shown.map((s) => (
@@ -52,7 +61,13 @@ export default function ServicesSection() {
             </li>
           ))}
         </ul>
-        <div className="mt-8 text-center">
+        <nav aria-label="More services" className="mt-8 text-center">
+          <p className="text-sm font-semibold text-foreground">Also from EmmaForYou</p>
+          <ul className="mt-3 flex flex-wrap justify-center gap-2">
+            {MORE.map((m) => <li key={m.to}><Link to={m.to} className="sv-tag inline-block">{m.name}</Link></li>)}
+          </ul>
+        </nav>
+        <div className="mt-6 text-center">
           <a href="#service-explorer" className="nav-ghost h-auto px-6 py-3">See all {count} services, expertise areas and solutions <span aria-hidden="true">↓</span></a>
         </div>
       </div>

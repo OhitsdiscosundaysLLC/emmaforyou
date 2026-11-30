@@ -55,7 +55,7 @@ export const EXPERTISE: ServiceItem[] = [
     gradient: "from-indigo-500 to-purple-600",
     hero: {
       headline: "Stop Losing Customers to Slow Replies. We Build AI Systems That Respond Instantly — 24/7.",
-      sub: "Emmanuel has built WhatsApp, Instagram and email automations for 500+ businesses across 3 continents. Every system is custom — built around how YOUR customers actually buy.",
+      sub: "We build AI automation for small businesses: an AI receptionist that answers and books on WhatsApp, Instagram and your website, follow-ups that don't depend on memory, and leads that land straight in your CRM. Try the live demo before you decide.",
     },
     pains: [
       { icon: "❌", title: "You're losing leads while you sleep", body: "Every customer that messages at night or on a weekend without a reply moves on to your competitor by morning." },
@@ -389,7 +389,7 @@ export const EXPERTISE: ServiceItem[] = [
     short: "Scale your store with conversion-optimised systems.",
     icon: "🛍️", gradient: "from-emerald-500 to-green-600",
     hero: { headline: "Traffic Without Sales is Just Vanity. We Turn Stores Into Revenue Machines.",
-      sub: "From product page optimisation to abandoned cart recovery to retention flows — we make your Shopify store sell on autopilot." },
+      sub: "Shopify store setup, redesigns and growth for product businesses: product pages that answer buyer questions, payments, shipping and taxes set up, and abandoned-cart and post-purchase automation." },
     pains: [
       { icon: "❌", title: "Visitors aren't buying", body: "Bad product pages, weak trust signals." },
       { icon: "❌", title: "Carts get abandoned", body: "Without recovery flows, that's permanent revenue loss." },
@@ -410,7 +410,14 @@ export const EXPERTISE: ServiceItem[] = [
     ],
     forYou: ["You sell products online", "You want bigger orders", "You want repeat customers", "You're scaling on Shopify"],
     tools: ["Shopify", "Klaviyo", "Recharge", "ReConvert", "Loox"],
-    faqs: baseFaqs,
+    faqs: [
+      { q: "What does a Shopify expert do for my store?", a: "Sets up or redesigns the store, writes and structures product pages, configures payments, shipping and taxes, connects email and reviews apps, and sets up abandoned-cart and post-purchase flows. After launch, they find what stops visitors buying and fix it." },
+      { q: "What should I look for when hiring a Shopify expert?", a: "Stores they have actually built (ask for live links), a clear scope and fixed price before work starts, the store and apps set up in your own accounts, and a plan for what happens after launch. Be cautious of anyone promising specific sales numbers." },
+      { q: "How much does a Shopify store cost with EmmaForYou?", a: "A custom store (or rebuild) is included in the Pro plan ($799/month), alongside ads, email sequences and CRM setup. One-off store builds get a fixed quote after a free call. Shopify's own subscription and app fees are paid to Shopify directly." },
+      { q: "How long does a Shopify build take?", a: "Usually three to five weeks, depending on the number of products and how ready the product photos and descriptions are." },
+      { q: "Shopify or WooCommerce?", a: "Shopify suits most product businesses that want a reliable store without managing hosting. WooCommerce suits businesses already on WordPress that want full control. Our Shopify vs WooCommerce comparison covers the trade-offs." },
+      ...baseFaqs.filter((f) => /contract/i.test(f.q)),
+    ],
   },
   {
     slug: "paid-ads",
@@ -559,7 +566,14 @@ export const EXPERTISE: ServiceItem[] = [
       "You have an app idea and want a working first version, not a 6-month project",
     ],
     tools: ["React", "TanStack", "Supabase", "Stripe", "Paystack", "WhatsApp API"],
-    faqs: baseFaqs,
+    faqs: [
+      { q: "What kind of business apps do you build?", a: "Booking and appointment apps, customer and client portals, internal dashboards, order and inventory tools, CRMs and mobile-first web apps. You can try working demos of many of them in our Solutions catalogue before you decide." },
+      { q: "How much does a custom business app cost?", a: "Custom app development is part of our Enterprise plan and is always quoted after a free call, because the price depends on the number of screens, user roles, integrations and data. We quote a focused first version first, then extend it." },
+      { q: "How long does a first version take?", a: "We aim for a focused first version that solves the biggest problem, then improve it with real usage. The timeline is agreed in the quote once the scope is clear." },
+      { q: "Who owns the app and the data?", a: "Ownership of the code, accounts and data is written into the quote before any work starts. Our recommendation, whoever you hire: the app, its hosting and its data should sit in accounts in your business's name, with a way to export your data." },
+      { q: "Should I buy software or build my own?", a: "Buy when a standard tool fits how you work. Build when you're stitching several tools and spreadsheets together, or when your process is what makes you different. Our app feature planner helps you scope it either way." },
+      ...baseFaqs.filter((f) => /current tools/i.test(f.q)),
+    ],
   },
   {
     slug: "digital-strategy",

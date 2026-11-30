@@ -43,7 +43,7 @@ export const Route = createFileRoute("/portfolio/$slug")({
     // the structured data (the page itself labels them).
     const image = f?.img;
     return pageHead({
-      title: `${p.name} — ${p.category} Case Study | EmmaForYou`,
+      title: `${p.name} — ${p.category} Project | EmmaForYou`,
       // Outcome figures are unverified claims (claims.ts "portfolio-outcomes"), so they stay out of search snippets.
       description: clip(loaderData.study?.challenge ? `${p.name}: ${loaderData.study.challenge}` : p.desc),
       path,
