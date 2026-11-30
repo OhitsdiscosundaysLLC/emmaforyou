@@ -24,6 +24,8 @@ import DesignTokens from "../components/future/DesignTokens";
 import NotFoundComponent from "../components/future/NotFound";
 import ConsentNotice from "../components/tools/ConsentNotice";
 
+const GOOGLE_FONTS_CSS = "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap";
+
 export const Route = createRootRoute({
   // Runs on the server for every page request (and on client navigations): loads the owner's
   // published settings (so pageHead() server-renders SEO overrides) and answers live redirects
@@ -55,12 +57,17 @@ export const Route = createRootRoute({
       { name: "format-detection", content: "telephone=no" },
       ...VERIFICATION_META,
     ],
-    scripts: [organizationLd(), websiteLd(), founderLd()].map((x) => ({ type: "application/ld+json", children: JSON.stringify(x) })),
+    scripts: [
+      // Core Web Vitals: Google Fonts' stylesheet was render-blocking (~1.75 s of the homepage's measured 3.8 s LCP).
+      // Inserted from script it no longer blocks the first paint; text shows in the size-matched fallbacks
+      // ("Poppins Fallback"/"Inter Fallback" in styles.css) and swaps without moving layout.
+      { children: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(GOOGLE_FONTS_CSS)};document.head.appendChild(l)})()` },
+      ...[organizationLd(), websiteLd(), founderLd()].map((x) => ({ type: "application/ld+json", children: JSON.stringify(x) })),
+    ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "apple-touch-icon", href: "/icons/icon-512.png" },
     ],
