@@ -285,3 +285,32 @@ Reading: the new domain is indexed but has almost no ranking signals yet (5 refe
 ## P3.6 Authority
 - Unlinked brand mentions: web search for "EmmaForYou" and "emmaforyou.online" outside the site found **none**.
 - Directory/editorial prospects: unchanged from P2.6; **verified new backlinks: none.**
+
+## P3.7 Core Web Vitals after the fixes (production, Lighthouse 12 mobile, 2026-11-30)
+| Page | Before (simulated) LCP / CLS | After (simulated) LCP / CLS | After (DevTools-throttled, measured) FCP / LCP |
+|---|---|---|---|
+| `/` | 11.9 s / 0 | **7.9 s** / 0 | 3.6 s / 3.6 s |
+| `/services/website-design` | 6.9 s / 0.023 | **5.0 s** / 0.019 | 2.8 s / 2.8 s |
+| `/services/ai-automation` | 7.0 s / 0.034 | **5.3 s** / 0.03 | 2.8 s / 7.2 s |
+| `/ai-receptionist` | 5.1 s / **0.289** | 5.1 s / **0.037** | 2.3 s / 2.5 s |
+| `/expertise/website-redesign` | — | 5.0 s / 0.032 | 2.7 s / 6.8 s |
+Fixes live: hero subtitle no longer JS-faded (`5cab911`); size-matched Poppins/Inter fallbacks (`3b8f19f`); Google Fonts CSS no longer render-blocking (`0d904e2`, fonts still load: 15 faces, no console errors, verified in Chromium). SEO score 100 on every page tested.
+**Still open (development, next priority):** the app stylesheet is one large render-blocking file (Lighthouse: ~4.4 s of blocking under DevTools throttling on `/`) and the homepage JS bundle causes ~0.5–3 s of main-thread blocking. Splitting critical CSS and deferring below-the-fold homepage sections is the next CWV step. Lab numbers vary between runs; Google's field data (CrUX) for the new domain doesn't exist yet.
+
+## P3.8 Indexing and submissions
+| Action | Result |
+|---|---|
+| GSC sitemap | Success, 442 URLs (Nov 29) |
+| Bing sitemap | Success, 442 URLs discovered (Nov 29), 0 errors |
+| GSC request indexing | `/` requested; `/expertise/website-redesign` inspected (**indexed**), request refused: **daily quota exceeded** → retry 2026-11-30 for `/expertise/website-redesign`, `/services/website-design`, `/services/ai-automation`, `/ai-receptionist` |
+| IndexNow (existing key `6981…c338.txt`, live) | 16 changed URLs submitted to api.indexnow.org and bing.com/indexnow: **HTTP 200** both |
+| GSC Page indexing / Performance for the domain property | Still "processing" ~4 h later; recheck 2026-11-30/12-01 |
+
+## P3.9 Directories
+GoodFirms free listing: requires a **business-domain email** sign-up with password and email verification → owner. Clutch, DesignRush and The Manifest use the same model. Copy is ready in `directory-profile.md`; do **not** include portfolio outcome figures (claim `portfolio-outcomes` is hidden).
+
+## P3.10 Owner actions (blocking)
+1. **Verify the Business Profile:** Business Profile Manager → EmmaForYou → enter your real mailing address (hidden from the public; no P.O. box), then the verification method Google offers (often a video of you, your tools/work and a business document). Then add a phone number if you have a business line, hours, logo and photos.
+2. **Directories:** sign up on GoodFirms/Clutch/DesignRush with a business email on your domain; paste the copy from `directory-profile.md`.
+3. **Lovable:** reconnect GitHub and publish, so `emmaforyou.lovable.app` 301s to the canonical domain (today it serves a full duplicate, self-canonical, indexable).
+4. **`/cases`** (100 generated case studies with invented results) and **`/testimonials`** (sample reviews): now noindex; decide whether to hide or replace them with real ones.
