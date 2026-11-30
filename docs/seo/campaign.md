@@ -383,3 +383,10 @@ Serpstat Google UK: website redesign services 1,300 / 9; small business website 
 3. When GA4 receives events, mark `generate_lead` and `whatsapp_click` as key events.
 4. After the Business Profile is verified: add the Maps URL to Organization `sameAs`; add each live directory profile URL as it's verified.
 5. Rank recheck 2026-12-13 (same DataForSEO settings), adding "website design in lagos" (NG) and "website designer in lagos" (NG).
+
+## P4.10 Lagos rank baseline (DataForSEO, Google NG, en, desktop, depth 100, 2026-11-30 06:53 UTC)
+| Keyword | EmmaForYou | SERP features | Local pack | Top organic |
+|---|---|---|---|---|
+| website design in lagos | not found within 100 (page live today, not yet crawled) | AI overview, local pack | RayHubs, Dleading Web Design, Mytehla | Top SEO Brands, Telegram, Cybo, macvertech.com, Surfweb |
+| website designer in lagos | not found within 100 | AI overview, local pack, PAA | RayHubs, Dleading Web Design, DIGITO WEBS | Nigeria Business Directory, BusinessList.com.ng, macvertech.com, stackwebit.com, Top SEO Brands |
+Reading: the local pack is driven by verified Business Profiles (verification is the biggest lever), and Nigerian directories rank on page 1 themselves (citations: backlinks.md #12).

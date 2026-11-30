@@ -31,6 +31,7 @@ emmaforyou.online seen, with its follow status. Nothing below has been sent or p
 | 9 | SaaSHub / AlternativeTo (free tools) | Software directories | Free listings; SaaSHub link becomes followed after domain verification (email on the domain or meta tag) | Account + submission; meta tag can be added to the site on request | nofollow / follow after verification | Owner sign-up |
 | 10 | startupbuffer.com, postyourstartup.com | Startup directories | Free, followed for getnextphone | Free submission | follow (observed) | Owner sign-up |
 | 11 | callupcontact.com, bunity.com, zumvu.com, local-biz.directory | General business citations | NAP consistency (name, phone, website, Lagos) | Free listings | follow (observed) | Low priority; only after 1–7 |
+| 12 | BusinessList.com.ng, Nigeria Business Directory, Cybo | Nigerian business citations | **They rank on page 1 themselves** for 'website design/designer in lagos' (DataForSEO NG, 2026-11-30) | Free listings with the same NAP | unknown until listed | Owner sign-up (high priority for Lagos) |
 Rejected: paid "top firms" lists (businessfirms.co, topitfirms.co and similar), link exchanges, comment links, PBN-style article sites (openarticle.in-type).
 
 ## Acquired links (verified live)
