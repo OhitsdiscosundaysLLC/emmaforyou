@@ -30,7 +30,7 @@ const SOLUTION_ICONS: Record<string, typeof Globe2> = {
 // Expertise pages that duplicate a /services page are left out (the service page is canonical).
 const EXPERTISE_GROUPS: { title: string; slugs: string[] }[] = [
   { title: "Growth & marketing", slugs: ["lead-generation", "sales-conversion", "funnel-building", "copywriting", "social-media-automation", "seo", "analytics", "marketing-promotion", "conversion-rate-optimisation"] },
-  { title: "Build & systems", slugs: ["website-landing-pages", "shopify-ecommerce", "wordpress", "ui-ux-design", "crm-systems", "app-development", "ai-automation"] },
+  { title: "Build & systems", slugs: ["website-landing-pages", "website-redesign", "shopify-ecommerce", "wordpress", "ui-ux-design", "crm-systems", "app-development", "ai-automation"] },
   { title: "Strategy & Web3", slugs: ["digital-strategy", "business-consulting", "accountability-coaching", "web3-development", "smart-contract-development", "blockchain-crypto"] },
 ];
 const expertiseItems = (slugs: string[]): Item[] =>
