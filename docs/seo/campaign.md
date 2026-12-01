@@ -390,3 +390,32 @@ Serpstat Google UK: website redesign services 1,300 / 9; small business website 
 | website design in lagos | not found within 100 (page live today, not yet crawled) | AI overview, local pack | RayHubs, Dleading Web Design, Mytehla | Top SEO Brands, Telegram, Cybo, macvertech.com, Surfweb |
 | website designer in lagos | not found within 100 | AI overview, local pack, PAA | RayHubs, Dleading Web Design, DIGITO WEBS | Nigeria Business Directory, BusinessList.com.ng, macvertech.com, stackwebit.com, Top SEO Brands |
 Reading: the local pack is driven by verified Business Profiles (verification is the biggest lever), and Nigerian directories rank on page 1 themselves (citations: backlinks.md #12).
+
+---
+
+# Phase 5: SEO audit (emmaforyou-seo-audit skill, 2026-12-01)
+Sources: production crawl (Vercel sandbox iad1, 08:08 UTC: 461 URLs, 450 in sitemap, build `ec66ea9`), DataForSEO via Firecrawl (`serp/google-organic` depth 20, desktop, en; `keywords/search-volume` Google Ads; `domains/ranked-keywords`; `backlinks/summary`). Search Console not read: the owner's Chrome was offline.
+
+**Verdict:** the redesign page targets the largest low-competition commercial cluster but was linked from only 3 pages (siblings: 458) because the Expertise menu left it out; fixed first. Second: Lagos rankings depend on owner steps (Business Profile verification, and listings on the directories that fill Lagos page 1).
+
+## P5.1 Technical (Verified)
+460 × 200, 1 × 404 (`/cdn-cgi/l/email-protection`, Cloudflare, known). 0 missing titles, descriptions or H1s; 0 duplicate titles/descriptions; 0 canonical mismatches; 0 noindex in sitemap; 0 invalid JSON-LD. Indexable outside sitemap: `/community/groups`. Orphans: 6 `/free-resources/*` (gated on purpose).
+
+## P5.2 Rankings (live, 2026-12-01 ~08:10 UTC)
+| Query | Market | Est. searches/mo | EmmaForYou |
+|---|---|---|---|
+| website design in lagos | NG | 480 | not in the first 20 results |
+| web design company in lagos | NG | 480 | not in the first 20 results |
+| website redesign services | US | 5,400 | not in the first 20 results |
+| shopify expert | US | 880 | not in the first 20 results |
+| emmaforyou | NG | — | Google shows "miaforyou" results; first EmmaForYou URL #13 (page 2), `/solutions/websites`; homepage not in first 20 |
+DataForSEO ranked keywords: 0 (US), 0 (NG). Referring domains: 6 (was 5), spam score 43; no real links.
+Lagos page 1–2 (both queries): local pack RayHubs (145 reviews), CKDIGITAL (136), Dleading (126) / DIGITO WEBS (91); organic dominated by lists and directories: GoodFirms, TechBehemoths, agencylist.com, BusinessList.com.ng, infoisinfo.ng, Warneo, TmatNetwork, topseos.com, 63webstudio "Top 5", Truelancer.
+US "website redesign services": agency pages + Sortlist (twice); "shopify expert": Reddit, Quora, blogs, shopexperts.com (directory).
+New NG demand: seo company in lagos 2,400; website developer / web designer in lagos 480 each; web design company in nigeria 210. US: website redesign 2,900; small business website redesign 1,900; shopify developer 2,400.
+
+## P5.3 Content families
+`/solutions` = 186 of ~450 indexable pages; 1,080 sibling pairs share ≥45% of 5-word phrases (max 70%, e.g. ai-invoice-assistant vs ai-bookkeeping-assistant). Templated. No evidence of harm yet (GSC page-indexing not processed); recheck "Crawled – currently not indexed" before acting; owner decision (noindex the sub-pages, keep the 6 hubs), never delete.
+
+## P5.4 Change deployed
+`/expertise/website-redesign` added to the navbar Expertise menu ("Build & systems", desktop + mobile). Branch `seo-redesign-nav` → main. Verification below.
