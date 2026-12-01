@@ -419,3 +419,5 @@ New NG demand: seo company in lagos 2,400; website developer / web designer in l
 
 ## P5.4 Change deployed
 `/expertise/website-redesign` added to the navbar Expertise menu ("Build & systems", desktop + mobile). Branch `seo-redesign-nav` → main. Verification below.
+**Verified on production (2026-12-01 ~08:25 UTC, build `e714b71`):** the link is in the server HTML of /, /services/ai-automation, /blog, /pricing, /website-design-lagos and /expertise/website-redesign (all 200 and self-canonical). IndexNow sent for /expertise/website-redesign and / to api.indexnow.org and bing.com/indexnow: HTTP 200 both. Testimonials untouched (0-line diff to `TestimonialsPreview.tsx` since `55a6ca1`). Search Console request indexing: pending, because the owner's Chrome was offline.
+Report: Docs artifact "SEO audit" (2026-12-01).
