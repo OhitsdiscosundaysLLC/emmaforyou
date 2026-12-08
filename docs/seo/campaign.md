@@ -421,3 +421,12 @@ New NG demand: seo company in lagos 2,400; website developer / web designer in l
 `/expertise/website-redesign` added to the navbar Expertise menu ("Build & systems", desktop + mobile). Branch `seo-redesign-nav` → main. Verification below.
 **Verified on production (2026-12-01 ~08:25 UTC, build `e714b71`):** the link is in the server HTML of /, /services/ai-automation, /blog, /pricing, /website-design-lagos and /expertise/website-redesign (all 200 and self-canonical). IndexNow sent for /expertise/website-redesign and / to api.indexnow.org and bing.com/indexnow: HTTP 200 both. Testimonials untouched (0-line diff to `TestimonialsPreview.tsx` since `55a6ca1`). Search Console request indexing: pending, because the owner's Chrome was offline.
 Report: Docs artifact "SEO audit" (2026-12-01).
+
+## P5.5 Brand logo and site icon: founder portrait (2026-12-07)
+Owner's instruction: use the founder portrait for all SEO and the favicon. Built from plain square crops of `/images/emmanuel.webp` (the same photo the owner sent; the sent screenshot's name banner was left off: unreadable at icon size, and its name order "Emmanuel Akinloye Oluwaseun" differs from the site's "Emmanuel Oluwaseun Akinloye").
+- Files: `favicon.ico` (16/32/48, face crop), `icons/favicon-48.png`, `icons/favicon-96.png`, `icons/emmanuel-logo-192.png`, `icons/emmanuel-logo-512.png`, `icons/apple-touch-icon.png` (180), `icons/icon-512.png` (replaced the gold "E").
+- Organization `logo` is now an ImageObject → `/icons/emmanuel-logo-512.png` (512×512).
+- **Verified on production** (build `239c739`, 2026-12-08 ~02:50 UTC): the four icon link tags and the logo JSON-LD are in the homepage HTML, and every file returns 200 with the right content type. IndexNow sent for / and /about: HTTP 200 (api.indexnow.org and bing.com).
+- Google shows the new favicon only after it recrawls the homepage (days to weeks). Search Console "Request indexing" for / is pending: Chrome did not respond.
+- Owner actions: upload the same logo to the Google Business Profile (Photos → Logo), GoodFirms (480px) and TechBehemoths (220px).
+- Directory owner-confirmed facts (2026-12-01): founded 2020, team 10–49, 25–40 projects/year, project size $1,000+.
