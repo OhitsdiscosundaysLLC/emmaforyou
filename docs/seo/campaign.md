@@ -509,3 +509,25 @@ Owner reconnected Lovable to GitHub and published. Live check: emmaforyou.lovabl
 - **2026-12-08 ~20:50 UTC: Lovable synced and published.** Lovable pulled main (0e48541) after the relink and was published. Live check from a Vercel sandbox: `emmaforyou.lovable.app/`, `/services/website-redesign` and `/interns` each return **301 → https://www.emmaforyou.online/<same path>**. The lovable.app duplicate is now consolidated onto www; www serves 0e48541.
 - **2026-12-08 ~21:28 UTC: leads copied.** 8 leads (all anonymous Business Analyser results, source `analyser_teaser`, no contact details) copied from the Lovable DB into the live DB with their original ids and dates. Lead-alert triggers (`notify_new_lead`, `agent_on_form`) were disabled for the insert and re-enabled (both enabled afterwards). Nothing deleted.
 - **Data check:** md5 over every lead column (ordered by id) is identical in both databases (a4f79334…); interns 9 = 9 with identical md5 over id, slug, display_name (682c05fa…).
+
+## P6.8 Visibility check and fixes (2026-12-08 ~21:30–22:00 UTC)
+**Owner report:** "not seeing my website on some search tags".
+
+**Live Google checks (DataForSEO, en, 2026-12-08):** emmaforyou.online is **not found** for: "emmaforyou" (NG, depth 30: Instagram/linktree/other people's accounts with the same name), "emma for you" (NG, 30), "website design in lagos", "web design company in lagos", "website designer in lagos", "website design company in nigeria", "ai automation agency nigeria" (NG, 100), "website redesign services", "ai receptionist for small business" (US, 100). "whatsapp chatbot for business nigeria" failed (provider 502): unknown.
+
+**Search Console:** 306 indexed / 354 not indexed. 28 days: 827 impressions, 4 clicks, avg position 36; brand "emmaforyou" avg position 40.9; ~90 impressions came from `site:vercel.app` searches (the duplicate host, now 308).
+
+**Bing (feeds ChatGPT search and Copilot): the site was not indexed at all.** `site:emmaforyou.online` returned another site; brand search shows other people's Instagram/Tumblr accounts and the GitHub repo (#8). Bing Webmaster Tools: sitemap read 2026-12-06 (469 URLs discovered) but the homepage was "Discovered but not crawled". Live URL test: "URL can be indexed by Bing".
+
+**Done:**
+- Bing: homepage "Request indexing" + 93 priority pages via URL Submission (services, Lagos, about, pricing, contact, book, expertise, portfolio, niche, compare, solution categories). IndexNow: all 491 sitemap URLs sent to api.indexnow.org (200), bing.com (200), yandex (202); key file 200.
+- Code (commit 3fd454e, preview checked, merged, live on www): Organization `sameAs` (only the verified Agency List profile; list in `SAME_AS`, src/lib/seo.ts), `foundingDate` 2020, `numberOfEmployees` 10–49 (owner-confirmed); alt text on portfolio card images and the hero founder portrait (empty-alt images on the homepage 10 → 3; the 3 left are decorative logo marks inside aria-hidden). Testimonials untouched.
+- Google: homepage re-crawl requested (URL Inspection → "added to a priority crawl queue").
+
+**Checked and fine:** robots.txt allows Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude bots; all get 200; llms.txt 200; sitemap 491 URLs; homepage title/description/canonical/robots correct; Organization/Person/WebSite/Service/FAQ JSON-LD with @ids present.
+
+**Diagnosis:** on-page and AI-crawler access are not the bottleneck. The gaps are (1) Bing index (now submitted), (2) brand entity: other accounts named "emmaforyou" own the brand results and the site had no sameAs, (3) authority: one verified followed backlink (Agency List).
+
+**Owner actions that move this most:** official EmmaForYou profiles (LinkedIn company page, Instagram, Facebook, X) that link to www.emmaforyou.online → add each to `SAME_AS`; Google Business Profile verification; GoodFirms/TechBehemoths logo upload; Clutch/DesignRush sign-up; approve outreach drafts.
+
+**Recheck:** Bing index (site: and brand) and Google brand position on 2026-12-13 with the rank recheck.
