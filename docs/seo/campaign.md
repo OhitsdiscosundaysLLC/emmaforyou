@@ -505,3 +505,4 @@ Owner reconnected Lovable to GitHub and published. Live check: emmaforyou.lovabl
 - **Interns:** 9 intern profiles copied from the Lovable database into the live Supabase database (nothing deleted); /interns shows them on www.
 - **Agency List:** profile live and verified, followed link: https://agencylist.com/agencies/emmaforyou/. First verified backlink.
 - **Leads:** copy of 8 Lovable leads pending (Lovable free-plan query limit).
+- **2026-12-08 ~20:47 UTC:** owner relinked Lovable to OhitsdiscosundaysLLC/emmaforyou (main). This commit is pushed to the new address to trigger Lovable's pull.
