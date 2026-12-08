@@ -5,8 +5,10 @@ founding year or an office address unless the owner confirms them.
 
 **Company name:** EmmaForYou
 **Website:** https://www.emmaforyou.online
+**Logo (owner's choice, 2026-12-07):** the founder portrait, `public/icons/emmanuel-logo-512.png` (use a 480px or 220px copy where a directory caps the size). Not the old gold "E".
 **Founder:** Emmanuel Oluwaseun Akinloye (Founder & CEO)
-**Location:** Remote, serving clients worldwide (founder based in Nigeria). No public office address.
+**Location:** Lagos, Lagos State, Nigeria (service area; no street address shown). Clients met in person across Lagos; remote work with the USA, UK, Europe and Africa.
+**Phone:** +234 915 300 5047 · **Email:** help@emmaforyou.online · **Founded:** 2020 · **Team size:** 10–49 (owner-confirmed 2026-12-01)
 **Minimum project / pricing:** Monthly plans from $99 (Starter), $299 (Growth), $799 (Pro), custom Enterprise. Ad spend billed separately. Source: /pricing
 **Contact:** the site's /contact page and /book (Calendly). Use the owner's own sign-up email; never publish a private address.
 

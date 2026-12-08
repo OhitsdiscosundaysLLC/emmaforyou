@@ -181,7 +181,8 @@ export function organizationLd(): JsonLd {
     // How people type the brand: Google currently auto-corrects "emmaforyou" to another name, so spell the variants out.
     alternateName: ["Emma For You", "EmmaForYou.online"],
     url: SITE_URL,
-    logo: absoluteUrl("/icons/icon-512.png"),
+    // Brand logo chosen by the owner: the founder portrait (plain square crop of /images/emmanuel.webp).
+    logo: { "@type": "ImageObject", url: absoluteUrl("/icons/emmanuel-logo-512.png"), width: 512, height: 512, caption: "EmmaForYou" },
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: ORG_DESCRIPTION,
     founder: { "@id": FOUNDER_ID },

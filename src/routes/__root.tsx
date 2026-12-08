@@ -68,8 +68,11 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "apple-touch-icon", href: "/icons/icon-512.png" },
+      // Site icon = the founder's photo (plain crops of /images/emmanuel.webp), at sizes Google Search accepts (multiples of 48px).
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", type: "image/png", href: "/icons/favicon-96.png", sizes: "96x96" },
+      { rel: "icon", type: "image/png", href: "/icons/emmanuel-logo-192.png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png", sizes: "180x180" },
     ],
   }),
   shellComponent: RootShell,
