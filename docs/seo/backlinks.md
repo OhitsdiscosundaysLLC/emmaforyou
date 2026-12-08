@@ -55,7 +55,7 @@ Rejected: paid "top firms" lists (businessfirms.co, topitfirms.co and similar), 
 | 9 | HackerNoon | International | Tech | Free account, then "Submit story for review" | 2026-12-08 | Not stated (brand exposure) | §9 | Draft outline ready |
 | 10 | Small Business Straight Talk (Amber De La Garza) | US | Small business | Guest application | 2026-11-29 | Bio | §3 | Draft ready |
 | 11 | BIGVU Small Business Spotlight | International | Small-business stories | Guest application | 2026-11-29 | Bio | §4 | Draft ready |
-| 12 | Agency List | International | Agency directory with evidence scoring | Claimed and submitted | 2026-12-01 | **Followed** (observed) | §12 | Owner: verification email |
+| 12 | Agency List | International | Agency directory with evidence scoring | **Live** https://agencylist.com/agencies/emmaforyou/ (Active, Verified; score not yet assessed) | 2026-12-08 | **Followed** (verified on the live profile) | §12 | Done. First verified backlink |
 | 13 | Product Hunt (free AI receptionist, website audit, prototype builder) | International | Free tools | Owner's account | 2026-11-30 | Followed (observed for competitor) | §5 listing text | Owner decision |
 | 14 | Behance (portfolio) | International | Design work | Owner account | 2026-12-08 | **Followed** (CKDigital's profile) | — | Only with real work samples |
 | 15 | Clutch (free profile) | US / UK | Agencies | clutch.co/get-listed | 2026-11-30 | Tracking redirect | — | Owner sign-up |

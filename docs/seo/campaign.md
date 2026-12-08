@@ -499,3 +499,9 @@ Link status was checked on live competitor profiles: Agency List **followed**; G
 
 ## P6.7 Lovable reconnect (2026-12-08 ~20:25 UTC)
 Owner reconnected Lovable to GitHub and published. Live check: emmaforyou.lovable.app still serves build **b40cf58** (built 2026-11-18, an ancestor of main), so the 301 in `src/lib/host-redirect.ts` is not live yet. Lovable's database answers again (`select 1` OK; site-config failures 0). This commit triggers a sync from main.
+
+### P6.7 follow-up (2026-12-08 ~21:00 UTC)
+- **Lovable sync:** Lovable's Git settings show the link is correct (Emmy-ints/emmaforyou, branch main, Connected) but report "GitHub is 41 commits ahead of Lovable", last synced 20 days ago. "Re-check" does not pull. The last 10 commits Lovable did pull (up to b40cf58) all show "Build unsuccessful". Its history check found 20 deleted files in the repo history. emmaforyou.lovable.app remains on b40cf58. This commit is a second push to trigger the pull.
+- **Interns:** 9 intern profiles copied from the Lovable database into the live Supabase database (nothing deleted); /interns shows them on www.
+- **Agency List:** profile live and verified, followed link: https://agencylist.com/agencies/emmaforyou/. First verified backlink.
+- **Leads:** copy of 8 Lovable leads pending (Lovable free-plan query limit).
