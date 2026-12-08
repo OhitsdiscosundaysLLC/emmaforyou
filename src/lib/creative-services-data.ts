@@ -79,12 +79,14 @@ const NEIGHBOURS: Record<CreativeFamily, { label: string; to: string; short: str
 
 export function creativeRelated(slug: string) {
   const fam = CREATIVE_FAMILY_OF[slug];
+  if (!fam) return [];
   return [...CREATIVE_LINKS[fam].filter((l) => l.slug !== slug), ...NEIGHBOURS[fam]].slice(0, 4);
 }
 
 /** Small heading shown on hub pages above links to the family's specialist pages. */
 export function creativeChildren(slug: string) {
   const fam = CREATIVE_FAMILY_OF[slug];
+  if (!fam) return []; // every other service and expertise page
   return CREATIVE_LINKS[fam][0].slug === slug ? CREATIVE_LINKS[fam].slice(1) : [];
 }
 
