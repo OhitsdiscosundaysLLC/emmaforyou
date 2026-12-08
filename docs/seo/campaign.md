@@ -430,3 +430,49 @@ Owner's instruction: use the founder portrait for all SEO and the favicon. Built
 - Google shows the new favicon only after it recrawls the homepage (days to weeks). Search Console "Request indexing" for / is pending: Chrome did not respond.
 - Owner actions: upload the same logo to the Google Business Profile (Photos → Logo), GoodFirms (480px) and TechBehemoths (220px).
 - Directory owner-confirmed facts (2026-12-01): founded 2020, team 10–49, 25–40 projects/year, project size $1,000+.
+
+---
+
+# Phase 6: Growth campaign session (2026-12-08)
+Owner's brief: "Master SEO, Google ranking & AI visibility growth campaign" + directory criteria (selective, evidence-led). Search Console, Business Profile and directory sign-ups were blocked all session: the owner's Chrome was unreachable.
+
+## P6.1 Baseline (Verified, 2026-12-08 ~08:55 UTC)
+- **Crawl** (Vercel sandbox iad1, build 4ec2629): sitemap 478 URLs; 517 crawled; 515 × 200, 1 × 307 (`/login?next=…`), 1 × 404 (`/cdn-cgi/l/email-protection`, Cloudflare). Soft 404s: none. Pages carrying noindex that the crawl reached: 12, all intentional (/cases, /testimonials, /login variants, /portal, /dashboard, /account, /interns, 2 community, 1 ecommerce account page). The other ~200 of the 216 "Excluded by noindex" in Search Console are URLs the crawl cannot reach (old/unlinked URLs). The exact list needs the Search Console export (owner's Chrome).
+- **Priority pages:** all 9 (/services/website-design, /expertise/website-redesign, /services/ai-automation, /ai-receptionist, /services/ecommerce, /services/app-development, /website-audit, /makeover, /website-design-lagos) are 200, indexable, self-canonical and in the sitemap, with 512–513 internal links. /expertise/website-redesign went from 3 to 513 internal links (P5.4 fix confirmed).
+- **AI crawler access:** robots.txt allows all public pages to OAI-SearchBot, ChatGPT-User, PerplexityBot, Bingbot and others. Each crawler's user agent (Googlebot, Bingbot, GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Claude-SearchBot, CCBot) received the full page with 200 (tested from Vercel IPs; Cloudflare may treat verified bot IPs differently).
+- **Live Google positions** (DataForSEO, desktop, en, depth 50): EmmaForYou is **not in the top 50** for ai receptionist for small business (US), website redesign services (US), small business website redesign (US), ai automation for small business (US) or free website audit (US). For website designer in lagos (NG) it is not in the top 50.
+- **Brand:** "emmaforyou" (US) → Google shows "miaforyou" results (unrelated, partly adult sites); no EmmaForYou result in the top 20. "emma for you website design" (NG): not in the top 20. Cause: too few external mentions of the brand string for Google to treat it as an entity; on-site naming is already consistent (titles, Organization and WebSite name "EmmaForYou", alternateName "Emma For You"). Fix = external mentions (verified Business Profile, directory profiles, editorial). No schema change is warranted.
+- **Demand** (Google Ads, monthly): saved in `docs/seo/keyword-volumes-2026-12-08.tsv`. Strongest low-competition commercial terms: US website redesign services 5,400; ai receptionist for small business 3,600; ai virtual receptionist 2,900; website design services 4,400; ai automation agency 4,400; website audit 3,600. UK: website designer 6,600; ai receptionist 1,300. South Africa: low volumes (website designer 880). Nigeria: seo company in lagos 2,400; digital marketing agency in lagos 590; web design company / website designer in lagos 480 each.
+
+## P6.2 Duplicate hosts
+| Host | Before | Now |
+|---|---|---|
+| emmaforyou.online (apex) | 308 → www | unchanged |
+| **emmaforyou.vercel.app** | 200 on every page (canonical → www); GSC showed site:vercel.app queries and vercel.app referring pages | **308 → same path on www** for GET/HEAD page requests; /api/* and /_* still 200 (pg_cron calls them) |
+| preview hosts (*-di-sco-sundays-llc.vercel.app) | X-Robots-Tag noindex | unchanged |
+| emmaforyou.lovable.app | 200, **self-canonical, indexable** old build (a0e91a8) | **Blocked: owner.** Reconnect the Lovable project to GitHub and publish, which ships the 301 already in the repo; Lovable's database is also unreachable |
+Change: `src/start.ts` `legacyHost` middleware (branch `seo-host-consolidation`, commit 0ad49e3). **Verified on production** 2026-12-08 09:07 UTC: www pages 200; emmaforyou.vercel.app/ and /services/website-design?x=1 → 308 to www with the query kept; emmaforyou.vercel.app/api/site-config-status 200. pg_cron after deploy: blog/agents/inspiration ticks at 09:04 and 09:10 UTC succeeded, net responses 5 × 200.
+
+## P6.3 AI visibility benchmark (round 1, 2026-12-08 ~09:05 UTC)
+Google (DataForSEO live SERP, desktop): an AI Overview was shown for 4 of 5 questions; the Overview text and cited sources were not returned by the data source, so citations are **not established**. EmmaForYou is in neither the top-10 organic results nor any visible Overview data.
+| Platform | Question | EmmaForYou appeared | Cited | Who appeared (organic top 10) |
+|---|---|---|---|---|
+| Google (US) | which agencies help small businesses implement ai automation | No | unknown (AIO text not returned) | comparebiztech, Toolify, datarecovee, Amenity Technologies, Infinite Rankers, aiagencymap, AIINX, Prismetric |
+| Google (US) | where can a business find an ai receptionist implementation service | No | — (no AIO) | SelectedFirms, BBN Times, inexusagency, Onstipe, turbocall, Helplama, cgtsai, Appscribed, novam.us |
+| Google (US) | which agencies provide shopify development and ecommerce solutions | No | unknown | Fyresite, SelectedFirms, Impulsebyte, KNB Communications, psdtowp, Sermondo, Agency Partner Interactive |
+| Google (US) | who can help a business redesign an existing website | No | unknown | Silva Marketing, Lean Labs, Influencer Marketing Hub, Refresh Digital Strategy, Upclues, RankFirms, Awesomic |
+| Google (NG) | which agencies help small businesses implement ai automation in nigeria | No | unknown | Jorion Technologies, Techzoid, Nanocodes, pinnacletechhub, abtoshdigitalservices, Albanny Technologies, Oxgital |
+| Google (NG) | who provides website design services for small businesses in lagos | — | — | lookup failed; retry next round |
+ChatGPT, Perplexity, Gemini and Copilot: **not tested**; they need the owner's browser. Repeat the round once Chrome is back, and monthly after that. Pattern worth acting on: lists and roundups (SelectedFirms, RankFirms, aiagencymap, Sortlist, GoodFirms) are what these answers draw on, so directory and roundup inclusion is the AI-visibility lever as well as the SEO one.
+
+## P6.4 Directories: evaluated against the owner's 9 criteria (details: directories.md)
+Link status was checked on live competitor profiles: Agency List **followed**; GoodFirms **nofollow**; TechBehemoths **nofollow** (profile indexable); Clutch: link goes through an r.clutch.co tracking redirect (no direct link), profile indexable; DesignRush **nofollow**; Finelib (Nigerian) **followed** but needs a street address; BusinessList.com.ng: **paid only** (Basic ₦42,000 one-time, Premium ₦140,000/yr, Lifetime ₦210,000), and its category pages rank #9 and #12 for "website designer in lagos".
+
+## P6.5 Status board (2026-12-08)
+- **Completed and verified:** vercel.app → www 308 (P6.2); founder-portrait favicon and Organization logo (P5.5); redesign page internal links (P5.4).
+- **Implemented, not yet measured:** both of the above (Google recrawl pending).
+- **Submitted, awaiting approval:** Agency List claim and submit (verification email sent to help@; owner must click it); indexing request for /services/ecommerce (2026-12-01).
+- **Published and live:** no directory listing or backlink verified live yet.
+- **Pending owner action:** Agency List email link; GoodFirms and TechBehemoths logo upload, then I finish the steps (the form state may be lost: re-check); Business Profile verification and logo; Lovable reconnect and publish; approve outreach drafts §6–§11; decision on BusinessList.com.ng (paid).
+- **Blocked:** everything that needs Search Console (216 noindex list, 9 crawled-not-indexed, soft 404s, query/page data), AI benchmark on ChatGPT/Perplexity/Gemini/Copilot, GA4 check.
+- **Not started:** Clutch, DesignRush and F6S sign-ups; Behance portfolio profile; solution-page classification (needs the GSC report).

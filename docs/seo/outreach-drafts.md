@@ -100,3 +100,55 @@ For AlternativeTo, SaaSHub, FutureTools, TopAI.tools (free tiers per grouglobal.
 ## 7. Peekwire: flag for review (free per their FAQ; NOT SUBMITTED)
 Peekwire's FAQ: "You can flag your business for our team to review. It won't affect how we rank or whether you're included." Their "5 AI Automation Agencies worth knowing" scores pricing clarity, free consultation and plain-language process.
 **Text to paste:** EmmaForYou (Lagos, Nigeria) builds AI automation for small businesses: an AI receptionist that answers and books on WhatsApp and the web, follow-ups and booking reminders. Published monthly plans from $99 (https://www.emmaforyou.online/pricing), a free 30-minute consultation, and a free live demo at https://www.emmaforyou.online/ai-receptionist.
+
+---
+
+## Update 2026-12-08 to §2 (TechCabal)
+The opinion route is now a **Google Form** linked from https://techcabal.com/submit-an-opinion/ (read 2026-12-08). Pieces must be **750–800 words**, and the page rules out "articles that advertise a person, company, or product" and "bold claims without credible sources". The pitch in §2 stands. If accepted, write the full piece to that length with no product mention. Paid features (≈$175) are pitched to the features editor (kay [at] bigcabal.com) and are journalism, not a route for us.
+
+## 8. Smashing Magazine: article proposal (international, web designers/developers)
+**Route:** proposal via https://www.smashingmagazine.com/contact/ (rules at /write-for-us/, read 2026-12-08). They want audience, takeaway, why you, and a 200–300-word outline. No content marketing: links to our own product get rejected. They pay an honorarium. Link value: author bio, not the body.
+> **Proposal: Redesigning a small-business website without losing the search traffic it already earned**
+> **Audience:** freelancers and small agencies who redesign client sites; intermediate.
+> **Takeaway:** a step-by-step, testable process for keeping rankings through a redesign: inventory, URL mapping, redirects, content parity, post-launch checks.
+> **Why me:** I run EmmaForYou, a small studio that rebuilds small-business sites; redesign work is where I see rankings lost most often, and the checks below are the ones I run on every launch.
+> **Outline:**
+> 1. Why redesigns lose traffic (URLs change, content gets cut, internal links disappear, canonicals and noindex slip through).
+> 2. Before you touch the design: crawl and export every indexable URL, its title, its internal links, and the pages that get search traffic.
+> 3. The URL map: keep, merge or retire each URL; 301 rules; avoiding chains and loops.
+> 4. Content parity: what to carry over word for word, what to improve, what never to cut.
+> 5. Staging without leaks: noindex on previews, then removing it at launch.
+> 6. Launch-day checklist: status codes, canonicals, sitemap, robots, structured data.
+> 7. The first 30 days: Search Console coverage, 404 monitoring, rank checks on the pages that mattered.
+> 8. A printable checklist.
+> *(No client names or results; every example is generic or from public documentation.)*
+
+## 9. HackerNoon: story submission (international, tech)
+**Route:** create an account at hackernoon.com, write, then "Submit Story for Review" (https://hackernoon.com/p/publish, read 2026-12-08). Free; every story gets a human editorial review. Link policy: covered by their editorial guidelines, not stated as follow/nofollow, so treat it as brand exposure.
+**Working title:** Guardrails first: how to build a business chat assistant that won't make things up
+**Angle (outline):**
+1. The failure mode: assistants that invent prices, stock or promises.
+2. Answer only from approved facts: services, prices, hours, policies; everything else becomes "I'll check with the team" plus a handoff.
+3. A "never" list in the system design, written before the "always" list.
+4. Human takeover: when, who gets notified, what the customer sees.
+5. Testing on past real conversations before go-live, then weekly reviews.
+6. What not to automate (custom quotes, complaints, refunds).
+*(These are the design rules the EmmaForYou receptionist demo publicly states on /ai-receptionist; no client data, no performance figures.)*
+
+## 10. Technext: guest opinion (Nigeria tech)
+**Route:** the Guest Contributor page (https://technext24.com/author/guest-contributor/, read 2026-12-08) says "To contribute your view, kindly send an email to **editor@staging.technext.ng**". The "staging" part looks like a misprint, so confirm the address before sending (for example via their contact page or social accounts). Recent guest pieces are B2B tech opinions (hybrid cloud, AI and climate, payments).
+> **Subject:** Guest opinion: Nigerian SMEs should automate their inbox before they "adopt AI"
+>
+> Hello Technext editors,
+>
+> I'd like to contribute an opinion piece (about 900 words) arguing that, for most Nigerian small businesses, the useful first step with AI is narrow: answering repeat questions and booking appointments on WhatsApp and Instagram, with a person taking over anything sensitive. The piece covers what to automate, what never to automate, the data and account questions to ask any provider, and how to tell whether it is working. It names no products and uses no statistics without a named source.
+>
+> I'm the founder of EmmaForYou, a Lagos-based studio that builds websites and AI automation for small businesses.
+>
+> Emmanuel Oluwaseun Akinloye · help@emmaforyou.online · +234 915 300 5047
+
+## 11. The Guardian Nigeria: opinion (business/technology)
+**Route (unverified):** opinion@guardian.ng. The address comes from a secondary source (a Quora answer), not from guardian.ng itself, so confirm it on guardian.ng before sending. The piece is the same argument as §10, rewritten for a general business readership (about 800 words, with a short bio and phone number per their usual practice). Use a different angle from §10 if both run: §11 focuses on cost and customer trust for traders and service businesses, not on technology.
+
+## 12. Agency List: no outreach needed
+Claim and submit done 2026-12-01; the owner clicks the verification email sent to help@emmaforyou.online. The profile link is followed (seen on another agency's profile).

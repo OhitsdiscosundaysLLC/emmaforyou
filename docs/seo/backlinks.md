@@ -38,3 +38,27 @@ Rejected: paid "top firms" lists (businessfirms.co, topitfirms.co and similar), 
 | Date | Linking URL | Target | Follow | Verified by |
 |---|---|---|---|---|
 | — | none yet | | | |
+
+## Editorial and authority prospects: consolidated (2026-12-08)
+"Route verified" means the submission route was read on the publication's own page on the date given. Nothing has been sent; no link has been acquired.
+
+| # | Publication / platform | Market | Topic fit | Route | Route verified | Link expectation | Pitch | Status |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Techpoint Africa | NG / Africa | SMEs, startups, tech | Guest contributor page (techpoint.africa/general/guest-contributor-techpoint/) | 2026-11-29 | Author bio / in-text if editorially justified | outreach §1 (full article) | Draft ready; owner approval |
+| 2 | TechCabal (Opinion) | Africa | Tech industry opinion | Google Form via techcabal.com/submit-an-opinion/; 750–800 words; no self-promotion | 2026-12-08 | Byline; product links unlikely | §2 + update | Draft ready |
+| 3 | Technext | NG | B2B tech opinion | Email given on the Guest Contributor page (editor@staging.technext.ng; confirm the address) | 2026-12-08 (address looks misprinted) | Byline | §10 | Draft ready; confirm address |
+| 4 | The Guardian Nigeria (Opinion) | NG | Business | opinion@guardian.ng | **Not verified on a primary page** | Byline | §11 | Confirm the address first |
+| 5 | Tekedia | NG / Africa | Tech and business, runs guest-author posts | Guest-author posts exist; submission route not found on site | No | Followed links seen (CKDigital has one) | Reuse the §10 angle | Find the route |
+| 6 | Today Africa: "20 best AI consulting firms" roundup | Africa | AI automation firms (no Nigerian firm listed) | Contact page 404s (2026-12-08); earlier draft used contact@todayafrica.co | Partly | Followed (earlier check) | §6 | **Caution:** the article page carries a buy.stripe.com link, so placements may be sold. Ask before paying anything; do not buy |
+| 7 | Peekwire: "5 AI automation agencies worth knowing" | International | AI automation agencies | "Flag your business" (free per their FAQ) | 2026-11-30 | Followed (competitor) | §7 | Owner to flag |
+| 8 | Smashing Magazine | International | Web design and dev | Proposal via smashingmagazine.com/contact/; honorarium; no content marketing | 2026-12-08 | Author bio | §8 | Draft ready |
+| 9 | HackerNoon | International | Tech | Free account, then "Submit story for review" | 2026-12-08 | Not stated (brand exposure) | §9 | Draft outline ready |
+| 10 | Small Business Straight Talk (Amber De La Garza) | US | Small business | Guest application | 2026-11-29 | Bio | §3 | Draft ready |
+| 11 | BIGVU Small Business Spotlight | International | Small-business stories | Guest application | 2026-11-29 | Bio | §4 | Draft ready |
+| 12 | Agency List | International | Agency directory with evidence scoring | Claimed and submitted | 2026-12-01 | **Followed** (observed) | §12 | Owner: verification email |
+| 13 | Product Hunt (free AI receptionist, website audit, prototype builder) | International | Free tools | Owner's account | 2026-11-30 | Followed (observed for competitor) | §5 listing text | Owner decision |
+| 14 | Behance (portfolio) | International | Design work | Owner account | 2026-12-08 | **Followed** (CKDigital's profile) | — | Only with real work samples |
+| 15 | Clutch (free profile) | US / UK | Agencies | clutch.co/get-listed | 2026-11-30 | Tracking redirect | — | Owner sign-up |
+| 16 | GoodFirms, TechBehemoths | Global / Lagos SERPs | Agencies | In progress | 2026-12-01 | Nofollow (both) | — | Owner: logos, then I finish |
+| 17 | Finelib | NG | Local directory | finelib.com/add.php | 2026-12-08 | **Followed** | — | Needs a publishable address |
+Rejected as not genuine or not relevant: BluCactus "write for us" (a competing agency's blog); guest-post lists with fees; mediapostdirectory, kingranks and similar link farms.
