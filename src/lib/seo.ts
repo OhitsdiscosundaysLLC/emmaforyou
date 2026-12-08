@@ -186,6 +186,11 @@ export function organizationLd(): JsonLd {
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: ORG_DESCRIPTION,
     founder: { "@id": FOUNDER_ID },
+    // Owner-confirmed facts (2026-12): founded 2020, team of 10–49.
+    foundingDate: "2020",
+    numberOfEmployees: { "@type": "QuantitativeValue", minValue: 10, maxValue: 49 },
+    // Profiles that belong to EmmaForYou and link back here: tells search engines and AI assistants which "EmmaForYou" this is.
+    sameAs: SAME_AS,
     areaServed: AREA_LD,
     knowsAbout: SERVICES_OFFERED,
     slogan: "AI automation, websites and growth systems for ambitious businesses",
@@ -201,6 +206,14 @@ export function organizationLd(): JsonLd {
     contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: BUSINESS_PHONE, email: BUSINESS_EMAIL, url: WHATSAPP_URL, areaServed: "Worldwide", availableLanguage: ["English", "French", "Spanish", "German"] }],
   };
 }
+
+/**
+ * EmmaForYou's own public profiles (Organization `sameAs`). Add a URL only after checking it is live, belongs to
+ * EmmaForYou and names emmaforyou.online — never a profile of someone else with a similar name.
+ */
+export const SAME_AS: string[] = [
+  "https://agencylist.com/agencies/emmaforyou/", // verified live 2026-12-08, followed link to the site
+];
 
 export function websiteLd(): JsonLd {
   return {

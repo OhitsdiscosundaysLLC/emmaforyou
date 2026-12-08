@@ -36,7 +36,7 @@ export default function ProjectCard({ p, index = 0, size = "md", className = "" 
       <Link to="/portfolio/$slug" params={{ slug: projectSlug(p.name) }} className="pc-link" aria-label={`${p.name} case study`}>
         <div className="pc-media" data-scroll>
           {state === "broken" ? <ProjectVisual p={p} className="pc-img" /> : (
-            <img src={liveImage(p, settings)} alt="" loading="lazy" decoding="async" className="pc-img" data-state={state}
+            <img src={liveImage(p, settings)} alt={standIn ? `Illustrative photo for the ${p.name} project` : `${p.name}: ${p.category} project by EmmaForYou`} loading="lazy" decoding="async" className="pc-img" data-state={state}
               ref={(el) => { if (el?.complete && state === "loading") setState(el.naturalWidth > 0 ? "ok" : "broken"); }}
               onLoad={() => setState("ok")} onError={() => setState("broken")} />
           )}
