@@ -476,3 +476,23 @@ Link status was checked on live competitor profiles: Agency List **followed**; G
 - **Pending owner action:** Agency List email link; GoodFirms and TechBehemoths logo upload, then I finish the steps (the form state may be lost: re-check); Business Profile verification and logo; Lovable reconnect and publish; approve outreach drafts §6–§11; decision on BusinessList.com.ng (paid).
 - **Blocked:** everything that needs Search Console (216 noindex list, 9 crawled-not-indexed, soft 404s, query/page data), AI benchmark on ChatGPT/Perplexity/Gemini/Copilot, GA4 check.
 - **Not started:** Clutch, DesignRush and F6S sign-ups; Behance portfolio profile; solution-page classification (needs the GSC report).
+
+## P6.6 Search Console (read 2026-12-08 ~09:30 UTC, owner's Chrome, u/0; data 2026-11-29 to 12-06)
+**Performance (28-day view; data starts 11/29):** 4 clicks, 827 impressions, CTR 0.5%, average position 36; 152 queries, 199 pages, 73 countries (US 413 impressions / 3 clicks, UK 75, Brazil 34, Nigeria 31 / 1 click, Australia 26).
+- **Impressions by family:** blog 52 pages / 316 impressions (1 click); knowledge-base 11 / 128 (1); solutions 33 of 186 pages / 93 (0); expertise 21 / 92; services 8 / 30; community 12 / 26; portfolio 4 / 20; niche 6 / 14. Commercial pages are barely shown: /services/website-design 6 impressions (avg position 31.5), /ai-receptionist 4 (35.5), /services/ai-automation 2 (49.5), /services/app-development 1, /website-audit 3 (4.0), /makeover 10 (14.6), /website-design-lagos 2 (5.0), /pricing 4 (70), /contact 4 (34).
+- **Brand:** "emmaforyou" 12 impressions at **average position 40.9**; "emma 4 you" 2 (8.5); "emmanuel oluwaseun" 1 (9); "ai receptionist emma" 2 (43.5); "meet emma the ai receptionist" 1 (51); "emma wordpress" 13 (28.1). Google has not yet tied the brand string to the site.
+- **Duplicate host:** 13 "site:vercel.app …" queries with 1–17 impressions each, now handled by the 308 (P6.2). `http://www.emmaforyou.online/` also appeared (4 impressions); it already redirects to https (checked 2026-12-08).
+- The "Generative AI features" report showed the same totals as web search (827 impressions), so impressions inside AI features cannot be separated. AI-feature visibility: **not established**.
+
+**Indexing:** 306 indexed / 354 not indexed.
+| Reason | Count | Finding | Action |
+|---|---|---|---|
+| Excluded by noindex | 216 | 204 /inspiration/* (third-party gallery entries, noindex by design), 3 /showcase (including literal `/showcase/$slug`), 3 community, 2 login variants, /account, /interns, /testimonials, /cases | All intentional. None commercial. Keep |
+| Alternate page with proper canonical | 113 | Parameter URLs (e.g. /community?topic=…, /?proto_kind=…) and vercel.app copies canonicalised to www | Expected; vercel.app copies now 308 |
+| Page with redirect | 11 | Trailing-slash and apex/http variants (308s by design) | None |
+| Soft 404 | 2 | `/?proto_kind=website&proto_idea=…` (prototype-builder prefill link; canonical → /) and **/solutions/mobile-desktop/desktop-application** | Keep the first. The second is evidence for the solution-page review |
+| Not found (404) | 2 | `/checklists/$slug`, `/solutions/$category/`: route templates Google extracted from the JavaScript route manifest; real links render correct URLs | Harmless (404 is correct for non-existent URLs). No action |
+| Blocked by robots.txt | 1 | Disallowed area (/api, /dashboard or /portal) | Intended |
+| Crawled – currently not indexed | 9 | 5 community posts, 3 solution pages (/solutions/business-apps/reputation-management, /solutions/industries/manufacturing, /solutions/websites/vendor-portal), 1 auto-published news article (/blog/sheins-ftc-settlement-…) | Solution pages: first Google evidence for the P5.3 overlap; Google is choosing not to index them. Recheck in 2–4 weeks; if the count grows, differentiate the solution pages with impressions and noindex the zero-impression duplicates (owner decision, never delete) |
+
+**Solution pages (186):** 33 earned impressions (93 total, 0 clicks) in the first week; 3 are crawled-not-indexed and 1 is a soft 404. Too early for page-by-page decisions; the next read should be ≥2026-12-22, when 3+ weeks of data exist.
