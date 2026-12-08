@@ -506,3 +506,6 @@ Owner reconnected Lovable to GitHub and published. Live check: emmaforyou.lovabl
 - **Agency List:** profile live and verified, followed link: https://agencylist.com/agencies/emmaforyou/. First verified backlink.
 - **Leads:** copy of 8 Lovable leads pending (Lovable free-plan query limit).
 - **2026-12-08 ~20:47 UTC:** owner relinked Lovable to OhitsdiscosundaysLLC/emmaforyou (main). This commit is pushed to the new address to trigger Lovable's pull.
+- **2026-12-08 ~20:50 UTC: Lovable synced and published.** Lovable pulled main (0e48541) after the relink and was published. Live check from a Vercel sandbox: `emmaforyou.lovable.app/`, `/services/website-redesign` and `/interns` each return **301 → https://www.emmaforyou.online/<same path>**. The lovable.app duplicate is now consolidated onto www; www serves 0e48541.
+- **2026-12-08 ~21:28 UTC: leads copied.** 8 leads (all anonymous Business Analyser results, source `analyser_teaser`, no contact details) copied from the Lovable DB into the live DB with their original ids and dates. Lead-alert triggers (`notify_new_lead`, `agent_on_form`) were disabled for the insert and re-enabled (both enabled afterwards). Nothing deleted.
+- **Data check:** md5 over every lead column (ordered by id) is identical in both databases (a4f79334…); interns 9 = 9 with identical md5 over id, slug, display_name (682c05fa…).
