@@ -496,3 +496,6 @@ Link status was checked on live competitor profiles: Agency List **followed**; G
 | Crawled – currently not indexed | 9 | 5 community posts, 3 solution pages (/solutions/business-apps/reputation-management, /solutions/industries/manufacturing, /solutions/websites/vendor-portal), 1 auto-published news article (/blog/sheins-ftc-settlement-…) | Solution pages: first Google evidence for the P5.3 overlap; Google is choosing not to index them. Recheck in 2–4 weeks; if the count grows, differentiate the solution pages with impressions and noindex the zero-impression duplicates (owner decision, never delete) |
 
 **Solution pages (186):** 33 earned impressions (93 total, 0 clicks) in the first week; 3 are crawled-not-indexed and 1 is a soft 404. Too early for page-by-page decisions; the next read should be ≥2026-12-22, when 3+ weeks of data exist.
+
+## P6.7 Lovable reconnect (2026-12-08 ~20:25 UTC)
+Owner reconnected Lovable to GitHub and published. Live check: emmaforyou.lovable.app still serves build **b40cf58** (built 2026-11-18, an ancestor of main), so the 301 in `src/lib/host-redirect.ts` is not live yet. Lovable's database answers again (`select 1` OK; site-config failures 0). This commit triggers a sync from main.
