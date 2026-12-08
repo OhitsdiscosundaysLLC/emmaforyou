@@ -531,3 +531,11 @@ Owner reconnected Lovable to GitHub and published. Live check: emmaforyou.lovabl
 **Owner actions that move this most:** official EmmaForYou profiles (LinkedIn company page, Instagram, Facebook, X) that link to www.emmaforyou.online → add each to `SAME_AS`; Google Business Profile verification; GoodFirms/TechBehemoths logo upload; Clutch/DesignRush sign-up; approve outreach drafts.
 
 **Recheck:** Bing index (site: and brand) and Google brand position on 2026-12-13 with the rank recheck.
+
+## P6.9 Directory listings (2026-12-08 ~22:40 UTC)
+Owner reported logos uploaded on GoodFirms/TechBehemoths and sign-ups on Clutch/DesignRush. Live state found and work done (logo uploads now work from this session):
+- **GoodFirms:** form was empty (earlier logo upload not saved). Step 1 filled and saved (logo, name, tagline, founded 2020, 10–49, hourly rate NA, website, phone, help@, description, 3 reasons, ChatGPT as AI tool): profile 20%. **Blocked at step 2 (Locations): street address + postal code required.**
+- **TechBehemoths:** restored the 2026-12-01 draft; step 1 complete (logo uploaded, website, 2020, description 1,461 chars of confirmed facts). **Blocked at step 2: street address + postcode required; hiding the address is a paid feature.** Draft kept in the open tab/browser.
+- **Clutch:** onboarding steps 1–3 done and saved (goal: leads; company info, tagline, description, logo, $1,000+ minimum, hourly N/A). **Blocked at step 4: HQ zip code + street address required (validated in 7–10 business days).**
+- **DesignRush:** agency info step filled (logo 600×300, slogan, short description, overview) and saved. **Blocked: requires at least 3 featured client names and 3 photos/videos;** no portfolio client is verified (portfolio-evidence.ts), so none entered. Locations step follows.
+No address, client name or photo was invented.
