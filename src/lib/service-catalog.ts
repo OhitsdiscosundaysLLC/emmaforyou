@@ -6,8 +6,9 @@
  */
 import { EXPERTISE, SERVICES, SERVICE_TO_EXPERTISE } from "./services-data";
 import { SOLUTION_CATEGORIES } from "./solutions/categories";
+import { CREATIVE_FAMILY_OF } from "./creative-services-data";
 
-export type FamilyId = "web" | "ecom" | "design" | "ai" | "apps" | "marketing" | "web3" | "strategy" | "publishing" | "solutions";
+export type FamilyId = "web" | "ecom" | "design" | "ai" | "apps" | "marketing" | "web3" | "strategy" | "publishing" | "games" | "spaces" | "words" | "solutions";
 
 export interface Family { id: FamilyId; name: string; short: string; hue: string; icon: string }
 export interface CatalogItem {
@@ -26,6 +27,9 @@ export const FAMILIES: Family[] = [
   { id: "web3", name: "Web3 & blockchain", short: "dApps, wallets, smart contracts in Solidity and crypto projects.", hue: "#b9a6ff", icon: "⛓️" },
   { id: "strategy", name: "Strategy & coaching", short: "Digital strategy, business consulting and weekly accountability.", hue: "#f5b544", icon: "🧭" },
   { id: "publishing", name: "eBook publishing & book marketing", short: "eBook creation, formatting, covers, mockups, listing copy, launches and book marketing.", hue: "#ff9f5a", icon: "📚" },
+  { id: "games", name: "Game design & development", short: "2D, 3D, mobile and multiplayer games: design, art, UI, development and release.", hue: "#a46bff", icon: "🎮" },
+  { id: "spaces", name: "Architecture, interiors & 3D", short: "Concept design, interior design, space planning and 3D renders of real spaces.", hue: "#ffb86b", icon: "🏛️" },
+  { id: "words", name: "Writing, editing & translation", short: "Website and SEO content, business writing, proofreading and translation.", hue: "#4fd1a5", icon: "✍️" },
   { id: "solutions", name: "Ready-made solutions", short: "Build-ready systems you can try first, each with a live demo.", hue: "#7ee8fb", icon: "🧩" },
 ];
 
@@ -41,6 +45,7 @@ const FAMILY_OF: Record<string, FamilyId> = {
   "digital-strategy": "strategy", "business-consulting": "strategy", "accountability-coaching": "strategy",
   "ebook-publishing": "publishing", "ebook-formatting-conversion": "publishing", "book-cover-design": "publishing", "book-mockups-graphics": "publishing",
   "book-metadata-positioning": "publishing", "book-launch-strategy": "publishing", "book-marketing": "publishing",
+  ...CREATIVE_FAMILY_OF,
 };
 
 let CACHE: CatalogItem[] | null = null;

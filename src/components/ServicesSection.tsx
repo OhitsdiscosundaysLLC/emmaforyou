@@ -4,7 +4,7 @@ import SectionHead from "./future/SectionHead";
 import { catalog, withOverrides } from "@/lib/service-catalog";
 import { useSettings } from "@/lib/site-settings";
 
-export type Kind = "ai" | "web" | "email" | "social" | "ads" | "ecom" | "app" | "ux" | "web3" | "book";
+export type Kind = "ai" | "web" | "email" | "social" | "ads" | "ecom" | "app" | "ux" | "web3" | "book" | "game" | "space" | "write";
 
 const SERVICES: { kind: Kind; slug: string; id: string; name: string; desc: string; tags: string[]; to?: string }[] = [
   { kind: "ai", slug: "ai-automation", id: "service-ai", name: "AI Automation & Business Workflows", desc: "Follow-ups, bookings, lead capture and reports that run without anyone copying and pasting: WhatsApp, email, your CRM and calendar, connected.", tags: ["Follow-up", "Bookings", "CRM", "Reports"] },
@@ -25,6 +25,9 @@ const MORE: { name: string; to: string }[] = [
   { name: "WordPress", to: "/expertise/wordpress" },
   { name: "Web3 & smart contracts", to: "/expertise/web3-development" },
   { name: "eBook publishing", to: "/services/ebook-publishing" },
+  { name: "Game design & development", to: "/services/game-design-development" },
+  { name: "Architecture, interior & 3D design", to: "/services/architecture-interior-3d-design" },
+  { name: "Writing, editing & translation", to: "/services/writing-translation" },
   { name: "Business consulting", to: "/expertise/business-consulting" },
 ];
 
@@ -141,6 +144,39 @@ export function Scene({ kind }: { kind: Kind }) {
         <div className="svk">
           <span className="svk-book"><span className="svk-page" /><span className="svk-page" /><span className="svk-page" /><span className="svk-cover"><i /><b /></span></span>
           {[0, 1, 2].map((i) => <span key={i} className="svk-spark" style={{ ["--i" as string]: i }} />)}
+        </div>
+      );
+    case "game":
+      // A tiny level: platforms, coins, a jumping player and a score bar.
+      return (
+        <svg viewBox="0 0 320 180" className="sv-svg svg-game">
+          <rect className="svg-game-hud" x="16" y="14" width="78" height="8" rx="4" />
+          <rect className="svg-game-hud-fill" x="16" y="14" width="78" height="8" rx="4" />
+          {[[24, 150, 96], [140, 120, 70], [234, 92, 70]].map(([x, y, w], i) => <rect key={i} className="svg-game-plat" x={x} y={y} width={w} height="10" rx="5" />)}
+          {[[170, 96], [262, 68], [290, 68]].map(([x, y], i) => <circle key={i} className="svg-game-coin" cx={x} cy={y} r="6" style={{ ["--i" as string]: i }} />)}
+          <g className="svg-game-player"><rect x="52" y="122" width="22" height="26" rx="6" /><circle cx="68" cy="131" r="2.5" /></g>
+        </svg>
+      );
+    case "space":
+      // A floor plan drawing itself, then the building rising in isometric 3D.
+      return (
+        <svg viewBox="0 0 320 180" className="sv-svg svg-space">
+          <path className="svg-space-plan" pathLength={1} d="M28 138 L118 138 L118 70 L28 70 Z M28 104 L78 104 L78 138 M78 70 L78 92 M118 104 L96 104" />
+          <g className="svg-space-block">
+            <path className="svg-space-top" d="M196 58 L246 34 L296 58 L246 82 Z" />
+            <path className="svg-space-left" d="M196 58 L246 82 L246 146 L196 122 Z" />
+            <path className="svg-space-right" d="M246 82 L296 58 L296 122 L246 146 Z" />
+            {[0, 1, 2].map((i) => <rect key={i} className="svg-space-win" x={206 + i * 12} y={78 + i * 6} width="7" height="12" rx="1.5" />)}
+          </g>
+          <path className="svg-space-arrow" d="M134 104 L176 104 M168 97 L176 104 L168 111" />
+        </svg>
+      );
+    case "write":
+      // A page being written, with the languages it can be translated into.
+      return (
+        <div className="svx-write">
+          <span className="svw-page">{[92, 78, 86, 60, 72].map((w, i) => <i key={i} style={{ ["--w" as string]: `${w}%`, ["--i" as string]: i }} />)}<b /></span>
+          <span className="svw-langs">{["EN", "FR", "ES", "DE"].map((l, i) => <em key={l} style={{ ["--i" as string]: i }}>{l}</em>)}</span>
         </div>
       );
     case "app":

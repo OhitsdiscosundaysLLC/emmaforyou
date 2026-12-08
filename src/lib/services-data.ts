@@ -1,4 +1,5 @@
 import { PUBLISHING_EXPERTISE } from "./publishing-data";
+import { CREATIVE_EXPERTISE, CREATIVE_SERVICES } from "./creative-services-data";
 
 export interface ServiceItem {
   slug: string;
@@ -879,6 +880,7 @@ export const EXPERTISE: ServiceItem[] = [
     ],
   },
   ...PUBLISHING_EXPERTISE,
+  ...CREATIVE_EXPERTISE,
 ];
 
 export const SERVICES: { slug: string; name: string; icon: string; short: string }[] = [
@@ -890,6 +892,7 @@ export const SERVICES: { slug: string; name: string; icon: string; short: string
   { slug: "ecommerce", name: "Ecommerce Growth", icon: "🛍️", short: "Shopify done right" },
   { slug: "app-development", name: "App Development", icon: "📲", short: "Mobile-first apps" },
   { slug: "ebook-publishing", name: "eBook Publishing & Marketing", icon: "📚", short: "Books readers can find" },
+  ...CREATIVE_SERVICES,
 ];
 
 export const SERVICE_TO_EXPERTISE: Record<string, string> = {
@@ -901,6 +904,8 @@ export const SERVICE_TO_EXPERTISE: Record<string, string> = {
   "ecommerce": "shopify-ecommerce",
   "app-development": "app-development",
   "ebook-publishing": "ebook-publishing",
+  // Creative service lines (creative-services-data.ts): each hub renders the expertise record of the same slug.
+  ...Object.fromEntries(CREATIVE_SERVICES.map((s) => [s.slug, s.slug])),
 };
 
 export function findExpertise(slug: string) {

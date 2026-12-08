@@ -19,6 +19,7 @@ import SectionHead from "./future/SectionHead";
 import FounderCard from "./future/FounderCard";
 import { Scene, type Kind } from "./ServicesSection";
 import { isPublishingSlug, PUBLISHING_TOOLS, PUBLISHING_SERVICES } from "@/lib/publishing-data";
+import { CREATIVE_FAMILY_OF, creativeChildren, creativeRelated, isCreativeSlug } from "@/lib/creative-services-data";
 
 /* Every service and expertise page lives in one of the seven service "worlds" (colour + live scene). */
 const KIND: Record<string, Kind> = {
@@ -31,6 +32,8 @@ const KIND: Record<string, Kind> = {
   "app-development": "app", "web3-development": "web3", "smart-contract-development": "web3", "blockchain-crypto": "web3",
   "ebook-publishing": "book", "ebook-formatting-conversion": "book", "book-cover-design": "book", "book-mockups-graphics": "book",
   "book-metadata-positioning": "book", "book-launch-strategy": "book", "book-marketing": "book",
+  // Creative lines: games → "game", physical spaces → "space", writing & translation → "write".
+  ...Object.fromEntries(Object.entries(CREATIVE_FAMILY_OF).map(([s, f]) => [s, ({ games: "game", spaces: "space", words: "write" } as const)[f]])),
 };
 
 const reveal = {
@@ -47,6 +50,7 @@ function relatedWork(slug: string) {
 }
 
 function relatedServices(slug: string) {
+  if (isCreativeSlug(slug)) return creativeRelated(slug);
   if (isPublishingSlug(slug)) {
     return PUBLISHING_SERVICES.filter((p) => p.slug !== slug).map((p) => ({ label: p.label, to: p.slug === "ebook-publishing" ? "/services/ebook-publishing" : `/expertise/${p.slug}`, short: p.short })).slice(0, 4)
       .concat([{ label: "Website Design & Dev", to: "/services/website-design", short: "Author websites and landing pages" }, { label: "Email Marketing", to: "/services/email-marketing", short: "Reader lists and sequences" }]).slice(0, 8);
@@ -145,6 +149,23 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
         </div>
       </Block>
 
+      {/* Creative hubs: the specialist pages in the same family */}
+      {creativeChildren(data.slug).length > 0 && (
+        <Block title="Specialist services" lead={`Each has its own page with the details, process and questions to ask.`}>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {creativeChildren(data.slug).map((c) => (
+              <li key={c.to}>
+                <Link to={c.to} className="svx-related lg h-full" data-tilt="4" data-track={`svc_${data.slug}_child_${c.slug}`}>
+                  <span className="font-display font-semibold">{c.label}</span>
+                  <span className="mt-1 text-sm text-muted-foreground">{c.short}</span>
+                  <ArrowRight className="svx-related-arrow h-4 w-4" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+
       {/* Demo */}
       {x.demo === "workflow" && x.workflow && (
         <Block title="See how it works" lead="Hover to pause, or click any step.">
@@ -226,8 +247,8 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
         </Block>
       )}
 
-      {/* Related client work */}
-      {!isPublishingSlug(data.slug) && (
+      {/* Related client work (none recorded yet for publishing or the creative lines, so none is shown) */}
+      {!isPublishingSlug(data.slug) && !isCreativeSlug(data.slug) && (
       <Block tone="alt" title="Related client work" lead="Projects where we delivered this kind of work.">
         <div className="grid gap-5 md:grid-cols-3">
           {work.map((p, i) => <ProjectCard key={p.name} p={p} index={i} />)}
@@ -242,8 +263,8 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
       <Block tone="alt" title="Tools, scope and pricing">
         <div className="grid gap-5 lg:grid-cols-3">
           <div className="svc-panel lg:col-span-2">
-            <div className="flex items-center gap-2"><Wrench className="h-4 w-4 text-[color:var(--emma-violet)]" /><h3 className="font-display font-semibold">Tools we work with</h3></div>
-            <p className="mt-1 text-sm text-muted-foreground">We use what fits your business, and connect to the tools you already have where possible.</p>
+            <div className="flex items-center gap-2"><Wrench className="h-4 w-4 text-[color:var(--emma-violet)]" /><h3 className="font-display font-semibold">{isCreativeSlug(data.slug) ? "Platforms and deliverables" : "Tools we work with"}</h3></div>
+            <p className="mt-1 text-sm text-muted-foreground">{isCreativeSlug(data.slug) ? "What we can deliver for this service; the exact list is agreed in your quote." : "We use what fits your business, and connect to the tools you already have where possible."}</p>
             <ul className="mt-4 flex flex-wrap gap-2">
               {data.tools.map((t) => <li key={t} className="svc-tool">{t}</li>)}
             </ul>

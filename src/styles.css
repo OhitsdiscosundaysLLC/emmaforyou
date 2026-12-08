@@ -2633,3 +2633,34 @@ a.itn-card:hover { transform: translateY(-2px); }
 .sc-counters span, .sc-counters p { font-size: .75rem; color: var(--muted-foreground); }
 .sc-counters-dark li { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); } .sc-counters-dark b { color: #fff; } .sc-counters-dark span, .sc-counters-dark p { color: rgba(255,255,255,.7); }
 @media (prefers-reduced-motion: reduce) { .sc-card, .sc-card:hover { transform: none; transition: none; } .sc-skeleton { animation: none; } }
+
+/* ---- Creative service worlds (Dec 2026): games, physical spaces, writing & translation ---- */
+.sv-game, .svx.sv-game { --hue: #a46bff; }
+.sv-space, .svx.sv-space { --hue: #ffb86b; }
+.sv-write, .svx.sv-write { --hue: #4fd1a5; }
+.svg-game-hud { fill: color-mix(in srgb, var(--hue) 16%, transparent); }
+.svg-game-hud-fill { fill: var(--hue); transform-origin: 16px 18px; animation: svg-game-score 4.5s ease-in-out infinite; }
+.svg-game-plat { fill: color-mix(in srgb, var(--hue) 32%, transparent); stroke: color-mix(in srgb, var(--hue) 60%, transparent); }
+.svg-game-coin { fill: #f5c542; filter: drop-shadow(0 0 4px #f5c542); animation: svg-game-coin 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.4s); transform-box: fill-box; transform-origin: center; }
+.svg-game-player rect { fill: var(--hue); } .svg-game-player circle { fill: #fff; }
+.svg-game-player { animation: svg-game-jump 3s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes svg-game-jump { 0%, 12% { transform: translate(0, 0); } 30% { transform: translate(60px, -58px); } 45%, 55% { transform: translate(100px, -30px); } 72% { transform: translate(170px, -84px); } 85%, 100% { transform: translate(200px, -58px); } }
+@keyframes svg-game-coin { 50% { transform: scaleX(.25); } }
+@keyframes svg-game-score { 0% { transform: scaleX(.1); } 100% { transform: scaleX(1); } }
+.svg-space-plan { fill: none; stroke: var(--hue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: svg-space-draw 5s var(--ease-out-expo, ease-out) infinite; }
+.svg-space-arrow { fill: none; stroke: color-mix(in srgb, var(--hue) 60%, transparent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.svg-space-top { fill: color-mix(in srgb, var(--hue) 55%, #fff); } .svg-space-left { fill: color-mix(in srgb, var(--hue) 70%, #3b1d7a); } .svg-space-right { fill: color-mix(in srgb, var(--hue) 45%, #3b1d7a); }
+.svg-space-win { fill: rgba(255,255,255,.75); }
+.svg-space-block { transform-origin: 246px 146px; animation: svg-space-rise 5s var(--ease-out-expo, ease-out) infinite; }
+@keyframes svg-space-draw { 0% { stroke-dashoffset: 1; } 40%, 100% { stroke-dashoffset: 0; } }
+@keyframes svg-space-rise { 0%, 35% { transform: scaleY(.15); opacity: .3; } 60%, 100% { transform: scaleY(1); opacity: 1; } }
+.svx-write { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.svw-page { position: relative; width: 120px; height: 120px; border-radius: 10px; padding: 16px 14px; display: grid; align-content: start; gap: 9px; background: color-mix(in srgb, var(--background) 70%, transparent); border: 1px solid color-mix(in srgb, var(--hue) 35%, transparent); }
+.svw-page i { display: block; height: 6px; width: var(--w); border-radius: 4px; background: color-mix(in srgb, var(--hue) 45%, transparent); transform-origin: left; animation: svw-type 5s steps(12, end) infinite; animation-delay: calc(var(--i) * .5s); }
+.svw-page b { position: absolute; right: 12px; bottom: 12px; width: 26px; height: 26px; border-radius: 99px; border: 2px solid var(--hue); background: color-mix(in srgb, var(--hue) 20%, transparent); }
+.svw-langs { display: grid; gap: 6px; }
+.svw-langs em { font-style: normal; font-size: .7rem; font-weight: 700; letter-spacing: .08em; padding: .2rem .55rem; border-radius: 999px; color: var(--foreground); background: color-mix(in srgb, var(--hue) 14%, transparent); border: 1px solid color-mix(in srgb, var(--hue) 35%, transparent); animation: svw-lang 4s ease-in-out infinite; animation-delay: calc(var(--i) * 1s); }
+@keyframes svw-type { 0% { transform: scaleX(0); } 30%, 100% { transform: scaleX(1); } }
+@keyframes svw-lang { 0%, 20% { background: color-mix(in srgb, var(--hue) 55%, transparent); } 30%, 100% { background: color-mix(in srgb, var(--hue) 14%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .svg-game-player, .svg-game-coin, .svg-game-hud-fill, .svg-space-plan, .svg-space-block, .svw-page i, .svw-langs em { animation: none; } .svg-space-plan { stroke-dashoffset: 0; } }
+html[data-motion="reduced"] .svg-game-player, html[data-motion="reduced"] .svg-game-coin, html[data-motion="reduced"] .svg-space-plan, html[data-motion="reduced"] .svg-space-block, html[data-motion="reduced"] .svw-page i { animation: none; stroke-dashoffset: 0; }

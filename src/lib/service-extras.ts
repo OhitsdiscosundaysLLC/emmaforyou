@@ -5,6 +5,7 @@
  */
 
 import { PUBLISHING_EXTRAS, PUBLISHING_QA } from "./publishing-data";
+import { CREATIVE_EXTRAS, CREATIVE_QA } from "./creative-services-data";
 
 export type DemoKind = "workflow" | "site" | "dashboard";
 
@@ -301,7 +302,7 @@ export const SERVICE_EXTRAS: Record<string, ServiceExtra> = {
   },
 };
 
-Object.assign(SERVICE_EXTRAS, PUBLISHING_EXTRAS);
+Object.assign(SERVICE_EXTRAS, PUBLISHING_EXTRAS, CREATIVE_EXTRAS);
 
 export function extraFor(slug: string): ServiceExtra {
   return SERVICE_EXTRAS[slug] ?? SERVICE_EXTRAS["ai-automation"];
@@ -415,7 +416,7 @@ export const SERVICE_QA: Record<string, ServiceQA[]> = {
   ],
 };
 
-Object.assign(SERVICE_QA, PUBLISHING_QA);
+Object.assign(SERVICE_QA, PUBLISHING_QA, CREATIVE_QA);
 
 /** Portfolio projects relevant to a service, matched by category or stack. */
 export const SERVICE_WORK_MATCH: Record<string, { categories?: string[]; stack?: string[] }> = {

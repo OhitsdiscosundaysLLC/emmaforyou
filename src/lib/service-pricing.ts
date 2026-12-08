@@ -1,4 +1,5 @@
 import { TIERS } from "./pricing-data";
+import { isCreativeSlug } from "./creative-services-data";
 
 /**
  * "Starting from" for a service page, taken only from the published plans in pricing-data: the lowest plan
@@ -26,6 +27,8 @@ const INCLUDED_IN: Record<string, { tier: string; feature: string }> = {
 export interface ServicePrice { label: string; amount: string; note: string; tier?: string }
 
 export function servicePrice(slug: string): ServicePrice {
+  // Project work (games, spaces, writing/translation) isn't part of any monthly plan: never show a plan price.
+  if (isCreativeSlug(slug)) return { label: "Pricing", amount: "Custom quote", note: "Quoted per project after a free call." };
   const hit = INCLUDED_IN[slug];
   const tier = hit && TIERS.find((t) => t.name === hit.tier && t.features.includes(hit.feature));
   if (tier && "custom" in tier && tier.custom) {
