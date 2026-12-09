@@ -49,6 +49,10 @@ t("days left in December 9th", daysLeftInMonth("2026-12-09") === 23);
 const today = new Set(["translation"]);
 const pick = pickFamily({ industry: "words", title: "Proofreading and editing tips for business reports" }, today, new Map(), Date.now(), fams);
 t("words news picks editing (matched keywords) over translation (covered today)", pick?.family.id === "editing", pick?.family.id);
+const stretch = pickFamily({ industry: "ai", title: "Mazda uses AI to speed up car design" }, new Set(["ai"]), new Map(), Date.now(), fams);
+t("an AI story with no receptionist words is not forced into AI Receptionist", stretch?.family.id === "ai", stretch && { id: stretch.family.id, boost: stretch.boost });
+const voice = pickFamily({ industry: "ai", title: "AI voice agents now answer phone calls and book appointments" }, new Set(["ai"]), new Map(), Date.now(), fams);
+t("a phone/booking story goes to AI Receptionist", voice?.family.id === "receptionist", voice?.family.id);
 const sec = sectionsFromMarkdown("Intro.\n\n## Before you start\n- Item one\n- Item two\n\n## Launch\n- [ ] Check A\n- [ ] Check B\n- Check C");
 t("checklist markdown becomes sections", sec.length === 2 && sec[1].items.length === 3 && sec[1].items[0] === "Check A", sec);
 
