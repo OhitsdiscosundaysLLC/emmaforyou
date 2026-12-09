@@ -3,7 +3,7 @@ import { CalendarCheck, MessageCircle, Sparkles, Phone, MapPin } from "lucide-re
 import ToolShell from "../components/tools/ToolShell";
 import FounderCard from "../components/future/FounderCard";
 import ContactForm from "../components/tools/ContactForm";
-import { pageHead, breadcrumbLd, WHATSAPP_URL, ORG_ID, absoluteUrl, BUSINESS_PHONE, BUSINESS_PHONE_DISPLAY, BUSINESS_EMAIL, OFFICES, officeLine } from "@/lib/seo";
+import { pageHead, breadcrumbLd, WHATSAPP_URL, ORG_ID, absoluteUrl, BUSINESS_PHONE, BUSINESS_PHONE_DISPLAY, BUSINESS_EMAIL, ADDRESSES, BUSINESS_ADDRESS, MAILING_ADDRESS, addressLine } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   component: Page,
@@ -27,7 +27,7 @@ function Page() {
       intro="The fastest way to reach us is WhatsApp. Prefer to plan ahead? Book a free call. Or send a message below and we'll reply on WhatsApp or email."
       answers={[
         { q: "How fast do you reply?", a: "We aim to reply to WhatsApp messages within hours during working days. Emma, our AI assistant, answers questions instantly at any time." },
-        { q: "Where are you based?", a: `EmmaForYou's head office is at ${officeLine(OFFICES[0])}, and our US address is ${officeLine(OFFICES[1])}. We meet clients in person across Lagos, and work with clients in the USA, the UK, Europe and across Africa by video call and WhatsApp.` },
+        { q: "Where are you based?", a: `We're based in Lagos, Nigeria. Our business address is ${addressLine(BUSINESS_ADDRESS)}; it isn't a walk-in office, so please message us or book a call to arrange a meeting. Our US mailing address (post only) is ${addressLine(MAILING_ADDRESS)}. We work with clients in the USA, the UK, Europe and across Africa by video call and WhatsApp.` },
       ]}
       width="max-w-5xl"
     >
@@ -46,11 +46,11 @@ function Page() {
           <div className="flex items-start gap-4 rounded-[20px] border border-border bg-card p-5">
             <MapPin className="h-6 w-6 shrink-0 text-[var(--emma-violet)]" aria-hidden="true" />
             <span>
-              <span className="block font-semibold">Our offices</span>
-              {OFFICES.map((o) => (
-                <address key={o.id} className="mt-1 block text-sm not-italic text-muted-foreground"><span className="font-medium text-foreground">{o.label}:</span> {officeLine(o)}</address>
+              <span className="block font-semibold">Our addresses</span>
+              {ADDRESSES.map((o) => (
+                <address key={o.id} className="mt-1 block text-sm not-italic text-muted-foreground"><span className="font-medium text-foreground">{o.label}:</span> {addressLine(o)}</address>
               ))}
-              <span className="mt-1 block text-xs text-muted-foreground">Planning to visit? Please book a call or message us first.</span>
+              <span className="mt-1 block text-xs text-muted-foreground">Neither is a walk-in office: to meet in person, message us or book a call first.</span>
             </span>
           </div>
           <button onClick={() => window.dispatchEvent(new Event("efy-open-ask"))} className="flex w-full items-start gap-4 rounded-[20px] border border-border bg-card p-5 text-left hover:border-[var(--emma-violet)]">

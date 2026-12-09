@@ -8,15 +8,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/seo";
 import AccountAuthForm from "@/components/auth/AccountAuthForm";
 import { Btn, Card, check, db, downloadCsv, Empty, ErrorText, label, Loading, myUid, Pill, Stat, useLoad, when } from "@/components/agents-admin/shared";
-import { FAMILIES } from "@/lib/service-catalog";
-import { INDUSTRY_FAMILY } from "@/lib/blog-auto/taxonomy";
+import { contentFamilies, familyForIndustry } from "@/lib/content-families";
 
 /**
  * Emma AI control room (master spec part 11 A–F): escalated conversations and unanswered questions, the lead CRM,
  * the knowledge Emma answers from (sync status, resync) and daily content coverage per service family.
  * Every read and write goes through RLS (site_can('enquiries.read')); this page only hides what the DB refuses.
  */
-const TABS = [["inbox", "Conversations"], ["questions", "Unanswered questions"], ["leads", "Leads CRM"], ["knowledge", "Knowledge"], ["coverage", "Content coverage"]] as const;
+const TABS = [["inbox", "Conversations"], ["questions", "Unanswered questions"], ["leads", "Leads CRM"], ["knowledge", "Knowledge"], ["resources", "Resources"], ["coverage", "Content coverage"]] as const;
 type Tab = (typeof TABS)[number][0];
 const CONVO_STATUS = ["escalated", "pending", "open", "resolved"] as const;
 const CRM = ["new", "contact_required", "qualified", "consultation_requested", "proposal_required", "in_progress", "won", "lost", "not_qualified"] as const;
@@ -66,6 +65,7 @@ function Admin() {
       {tab === "questions" && <QuestionsTab />}
       {tab === "leads" && <LeadsTab />}
       {tab === "knowledge" && <KnowledgeTab />}
+      {tab === "resources" && <ResourcesTab />}
       {tab === "coverage" && <CoverageTab />}
     </Shell>
   );
@@ -214,7 +214,7 @@ function QuestionsTab() {
   }, [q.data]);
   return (
     <Card title="Questions Emma couldn't answer from the site" actions={groups.length ? <Btn small onClick={() => downloadCsv("emma-unanswered", groups.map((g) => ({ question: g.q, times: g.n, pages: [...g.pages].join(" "), last: g.last })))}>Export CSV</Btn> : null}>
-      <p className="mb-3 text-sm text-muted-foreground">Each one is a gap in the site's content. Answer it on the relevant service page, FAQ or a guide and Emma picks it up automatically after the next deploy (pages) or within 10 minutes (blog articles). Private conversations are never published automatically.</p>
+      <p className="mb-3 text-sm text-muted-foreground">Each one is a gap in the site's content. Answer it with a business fact or a resource (Knowledge and Resources tabs) and Emma uses it within a minute, or add it to the relevant service page or FAQ. Private conversations are never published automatically.</p>
       <ErrorText message={q.error} onRetry={q.reload} />
       {q.loading ? <Loading /> : !groups.length ? <Empty>No unanswered questions recorded.</Empty> : (
         <ul className="divide-y divide-border">{groups.map((g) => <li key={g.q} className="flex flex-wrap items-start justify-between gap-2 py-2 text-sm"><span className="min-w-0 flex-1">{g.q}<span className="block text-xs text-muted-foreground">{[...g.pages].slice(0, 3).join(", ")} · last {when(g.last)}</span></span><Pill tone="warn">{g.n}×</Pill></li>)}</ul>
@@ -302,56 +302,179 @@ function LeadRow({ r, onSaved }: { r: any; onSaved: () => void }) {
 /* ------------------------------------------------------------ knowledge */
 function KnowledgeTab() {
   const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
   const k = useLoad(async () => {
-    const [sync, build, latest, kb] = await Promise.all([
+    const [docs, queue, log, sync, build, kb] = await Promise.all([
+      db.from("knowledge_documents").select("source_type,status,version,href,title,indexed_at").limit(5000),
+      db.from("knowledge_sync_queue").select("id,source_type,source_id,status,attempts,error,enqueued_at,next_attempt_at").neq("status", "done").order("enqueued_at", { ascending: false }).limit(200),
+      db.from("knowledge_sync_log").select("at,source_type,source_id,action,version,detail").order("at", { ascending: false }).limit(25),
       db.from("assistant_knowledge_sync").select("*").eq("id", 1).maybeSingle(),
       fetch("/api/site-config-status").then((r) => r.json()).catch(() => null),
-      db.from("blog_articles").select("title,slug,published_at").eq("status", "published").order("published_at", { ascending: false }).limit(1),
       import("@/lib/assistant-knowledge").then((m) => m.baseSources()),
     ]);
-    const s = check(sync);
-    const last = check(latest)?.[0] ?? null;
+    const d = check(docs);
+    const current = d.filter((x) => x.status === "current");
+    const by = (t: string) => current.filter((x) => x.source_type === t).length;
     const titles = new Map<string, Set<string>>();
-    for (const src of kb) { const t = src.title.toLowerCase().trim(); if (!titles.has(t)) titles.set(t, new Set()); titles.get(t)!.add(src.href); }
+    for (const src of [...kb, ...current.map((x) => ({ title: x.title, href: x.href }))]) { const t = src.title.toLowerCase().trim(); if (!titles.has(t)) titles.set(t, new Set()); titles.get(t)!.add(src.href); }
     const dupes = [...titles.entries()].filter(([, h]) => h.size > 1).map(([t, h]) => ({ title: t, pages: [...h] }));
     const byKind = kb.reduce((m, x) => ((m[x.kind] = (m[x.kind] ?? 0) + 1), m), {} as Record<string, number>);
-    const pending = last && s?.last_sync_at && last.published_at > s.last_sync_at ? 1 : 0;
-    return { s, build, last, dupes, byKind, total: kb.length, pending };
+    return { q: check(queue), log: check(log), s: check(sync), build, byKind, codeTotal: kb.length, live: current.length, superseded: d.filter((x) => x.status === "superseded").length, archived: d.filter((x) => x.status === "archived").length, blog: by("blog"), kbDb: by("kb"), res: by("resource"), facts: by("fact"), settings: by("setting"), dupes };
   }, []);
-  async function resync() {
-    setBusy(true);
-    const { error } = await db.from("assistant_knowledge_sync").update({ resync_requested_at: new Date().toISOString() }).eq("id", 1);
+  async function resyncAll() {
+    setBusy(true); setMsg("");
+    const { data, error } = await db.rpc("knowledge_sync_enqueue_all");
     setBusy(false);
-    if (!error) k.reload();
+    setMsg(error ? error.message : `${data} sources queued. They are processed within a minute.`);
+    k.reload();
   }
   const d = k.data;
+  const pending = d?.q.filter((x) => x.status === "pending") ?? [];
+  const failed = d?.q.filter((x) => x.status === "failed") ?? [];
+  const stale = pending.filter((x) => Date.now() - Date.parse(x.enqueued_at) > 5 * 60_000);
   return (
     <div className="space-y-4">
       <ErrorText message={k.error} onRetry={k.reload} />
       {k.loading || !d ? <Loading /> : (
         <>
-          <Card title="What Emma AI answers from" actions={<Btn small disabled={busy} onClick={resync}><RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />Resync articles now</Btn>}>
+          <Card title="What Emma AI answers from" actions={<div className="flex gap-2"><Btn small onClick={k.reload}>Refresh</Btn><Btn small disabled={busy} onClick={resyncAll}><RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />Resync everything</Btn></div>}>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat label="Service answers and service pages" value={d.byKind.Service ?? 0} />
-              <Stat label="Pages, tools and guides" value={(d.byKind.Page ?? 0) + (d.byKind.Tool ?? 0) + (d.byKind.Guide ?? 0)} />
-              <Stat label="FAQ and company answers" value={(d.byKind.Answer ?? 0) + (d.byKind.Pricing ?? 0)} />
-              <Stat label="Client projects (owner's records)" value={d.byKind.Work ?? 0} />
-              <Stat label="Published blog articles indexed" value={d.s?.last_counts?.articles ?? "—"} hint="drafts are never indexed" />
-              <Stat label="Last article sync" value={when(d.s?.last_sync_at)} warn={!d.s?.last_sync_at} hint="refreshes within 10 minutes of a new article" />
-              <Stat label="Articles waiting for the next sync" value={d.pending} warn={d.pending > 0} />
-              <Stat label="Sync errors" value={d.s?.last_error ? 1 : 0} warn={Boolean(d.s?.last_error)} hint={d.s?.last_error ?? undefined} />
+              <Stat label="Live documents (database)" value={d.live} hint={`${d.blog} blog · ${d.kbDb} guides · ${d.res} resources · ${d.facts} facts · ${d.settings} control-room changes`} />
+              <Stat label="Built-in pages and answers" value={d.codeTotal} hint={`${d.byKind.Service ?? 0} service · ${(d.byKind.Page ?? 0) + (d.byKind.Tool ?? 0)} pages/tools · ${d.byKind.Guide ?? 0} guides · ${(d.byKind.Answer ?? 0) + (d.byKind.Pricing ?? 0)} FAQ/prices`} />
+              <Stat label="Last sync" value={when(d.s?.last_sync_at)} warn={!d.s?.last_sync_at} hint="checked every minute" />
+              <Stat label="Pending changes" value={pending.length} warn={stale.length > 0} hint={stale.length ? `${stale.length} waiting over 5 minutes` : "processed within a minute"} />
+              <Stat label="Failed (after 5 tries)" value={failed.length} warn={failed.length > 0} />
+              <Stat label="Replaced versions kept" value={d.superseded} hint="old versions are never answered from" />
+              <Stat label="Archived (unpublished/deleted)" value={d.archived} />
+              <Stat label="Duplicate titles" value={d.dupes.length} warn={d.dupes.length > 0} />
             </div>
+            {msg && <p className="mt-2 text-sm">{msg}</p>}
             <p className="mt-3 text-xs text-muted-foreground">
-              Services, pages, FAQ, prices, offices and client work are built from the site's own code at each deploy, so a change is in Emma's knowledge as soon as that deploy is live
-              (live build: {d.build?.commit ?? "unknown"}, built {when(d.build?.builtAt)}). Blog articles are read from the database (published only) and refreshed every 10 minutes, or straight away with "Resync".
-              Latest published article: {d.last ? <Link to="/blog/$slug" params={{ slug: d.last.slug }} className="underline">{d.last.title}</Link> : "none"}. Resync requested: {when(d.s?.resync_requested_at)}.
+              Database content syncs automatically: publishing, editing, unpublishing or deleting a blog article, knowledge-base guide, resource or business fact below, or changing a service's name, summary or visibility in the control room, queues it; within a minute the published version is indexed and the old one replaced. Drafts, private data and conversations are never indexed.
+              Content written in the site's code (service pages, FAQ, plans, guides) changes only by a deploy, and Emma uses the same code, so she always matches what's published (live build {d.build?.commit ?? "unknown"}, {when(d.build?.builtAt)}).
             </p>
           </Card>
-          <Card title={`Duplicate titles across pages (${d.dupes.length})`}>
-            {!d.dupes.length ? <Empty>No duplicate answers found.</Empty> : <ul className="space-y-1 text-sm">{d.dupes.slice(0, 50).map((x) => <li key={x.title}>{x.title} <span className="text-xs text-muted-foreground">— {x.pages.join(", ")}</span></li>)}</ul>}
+          {failed.length > 0 && (
+            <Card title="Failed updates">
+              <ul className="space-y-1 text-sm">{failed.map((x) => <li key={x.id}>{x.source_type} {x.source_id}: <span className="text-red-600">{x.error}</span> ({x.attempts} tries)</li>)}</ul>
+            </Card>
+          )}
+          <FactsCard onChanged={k.reload} />
+          <Card title="Sync log (latest 25)">
+            {!d.log.length ? <Empty>No sync activity yet.</Empty> : (
+              <ul className="divide-y divide-border text-sm">{d.log.map((l, i) => <li key={i} className="flex flex-wrap justify-between gap-2 py-1.5"><span><Pill tone={l.action === "failed" ? "bad" : l.action === "retry" ? "warn" : l.action === "archived" ? "muted" : "good"}>{l.action}</Pill> {l.source_type} · {l.detail ?? l.source_id}{l.version ? ` · v${l.version}` : ""}</span><span className="text-xs text-muted-foreground">{when(l.at)}</span></li>)}</ul>
+            )}
           </Card>
+          {d.dupes.length > 0 && <Card title="Duplicate titles across pages"><ul className="space-y-1 text-sm">{d.dupes.slice(0, 40).map((x) => <li key={x.title}>{x.title} <span className="text-xs text-muted-foreground">— {x.pages.join(", ")}</span></li>)}</ul></Card>}
         </>
       )}
+    </div>
+  );
+}
+
+const FACT_KINDS = ["business", "contact", "pricing", "policy", "service", "faq", "page"] as const;
+/** Owner-written facts for Emma (prices, policies, contact, business details): published facts reach Emma within a minute. */
+function FactsCard({ onChanged }: { onChanged: () => void }) {
+  const f = useLoad(async () => check(await db.from("knowledge_facts").select("*").order("updated_at", { ascending: false }).limit(200)), []);
+  const [draft, setDraft] = useState({ id: "", kind: "business", title: "", body: "", href: "/contact" });
+  const [err, setErr] = useState("");
+  async function save(status?: string) {
+    setErr("");
+    const row = { kind: draft.kind, title: draft.title.trim(), body: draft.body.trim(), href: draft.href.trim() || "/contact", updated_by: await myUid(), updated_at: new Date().toISOString(), ...(status ? { status } : {}) };
+    const r = draft.id ? await db.from("knowledge_facts").update(row).eq("id", draft.id) : await db.from("knowledge_facts").insert({ ...row, status: status ?? "draft" });
+    if (r.error) { setErr(r.error.message); return; }
+    setDraft({ id: "", kind: "business", title: "", body: "", href: "/contact" }); f.reload(); onChanged();
+  }
+  async function setStatus(id: string, status: string) { const r = await db.from("knowledge_facts").update({ status, updated_at: new Date().toISOString() }).eq("id", id); if (r.error) setErr(r.error.message); f.reload(); onChanged(); }
+  return (
+    <Card title="Business facts for Emma (no deploy needed)">
+      <p className="mb-3 text-xs text-muted-foreground">Use these for things that change: a new price, an offer, holiday hours, a policy, a new contact detail. Emma answers from published facts within a minute, and stops using a fact as soon as you unpublish or archive it. Visitors can see anything Emma says, so only publish what may be public, and keep the website pages consistent.</p>
+      <div className="grid gap-2 md:grid-cols-[10rem_1fr_12rem]">
+        <select className="dash-input" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })} aria-label="Fact type">{FACT_KINDS.map((k) => <option key={k} value={k}>{label(k)}</option>)}</select>
+        <input className="dash-input" placeholder="Title, e.g. Holiday opening hours" value={draft.title} maxLength={200} onChange={(e) => setDraft({ ...draft, title: e.target.value })} aria-label="Title" />
+        <input className="dash-input" placeholder="/contact" value={draft.href} maxLength={120} onChange={(e) => setDraft({ ...draft, href: e.target.value })} aria-label="Page to link" />
+      </div>
+      <textarea className="dash-input mt-2" rows={3} maxLength={4000} placeholder="The fact, exactly as Emma may say it" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} aria-label="Fact" />
+      <div className="mt-2 flex flex-wrap gap-2"><Btn small disabled={!draft.title.trim() || draft.body.trim().length < 5} onClick={() => save()}>Save draft</Btn><Btn small tone="primary" disabled={!draft.title.trim() || draft.body.trim().length < 5} onClick={() => save("published")}>Save and publish</Btn>{draft.id && <Btn small onClick={() => setDraft({ id: "", kind: "business", title: "", body: "", href: "/contact" })}>Cancel edit</Btn>}</div>
+      <ErrorText message={err || f.error} />
+      {f.data && f.data.length > 0 && (
+        <ul className="mt-3 divide-y divide-border text-sm">{f.data.map((x) => (
+          <li key={x.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+            <span className="min-w-0 flex-1"><Pill tone={x.status === "published" ? "good" : x.status === "archived" ? "muted" : "info"}>{x.status}</Pill> <strong>{x.title}</strong> <span className="text-xs text-muted-foreground">({label(x.kind)} · {x.href} · {when(x.updated_at)})</span><span className="block text-xs text-muted-foreground">{x.body}</span></span>
+            <span className="flex gap-1"><Btn small onClick={() => setDraft({ id: x.id, kind: x.kind, title: x.title, body: x.body, href: x.href })}>Edit</Btn>{x.status !== "published" ? <Btn small onClick={() => setStatus(x.id, "published")}>Publish</Btn> : <Btn small onClick={() => setStatus(x.id, "draft")}>Unpublish</Btn>}{x.status !== "archived" && <Btn small onClick={() => setStatus(x.id, "archived")}>Archive</Btn>}</span>
+          </li>
+        ))}</ul>
+      )}
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------ resources */
+const RES_KINDS = ["guide", "template", "checklist", "download", "educational", "tool"] as const;
+const emptyRes = { id: "", slug: "", title: "", summary: "", kind: "guide", category: "", tags: "", service_href: "", body_md: "", file_url: "", file_label: "" };
+function ResourcesTab() {
+  const r = useLoad(async () => check(await db.from("resources").select("id,slug,title,summary,kind,category,tags,family,service_href,body_md,file_url,file_label,origin,status,published_at,updated_at").order("updated_at", { ascending: false }).limit(500)), []);
+  const fams = contentFamilies();
+  const [f, setF] = useState(emptyRes);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  async function save(status?: string) {
+    setErr(""); setBusy(true);
+    try {
+      const fileUrl = f.file_url.trim();
+      // Never offer a download that doesn't exist: the file must answer 200 before it can be saved.
+      if (fileUrl) { const head = await fetch(fileUrl, { method: "HEAD" }).catch(() => null); if (!head || !head.ok) throw new Error("That file URL doesn't open (it must be a public file in this project's storage)."); }
+      const { sectionsFromMarkdown } = await import("@/lib/blog-auto/coverage");
+      const fam = fams.find((x) => x.name === f.category);
+      const row = {
+        slug: f.slug.trim() || slugify(f.title), title: f.title.trim(), summary: f.summary.trim(), kind: f.kind, category: f.category.trim() || "General",
+        tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12), family: fam?.id ?? null, service_href: f.service_href.trim() || fam?.href || null,
+        body_md: f.body_md, sections: sectionsFromMarkdown(f.body_md), file_url: fileUrl || null, file_label: f.file_label.trim() || null, updated_at: new Date().toISOString(),
+        ...(status ? { status, ...(status === "published" ? { published_at: new Date().toISOString() } : {}) } : {}),
+      };
+      const res = f.id ? await db.from("resources").update(row).eq("id", f.id) : await db.from("resources").insert({ ...row, origin: "owner", status: status ?? "draft" });
+      if (res.error) throw new Error(res.error.message);
+      setF(emptyRes); r.reload();
+    } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+  }
+  async function setStatus(id: string, status: string) {
+    const res = await db.from("resources").update({ status, updated_at: new Date().toISOString(), ...(status === "published" ? { published_at: new Date().toISOString() } : {}) }).eq("id", id);
+    if (res.error) setErr(res.error.message); r.reload();
+  }
+  const ok = f.title.trim().length >= 5 && f.summary.trim().length >= 20;
+  return (
+    <div className="space-y-4">
+      <Card title={f.id ? "Edit resource" : "New resource"}>
+        <p className="mb-3 text-xs text-muted-foreground">Resources appear in the library at /free-resources with search, topics and tags, and Emma can recommend them within a minute of publishing. Write checklists as "## Section" headings with "- " items; they become tickable lists. A download button appears only if you add a real public file.</p>
+        <div className="grid gap-2 md:grid-cols-2">
+          <input className="dash-input" placeholder="Title" value={f.title} maxLength={160} onChange={(e) => setF({ ...f, title: e.target.value })} aria-label="Title" />
+          <input className="dash-input" placeholder="URL slug (optional)" value={f.slug} maxLength={90} onChange={(e) => setF({ ...f, slug: slugify(e.target.value) })} aria-label="Slug" />
+          <select className="dash-input" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} aria-label="Type">{RES_KINDS.map((k) => <option key={k} value={k}>{label(k)}</option>)}</select>
+          <select className="dash-input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} aria-label="Service family"><option value="">Topic / service family…</option>{fams.map((x) => <option key={x.id} value={x.name}>{x.name}</option>)}<option value="General">General</option></select>
+          <input className="dash-input" placeholder="Tags, comma separated" value={f.tags} onChange={(e) => setF({ ...f, tags: e.target.value })} aria-label="Tags" />
+          <input className="dash-input" placeholder="Related service page, e.g. /services/website-design" value={f.service_href} onChange={(e) => setF({ ...f, service_href: e.target.value })} aria-label="Related service" />
+          <input className="dash-input" placeholder="File URL (optional, public storage only)" value={f.file_url} onChange={(e) => setF({ ...f, file_url: e.target.value })} aria-label="File URL" />
+          <input className="dash-input" placeholder="Download button label (optional)" value={f.file_label} maxLength={60} onChange={(e) => setF({ ...f, file_label: e.target.value })} aria-label="Download label" />
+        </div>
+        <textarea className="dash-input mt-2" rows={2} maxLength={400} placeholder="Summary (20–400 characters)" value={f.summary} onChange={(e) => setF({ ...f, summary: e.target.value })} aria-label="Summary" />
+        <textarea className="dash-input mt-2 font-mono" rows={10} maxLength={60000} placeholder={"Body (markdown)\n\n## Section\n- Item\n- Item"} value={f.body_md} onChange={(e) => setF({ ...f, body_md: e.target.value })} aria-label="Body" />
+        <div className="mt-2 flex flex-wrap gap-2"><Btn small disabled={!ok || busy} onClick={() => save()}>Save draft</Btn><Btn small tone="primary" disabled={!ok || busy} onClick={() => save("published")}>Save and publish</Btn>{f.id && <Btn small onClick={() => setF(emptyRes)}>Cancel edit</Btn>}</div>
+        <ErrorText message={err} />
+      </Card>
+      <Card title={`Resources (${r.data?.length ?? 0})`}>
+        <ErrorText message={r.error} onRetry={r.reload} />
+        {r.loading ? <Loading /> : !r.data?.length ? <Empty>No database resources yet. The six built-in toolkits are always listed.</Empty> : (
+          <ul className="divide-y divide-border text-sm">{r.data.map((x) => (
+            <li key={x.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+              <span className="min-w-0 flex-1"><Pill tone={x.status === "published" ? "good" : x.status === "archived" ? "muted" : "info"}>{x.status}</Pill> <strong>{x.title}</strong> <span className="text-xs text-muted-foreground">({label(x.kind)} · {x.category} · {x.origin === "engine" ? "content engine" : "you"} · {when(x.updated_at)})</span>
+                {x.status === "published" && <a href={`/free-resources/${x.slug}`} target="_blank" rel="noreferrer" className="ml-1 text-xs underline">view</a>}</span>
+              <span className="flex gap-1"><Btn small onClick={() => setF({ id: x.id, slug: x.slug, title: x.title, summary: x.summary, kind: x.kind, category: x.category, tags: (x.tags ?? []).join(", "), service_href: x.service_href ?? "", body_md: x.body_md ?? "", file_url: x.file_url ?? "", file_label: x.file_label ?? "" })}>Edit</Btn>
+                {x.status !== "published" ? <Btn small onClick={() => setStatus(x.id, "published")}>Publish</Btn> : <Btn small onClick={() => setStatus(x.id, "draft")}>Unpublish</Btn>}{x.status !== "archived" && <Btn small onClick={() => setStatus(x.id, "archived")}>Archive</Btn>}</span>
+            </li>
+          ))}</ul>
+        )}
+      </Card>
     </div>
   );
 }
@@ -360,56 +483,108 @@ function KnowledgeTab() {
 function CoverageTab() {
   const tz = "Africa/Lagos";
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 864e5).toLocaleDateString("en-CA", { timeZone: tz })), []);
+  const fams = contentFamilies();
   const c = useLoad(async () => {
     const since = new Date(Date.now() - 8 * 864e5).toISOString();
-    const [arts, settings, runs] = await Promise.all([
-      db.from("blog_articles").select("industry,published_at,title,slug").eq("status", "published").gte("published_at", since).limit(1000),
-      db.from("blog_settings").select("enabled,daily_target,slots,timezone").eq("id", 1).maybeSingle(),
-      db.from("blog_runs").select("local_date,status,error").gte("local_date", days[6]).limit(500),
+    const month = days[0].slice(0, 7);
+    const [arts, kb, res, settings, runs, monthRuns] = await Promise.all([
+      db.from("blog_articles").select("industry,family,title,published_at").eq("status", "published").gte("published_at", since).limit(2000),
+      db.from("knowledge_articles").select("family,created_at").eq("published", true).gte("created_at", since).limit(2000),
+      db.from("resources").select("family,published_at").eq("status", "published").gte("published_at", since).limit(2000),
+      db.from("blog_settings").select("*").eq("id", 1).maybeSingle(),
+      db.from("blog_runs").select("local_date,status,error,family,destination,ai_calls,input_tokens,output_tokens,model,cost_usd").gte("local_date", days[6]).order("local_date", { ascending: false }).limit(1000),
+      db.from("blog_runs").select("local_date,status,cost_usd,ai_calls").gte("local_date", `${month}-01`).limit(5000),
     ]);
-    return { arts: check(arts), settings: check(settings), runs: check(runs) };
+    return { arts: check(arts), kb: check(kb), res: check(res), settings: check(settings), runs: check(runs), monthRuns: check(monthRuns) };
   }, []);
-  const fams = FAMILIES;
   const grid = useMemo(() => {
     const g: Record<string, Record<string, number>> = {};
-    for (const a of c.data?.arts ?? []) {
-      const fam = INDUSTRY_FAMILY[a.industry] ?? "other";
-      const day = new Date(a.published_at).toLocaleDateString("en-CA", { timeZone: tz });
-      g[fam] ??= {}; g[fam][day] = (g[fam][day] ?? 0) + 1;
-    }
+    const add = (fam: string | null | undefined, at: string) => { if (!fam || !at) return; const day = new Date(at).toLocaleDateString("en-CA", { timeZone: tz }); g[fam] ??= {}; g[fam][day] = (g[fam][day] ?? 0) + 1; };
+    for (const a of c.data?.arts ?? []) add(a.family ?? familyForIndustry(a.industry, a.title), a.published_at);
+    for (const a of c.data?.kb ?? []) add(a.family, a.created_at);
+    for (const a of c.data?.res ?? []) add(a.family, a.published_at);
     return g;
   }, [c.data]);
   const s = c.data?.settings;
+  const [form, setForm] = useState<Record<string, string | boolean> | null>(null);
+  useEffect(() => { if (s) setForm({ coverage_mode: Boolean(s.coverage_mode), daily_target: String(s.daily_target), max_monthly_cost_usd: String(s.max_monthly_cost_usd ?? "0.50"), window_start: s.window_start ?? "06:00", window_end: s.window_end ?? "21:00", price_in_per_m: String(s.price_in_per_m ?? "0.10"), price_out_per_m: String(s.price_out_per_m ?? "0.50"), enabled: Boolean(s.enabled) }); }, [s]);
+  const [saveMsg, setSaveMsg] = useState("");
+  async function saveSettings() {
+    if (!form) return;
+    setSaveMsg("");
+    const patch = { enabled: Boolean(form.enabled), coverage_mode: Boolean(form.coverage_mode), daily_target: Math.max(0, Math.min(60, Math.round(Number(form.daily_target) || 0))), max_monthly_cost_usd: Math.max(0, Number(form.max_monthly_cost_usd) || 0), window_start: String(form.window_start), window_end: String(form.window_end), price_in_per_m: Math.max(0, Number(form.price_in_per_m) || 0), price_out_per_m: Math.max(0, Number(form.price_out_per_m) || 0), updated_at: new Date().toISOString() };
+    const { error } = await db.from("blog_settings").update(patch).eq("id", 1);
+    setSaveMsg(error ? error.message : "Saved. The engine uses these settings from its next run.");
+    c.reload();
+  }
   const today = days[0];
   const coveredToday = fams.filter((f) => grid[f.id]?.[today]).length;
-  const failed = (c.data?.runs ?? []).filter((r) => r.status === "failed");
+  const runs = c.data?.runs ?? [];
+  const measured = runs.filter((r) => Number(r.ai_calls) > 0 && Number(r.cost_usd) > 0);
+  const avgCost = measured.length ? measured.reduce((n, r) => n + Number(r.cost_usd), 0) / measured.length : null;
+  const priceIn = Number(s?.price_in_per_m ?? 0.1), priceOut = Number(s?.price_out_per_m ?? 0.5);
+  const estimate = avgCost ?? (24_000 * priceIn + 7_500 * priceOut) / 1_000_000;
+  const monthSpent = (c.data?.monthRuns ?? []).reduce((n, r) => n + Number(r.cost_usd ?? 0), 0);
+  const todaySpent = runs.filter((r) => r.local_date === today).reduce((n, r) => n + Number(r.cost_usd ?? 0), 0);
+  const failedCost = runs.filter((r) => r.status === "failed").reduce((n, r) => n + Number(r.cost_usd ?? 0), 0);
+  const cap = Number(s?.max_monthly_cost_usd ?? 0.5);
+  const target = Number(s?.daily_target ?? 0);
+  const affordablePerDay = estimate > 0 ? Math.floor(cap / 30 / estimate) : 0;
+  const windowRuns = s ? Math.floor((Number(String(s.window_end ?? "21:00").slice(0, 2)) * 60 + Number(String(s.window_end ?? "21:00").slice(3)) - Number(String(s.window_start ?? "06:00").slice(0, 2)) * 60 - Number(String(s.window_start ?? "06:00").slice(3))) / 10) : 0;
+  const models = [...new Set(runs.map((r) => r.model).filter(Boolean))];
+  const reasonFor = (famId: string, day: string) => {
+    if (grid[famId]?.[day]) return "";
+    const r = runs.find((x) => x.local_date === day && x.family === famId && x.status !== "published");
+    if (r?.error) return r.error;
+    const budgetSkip = runs.find((x) => x.local_date === day && x.status === "skipped" && /limit/i.test(x.error ?? ""));
+    if (budgetSkip) return budgetSkip.error;
+    if (target < fams.length) return `Not scheduled: ${target} runs a day for ${fams.length} families (rotates).`;
+    return "No fresh source item for this family.";
+  };
   return (
     <div className="space-y-4">
       <ErrorText message={c.error} onRetry={c.reload} />
-      {c.loading ? <Loading /> : (
+      {c.loading || !form ? <Loading /> : (
         <>
-          <Card title="Daily coverage target">
+          <Card title="Daily target and spending">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat label="Service families" value={fams.length} />
-              <Stat label="Covered today (Lagos time)" value={`${coveredToday} / ${fams.length}`} warn={coveredToday < fams.length} />
-              <Stat label="Articles per day (your setting)" value={s?.daily_target ?? "—"} hint={s?.enabled ? `slots ${s?.slots?.join(", ")}` : "automation is off"} />
-              <Stat label="Failed runs this week" value={failed.length} warn={failed.length > 0} />
+              <Stat label="Active service families" value={fams.length} hint="from the live catalogue" />
+              <Stat label="Covered today (Lagos)" value={`${coveredToday} / ${fams.length}`} warn={coveredToday < fams.length} />
+              <Stat label="Spent this month" value={`$${monthSpent.toFixed(4)}`} warn={monthSpent >= cap} hint={`limit $${cap.toFixed(2)} · today $${todaySpent.toFixed(4)}`} />
+              <Stat label="Cost per content asset" value={`$${estimate.toFixed(4)}`} hint={avgCost != null ? `measured over ${measured.length} runs` : "estimate until runs are measured"} />
+              <Stat label="Estimated daily cost at your target" value={`$${(estimate * target).toFixed(4)}`} hint={`${target} runs/day`} />
+              <Stat label="Estimated monthly cost at your target" value={`$${(estimate * target * 30).toFixed(2)}`} warn={estimate * target * 30 > cap} hint={estimate * target * 30 > cap ? "above your limit: the engine stops at the limit" : "within your limit"} />
+              <Stat label="Full coverage (1 per family/day)" value={`$${(estimate * fams.length * 30).toFixed(2)}/month`} warn={estimate * fams.length * 30 > cap} hint={`${fams.length} runs/day ≈ $${(estimate * fams.length).toFixed(3)}/day`} />
+              <Stat label="Capacity" value={`${Math.min(affordablePerDay, windowRuns)} / day`} hint={`your limit pays for ~${affordablePerDay}/day; the window allows ${windowRuns}`} />
+              <Stat label="Failed runs' cost (7 days)" value={`$${failedCost.toFixed(4)}`} />
+              <Stat label="Model" value={models.join(", ") || "gpt-6-luna"} hint={`$${priceIn}/1M in · $${priceOut}/1M out`} />
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              {s && s.daily_target < fams.length
-                ? `With ${s.daily_target} articles a day, at most ${s.daily_target} of the ${fams.length} families can be covered each day. The engine now puts families with no article this week first, so every family is reached in rotation. Daily coverage of every family needs a daily target of at least ${fams.length}, which means about ${fams.length} AI article runs a day: change it in Owner dashboard → Blog automation when you're happy with the cost.`
-                : "The daily target is high enough to cover every family each day when fresh sources are available."}
-              {" "}A day with no article for a family is shown as missed below; nothing is padded to hit a number. Articles are only published when they pass the 20-check quality gate with figures from their sources.
-            </p>
+            <p className="mt-3 text-xs text-muted-foreground">{s?.price_note}. Costs are measured from the token counts of each run; the engine never starts a run that would take this month past your limit, and spreads the limit evenly over the days left in the month.</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-4">
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(form.enabled)} onChange={(e) => setForm({ ...form, enabled: e.target.checked })} /> Automation on</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(form.coverage_mode)} onChange={(e) => setForm({ ...form, coverage_mode: e.target.checked })} /> Coverage mode (spread runs, one family each)</label>
+              <label className="text-xs font-medium">Runs per day (target)<input className="dash-input mt-1" type="number" min={0} max={60} value={String(form.daily_target)} onChange={(e) => setForm({ ...form, daily_target: e.target.value })} /></label>
+              <label className="text-xs font-medium">Monthly spending limit (USD)<input className="dash-input mt-1" type="number" min={0} step="0.01" value={String(form.max_monthly_cost_usd)} onChange={(e) => setForm({ ...form, max_monthly_cost_usd: e.target.value })} /></label>
+              <label className="text-xs font-medium">Window start<input className="dash-input mt-1" type="time" value={String(form.window_start)} onChange={(e) => setForm({ ...form, window_start: e.target.value })} /></label>
+              <label className="text-xs font-medium">Window end<input className="dash-input mt-1" type="time" value={String(form.window_end)} onChange={(e) => setForm({ ...form, window_end: e.target.value })} /></label>
+              <label className="text-xs font-medium">Price per 1M input tokens<input className="dash-input mt-1" type="number" min={0} step="0.01" value={String(form.price_in_per_m)} onChange={(e) => setForm({ ...form, price_in_per_m: e.target.value })} /></label>
+              <label className="text-xs font-medium">Price per 1M output tokens<input className="dash-input mt-1" type="number" min={0} step="0.01" value={String(form.price_out_per_m)} onChange={(e) => setForm({ ...form, price_out_per_m: e.target.value })} /></label>
+            </div>
+            <div className="mt-3 flex items-center gap-3"><Btn small tone="primary" onClick={saveSettings}><Save className="h-3.5 w-3.5" aria-hidden="true" />Save settings</Btn>{saveMsg && <span className="text-sm">{saveMsg}</span>}</div>
           </Card>
-          <Card title="Published articles per service family (last 7 days)">
+          <Card title="Published content per service family (blog, knowledge base, resources; last 7 days)">
             <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 pr-3">Family</th>{days.map((d) => <th key={d} className="px-1 py-1 text-center tabular-nums">{d.slice(5)}</th>)}<th className="px-1 py-1 text-center">7 days</th></tr></thead>
               <tbody>{fams.map((f) => {
                 const row = grid[f.id] ?? {};
                 const total = days.reduce((n, d) => n + (row[d] ?? 0), 0);
-                return <tr key={f.id} className="border-t border-border"><td className="py-1.5 pr-3">{f.icon} {f.name}</td>{days.map((d) => <td key={d} className="px-1 py-1.5 text-center tabular-nums">{row[d] ? <span className="font-semibold text-emerald-600">{row[d]}</span> : <span className="text-muted-foreground" title="Missed: no article published for this family that day">·</span>}</td>)}<td className={`px-1 py-1.5 text-center tabular-nums ${total ? "" : "text-amber-600"}`}>{total || "missed"}</td></tr>;
+                return <tr key={f.id} className="border-t border-border"><td className="py-1.5 pr-3"><Link to={f.href} className="hover:underline">{f.name}</Link></td>{days.map((d) => <td key={d} className="px-1 py-1.5 text-center tabular-nums">{row[d] ? <span className="font-semibold text-emerald-600">{row[d]}</span> : <span className="cursor-help text-muted-foreground" title={`Missed: ${reasonFor(f.id, d)}`}>·</span>}</td>)}<td className={`px-1 py-1.5 text-center tabular-nums ${total ? "" : "text-amber-600"}`}>{total || "missed"}</td></tr>;
               })}</tbody></table></div>
-            {failed.length > 0 && <div className="mt-3"><p className="text-xs font-semibold">Why runs failed</p><ul className="mt-1 space-y-1 text-xs text-muted-foreground">{failed.slice(0, 10).map((r, i) => <li key={i}>{r.local_date}: {r.error ?? "no reason recorded"}</li>)}</ul></div>}
+            <p className="mt-2 text-xs text-muted-foreground">Hover a dot to see why that day was missed. Nothing is padded to hit a number: each piece must pass the 20-check quality gate with figures from its sources.</p>
+          </Card>
+          <Card title="Missed today">
+            {fams.filter((f) => !grid[f.id]?.[today]).length === 0 ? <Empty>Every family has content today.</Empty> : (
+              <ul className="space-y-1 text-sm">{fams.filter((f) => !grid[f.id]?.[today]).map((f) => <li key={f.id}><strong>{f.name}</strong>: <span className="text-muted-foreground">{reasonFor(f.id, today)}</span></li>)}</ul>
+            )}
           </Card>
         </>
       )}

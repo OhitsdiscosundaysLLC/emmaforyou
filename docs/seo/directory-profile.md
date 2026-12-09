@@ -7,9 +7,9 @@ founding year or an office address unless the owner confirms them.
 **Website:** https://www.emmaforyou.online
 **Logo (owner's choice, 2026-12-07):** the founder portrait, `public/icons/emmanuel-logo-512.png` (use a 480px or 220px copy where a directory caps the size). Not the old gold "E".
 **Founder:** Emmanuel Oluwaseun Akinloye (Founder & CEO)
-**Location (owner-provided 2026-12-09):**
-- Head office: 15 Martins Street, Lagos Island, Lagos, Nigeria (postcode 101001 to confirm; some lists give 101223).
-- United States: 7661 Arundel Mills Blvd #1033, Hanover, MD 21076, USA. Looks like a suite/mailbox number: fine for directories and the website, but Google Business Profile does not accept mailbox or virtual-office addresses, so it is not used there.
+**Addresses (owner-confirmed 2026-12-09):**
+- Business address (Lagos): 15 Martins Street, Lagos Island, Lagos 101001, Nigeria. **Not an office**: never list it as an office or walk-in location. Where a directory asks for an "office/HQ address", use it only if the field allows a business/registered address; otherwise give "Lagos, Nigeria".
+- US mailing address (post only): 7661 Arundel Mills Blvd #1033, Hanover, MD 21076, USA. **Never** as an office, HQ or location; mailing fields only. Not for Google Business Profile.
 Clients met in person across Lagos; remote work with the USA, UK, Europe and Africa.
 **Phone:** +234 915 300 5047 · **Email:** help@emmaforyou.online · **Founded:** 2020 · **Team size:** 10–49 (owner-confirmed 2026-12-01)
 **Minimum project / pricing:** Monthly plans from $99 (Starter), $299 (Growth), $799 (Pro), custom Enterprise. Ad spend billed separately. Source: /pricing

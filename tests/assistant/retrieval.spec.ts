@@ -34,7 +34,7 @@ ask("do you translate websites into French?", /translation-localization|writing-
 ask("can you proofread my business proposal?", /proofreading-editing|writing-translation/, "proofreading question finds proofreading");
 ask("I need a 3D animation of my product", /3d-animation|video-animation/, "animation question finds 3D animation");
 ask("do you make animated explainer videos?", /explainer-videos|video-animation/, "explainer question finds explainer videos");
-ask("what is your office address?", /Office address|\/contact/, "address question finds the offices answer");
+ask("what is your office address?", /Business address in Lagos|\/contact/, "address question finds the offices answer");
 const certified = pool.filter((s) => /certified/i.test(`${s.title} ${s.text}`) && /translation|writing/.test(s.href));
 t("translation knowledge says no certified translation", certified.length > 0 && certified.every((s) => /^No\b|not certified|\(not certified\)|need a certified|require a certified/i.test(s.text) || /certified/i.test(s.title)), certified.map((s) => s.text.slice(0, 120)));
 const cert = retrieve("do you do certified translation for my visa?", pool).map((s) => s.text);
