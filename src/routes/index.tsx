@@ -1,4 +1,5 @@
 import { Flag } from "@/components/future/Flag";
+import EmmaAISection from "../components/home/EmmaAISection";
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
@@ -141,6 +142,7 @@ function HomePage() {
         {/* Conversion journey: offer → "this is for me" (audiences, problems) → core services → real work and live AI output →
             free tools → how it works + prices → proof and trust (testimonials unchanged) → FAQ → enquiry/call/brief.
             Owner switches: control room → Content → Homepage. */}
+        <Flag id="home-emma-ai"><EmmaAISection /></Flag>
         <ResultsTicker />
         <Flag id="home-audiences"><AudiencePaths /></Flag>
         <ProblemSection />

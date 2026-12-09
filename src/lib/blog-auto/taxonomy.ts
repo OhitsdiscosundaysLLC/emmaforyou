@@ -50,7 +50,33 @@ export const INDUSTRIES: Industry[] = [
     keywords: ["logistics", "supply chain", "warehouse", "freight", "shipping", "delivery", "inventory", "fleet"] },
   { id: "web3", label: "Web3 & blockchain", category: "Web3 & Blockchain", weight: 1, solutions: ["websites", "business-apps"], services: ["app-development"],
     keywords: ["ethereum", "blockchain", "web3", "smart contract", "crypto", "defi", "nft", "solidity", "wallet", "stablecoin"] },
+  // Service families added Dec 2026 (catalogue: lib/service-catalog.ts FAMILIES), so every family gets coverage.
+  { id: "games", label: "Game development", category: "Game Development", weight: 1, solutions: ["mobile-desktop"], services: ["game-design-development", "app-development"],
+    keywords: ["game", "games", "gaming", "unity", "unreal", "godot", "indie", "multiplayer", "mobile game", "steam", "game design", "level design", "monetisation", "monetization"] },
+  { id: "spaces", label: "Architecture & interiors", category: "Architecture & Interiors", weight: 1, solutions: ["industries"], services: ["architecture-interior-3d-design"],
+    keywords: ["architecture", "architect", "interior", "interiors", "interior design", "office design", "renovation", "home", "house", "building", "furniture", "retail design", "render", "3d visualisation"] },
+  { id: "words", label: "Writing & translation", category: "Writing & Translation", weight: 1, solutions: ["websites"], services: ["writing-translation"],
+    keywords: ["translation", "localization", "localisation", "language", "languages", "interpreting", "machine translation", "writing", "content", "editing", "proofreading", "copy"] },
+  { id: "motion", label: "Video & animation", category: "Video & Animation", weight: 1, solutions: ["websites"], services: ["video-animation", "social-media"],
+    keywords: ["animation", "animated", "motion graphics", "motion design", "2d", "3d", "explainer", "video", "cartoon", "vfx", "studio", "short film", "logo animation"] },
+  { id: "ux", label: "UX & product design", category: "UI/UX Design", weight: 1, solutions: ["websites", "business-apps"], services: ["website-design", "app-development"],
+    keywords: ["ux", "user experience", "usability", "ui", "interface", "design system", "accessibility", "product design", "research", "navigation", "forms"] },
+  { id: "apps", label: "Mobile & app development", category: "App Development", weight: 1, solutions: ["mobile-desktop", "business-apps"], services: ["app-development"],
+    keywords: ["app", "apps", "ios", "android", "app store", "google play", "mobile app", "swift", "kotlin", "flutter", "react native", "sdk"] },
+  { id: "publishing", label: "Publishing & books", category: "Publishing", weight: 1, solutions: ["websites"], services: ["ebook-publishing"],
+    keywords: ["book", "books", "ebook", "author", "authors", "publishing", "self-publishing", "kindle", "kdp", "amazon", "launch", "reader", "audiobook"] },
 ];
+
+/**
+ * Which catalogue family (lib/service-catalog.ts FAMILIES) each blog industry's articles cover, for the daily
+ * coverage tracker. Industry pages (healthcare, travel…) count towards "Ready-made solutions".
+ */
+export const INDUSTRY_FAMILY: Record<string, string> = {
+  ecommerce: "ecom", payments: "ecom", search: "marketing", marketing: "marketing", ai: "ai", automation: "ai", webdev: "web",
+  smallbiz: "strategy", "africa-tech": "strategy", healthcare: "solutions", realestate: "solutions", restaurants: "solutions",
+  travel: "solutions", education: "solutions", logistics: "solutions", web3: "web3",
+  games: "games", spaces: "spaces", words: "words", motion: "motion", ux: "design", apps: "apps", publishing: "publishing",
+};
 
 export const industryById = (id: string) => INDUSTRIES.find((i) => i.id === id);
 
@@ -85,4 +111,18 @@ export const SEED_SOURCES: { name: string; feed_url: string; site_url: string; i
   { name: "Supply Chain Dive", feed_url: "https://www.supplychaindive.com/feeds/news/", site_url: "https://www.supplychaindive.com", industry: "logistics", trust: 3 },
   { name: "Inman", feed_url: "https://www.inman.com/feed/", site_url: "https://www.inman.com", industry: "realestate", trust: 2 },
   { name: "Ethereum Foundation Blog", feed_url: "https://blog.ethereum.org/feed.xml", site_url: "https://blog.ethereum.org", industry: "web3", trust: 3 },
+  // Added 2026-12-09; each feed checked live (HTTP 200 with items dated this week).
+  { name: "Game Developer", feed_url: "https://www.gamedeveloper.com/rss.xml", site_url: "https://www.gamedeveloper.com", industry: "games", trust: 3 },
+  { name: "GamesIndustry.biz", feed_url: "https://www.gamesindustry.biz/feed", site_url: "https://www.gamesindustry.biz", industry: "games", trust: 3 },
+  { name: "Dezeen", feed_url: "https://www.dezeen.com/feed/", site_url: "https://www.dezeen.com", industry: "spaces", trust: 3 },
+  { name: "ArchDaily", feed_url: "https://www.archdaily.com/feed", site_url: "https://www.archdaily.com", industry: "spaces", trust: 3 },
+  { name: "Slator", feed_url: "https://slator.com/feed/", site_url: "https://slator.com", industry: "words", trust: 3 },
+  { name: "MultiLingual", feed_url: "https://multilingual.com/feed/", site_url: "https://multilingual.com", industry: "words", trust: 2 },
+  { name: "Cartoon Brew", feed_url: "https://www.cartoonbrew.com/feed", site_url: "https://www.cartoonbrew.com", industry: "motion", trust: 2 },
+  { name: "Motionographer", feed_url: "https://motionographer.com/feed/", site_url: "https://motionographer.com", industry: "motion", trust: 2 },
+  { name: "Nielsen Norman Group", feed_url: "https://www.nngroup.com/feed/rss/", site_url: "https://www.nngroup.com", industry: "ux", trust: 3 },
+  { name: "UX Collective", feed_url: "https://uxdesign.cc/feed", site_url: "https://uxdesign.cc", industry: "ux", trust: 2 },
+  { name: "Android Developers Blog", feed_url: "https://android-developers.googleblog.com/atom.xml", site_url: "https://android-developers.googleblog.com", industry: "apps", trust: 3 },
+  { name: "Apple Developer News", feed_url: "https://developer.apple.com/news/rss/news.rss", site_url: "https://developer.apple.com/news", industry: "apps", trust: 3 },
+  { name: "Jane Friedman", feed_url: "https://janefriedman.com/feed/", site_url: "https://janefriedman.com", industry: "publishing", trust: 2 },
 ];

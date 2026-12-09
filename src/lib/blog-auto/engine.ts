@@ -12,7 +12,7 @@ import { adminDb, aiProvider, aiText, extractJson, providerPaused, sha256 } from
 import { fetchArticleText, fetchFeed } from "./fetch";
 import { runQualityGate, type Check, type Draft, type Evidence } from "./quality";
 import { scoreItem, similarity, titleFingerprint, tokens } from "./score";
-import { INDUSTRIES, SEED_SOURCES, industryById, type Industry } from "./taxonomy";
+import { INDUSTRIES, INDUSTRY_FAMILY, SEED_SOURCES, industryById, type Industry } from "./taxonomy";
 import { pingIndexNow } from "@/lib/indexnow";
 import { SITE_URL } from "@/lib/seo";
 
@@ -172,22 +172,26 @@ interface Trend { id: string; url: string; title: string; summary: string | null
 
 async function candidates(db: Db, recentIndustries: string[], titles: string[]): Promise<(Trend & { final: number; why: string })[]> {
   const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const { data: recent } = await db.from("blog_articles").select("industry").eq("status", "published").gte("published_at", since).limit(500);
+  const coveredRecently = new Set(((recent ?? []) as { industry: string }[]).map((r) => INDUSTRY_FAMILY[r.industry]).filter(Boolean));
   const { data } = await db.from("blog_trends").select("id,url,title,summary,published_at,industry,score,score_detail, source:blog_sources(name,trust)")
     .is("used_at", null).gte("fetched_at", since).order("score", { ascending: false }).limit(120);
   return ((data ?? []) as Trend[])
     .filter((t) => !t.published_at || t.published_at >= since)
     .map((t) => {
       const repeat = recentIndustries[0] === t.industry ? 15 : recentIndustries.includes(t.industry) ? 8 : 0;
+      // Coverage: service families with no article in the last 7 days come first, so every family gets coverage.
+      const gap = coveredRecently.size && !coveredRecently.has(INDUSTRY_FAMILY[t.industry] ?? "") ? 12 : 0;
       const closest = titles.reduce((m, x) => Math.max(m, similarity(t.title, x)), 0);
       const novelty = closest > 0.45 ? -100 : 0;
-      return { ...t, final: t.score - repeat + novelty, why: `score ${t.score}${repeat ? `, −${repeat} same industry as recent articles` : ""}${novelty ? ", too close to an existing article" : ""}` };
+      return { ...t, final: t.score - repeat + gap + novelty, why: `score ${t.score}${repeat ? `, −${repeat} same industry as recent articles` : ""}${gap ? `, +${gap} family not covered this week` : ""}${novelty ? ", too close to an existing article" : ""}` };
     })
     .filter((t) => t.final > 0)
     .sort((a, b) => b.final - a.final);
 }
 
 /* ---------------------------------------------------------------- writing */
-const STYLE = `You write for the EmmaForYou blog. EmmaForYou is a digital agency (websites, e-commerce, apps, AI and automation, marketing) serving small and growing businesses in Nigeria, the wider African market, Europe and North America.
+const STYLE = `You write for the EmmaForYou blog. EmmaForYou is a digital agency (websites, e-commerce, apps, AI and automation, marketing, UI/UX, games, architecture and interiors, writing and translation, video and animation, eBook publishing) serving small and growing businesses in Nigeria, the wider African market, Europe and North America.
 
 Write one original, genuinely useful article for business owners about the news or development in the SOURCE MATERIAL. Explain what happened, why it matters to a business owner, and what they should do about it.
 
@@ -230,6 +234,8 @@ const COVERS: Record<string, { from: string; to: string; emoji: string }> = {
   automation: { from: "#0369a1", to: "#8b5cf6", emoji: "⚙️" }, smallbiz: { from: "#b45309", to: "#f59e0b", emoji: "📈" }, "africa-tech": { from: "#15803d", to: "#eab308", emoji: "🌍" },
   healthcare: { from: "#0e7490", to: "#14b8a6", emoji: "🩺" }, realestate: { from: "#7c2d12", to: "#f97316", emoji: "🏠" }, restaurants: { from: "#b91c1c", to: "#f59e0b", emoji: "🍽️" },
   travel: { from: "#0284c7", to: "#38bdf8", emoji: "✈️" }, education: { from: "#6d28d9", to: "#3b82f6", emoji: "🎓" }, logistics: { from: "#334155", to: "#0ea5e9", emoji: "🚚" }, web3: { from: "#312e81", to: "#7c3aed", emoji: "⛓️" },
+  games: { from: "#6d28d9", to: "#a46bff", emoji: "🎮" }, spaces: { from: "#9a3412", to: "#ffb86b", emoji: "🏛️" }, words: { from: "#065f46", to: "#4fd1a5", emoji: "✍️" },
+  motion: { from: "#9d174d", to: "#ff6bd6", emoji: "🎬" }, ux: { from: "#be185d", to: "#ff6bb5", emoji: "🎨" }, apps: { from: "#1e3a8a", to: "#4f7bff", emoji: "📲" }, publishing: { from: "#78350f", to: "#f59e0b", emoji: "📚" },
 };
 
 /* ---------------------------------------------------------------- main */

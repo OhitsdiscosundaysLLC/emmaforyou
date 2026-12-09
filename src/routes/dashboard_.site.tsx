@@ -81,7 +81,7 @@ function Room({ perms, email }: { perms: string[]; email: string }) {
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div><h1 className="font-display text-2xl font-extrabold tracking-tight"><KineticText text="Website control room" base={60} /></h1>
           <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Audit every public page, manage the design system and see who changed what. Signed in as {email} · <Pill tone="info">{role}</Pill></p></div>
-        <div className="flex gap-2"><Link to="/dashboard/agents" className="nav-ghost">Agents</Link><Link to="/dashboard/inspiration" className="nav-ghost">Inspiration</Link></div>
+        <div className="flex gap-2"><Link to="/dashboard/emma" className="nav-ghost">Emma AI</Link><Link to="/dashboard/agents" className="nav-ghost">Agents</Link><Link to="/dashboard/inspiration" className="nav-ghost">Inspiration</Link></div>
       </header>
       <nav aria-label="Sections" className="sticky top-[57px] z-20 -mx-4 mb-4 overflow-x-auto border-b border-border bg-background/95 px-4 backdrop-blur sm:-mx-6 sm:px-6">
         <ul className="flex gap-1 py-2">{tabs.map(([id, l]) => <li key={id}><button type="button" onClick={() => setTab(id)} aria-current={current === id ? "page" : undefined} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium ${current === id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{l}</button></li>)}</ul>
