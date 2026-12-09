@@ -1,3 +1,4 @@
+import { OFFICES } from "./offices";
 /**
  * Central SEO helpers. Every public route builds its <head> with `pageHead()` so titles,
  * descriptions, canonicals, social tags and JSON-LD stay consistent and unique.
@@ -62,6 +63,9 @@ export const SERVICES_OFFERED = [
   "Business and technical writing",
   "Proofreading and editing",
   "Translation and localisation (English, French, Spanish, German)",
+  "2D and 3D animation",
+  "Motion graphics and logo animation",
+  "Animated explainer videos",
 ];
 
 /**
@@ -210,11 +214,19 @@ export function organizationLd(): JsonLd {
     },
     telephone: BUSINESS_PHONE,
     email: BUSINESS_EMAIL,
-    // Base only (service-area business: the street address is not public, as on the Google Business Profile).
-    address: { "@type": "PostalAddress", addressLocality: "Lagos", addressRegion: "Lagos State", addressCountry: "NG" },
+    // Owner-provided offices (2026-12-09): Lagos head office first, then the US address.
+    address: OFFICES.map(officeAddressLd),
+    location: OFFICES.map((o) => ({ "@type": "Place", name: `EmmaForYou — ${o.label}`, address: officeAddressLd(o) })),
     contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: BUSINESS_PHONE, email: BUSINESS_EMAIL, url: WHATSAPP_URL, areaServed: "Worldwide", availableLanguage: ["English", "French", "Spanish", "German"] }],
   };
 }
+
+export { OFFICES, officeLine } from "./offices";
+
+const officeAddressLd = (o: (typeof OFFICES)[number]) => ({
+  "@type": "PostalAddress", streetAddress: o.street, addressLocality: o.country === "NG" ? `${o.locality}, ${o.city}` : o.city,
+  addressRegion: o.region, postalCode: o.postalCode, addressCountry: o.country,
+});
 
 /**
  * EmmaForYou's own public profiles (Organization `sameAs`). Add a URL only after checking it is live, belongs to
@@ -372,6 +384,11 @@ export const SEO_TITLES: Record<string, string> = {
   "/expertise/content-writing": "Website Content Writing & SEO Content Services",
   "/expertise/proofreading-editing": "Proofreading & Editing Services for Business Documents",
   "/expertise/translation-localization": "Translation Services: Documents, Websites & Marketing",
+  "/services/video-animation": "Animation Studio: 2D, 3D, Motion Graphics & Explainer Videos",
+  "/expertise/2d-animation": "2D Animation Services: Character, Cartoon & Whiteboard",
+  "/expertise/3d-animation": "3D Animation Services: Product, Character & Architectural",
+  "/expertise/motion-graphics": "Motion Graphics Design & Logo Animation Services",
+  "/expertise/explainer-videos": "Animated Explainer Video Production",
   "/expertise/seo": "SEO Services for Small Businesses: Technical, Local & On-Page",
   "/expertise/wordpress": "WordPress Developer: Website Design, WooCommerce & Speed",
   "/expertise/shopify-ecommerce": "Shopify Expert: Store Setup, Themes & Conversion",

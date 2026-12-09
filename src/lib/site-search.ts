@@ -6,7 +6,8 @@ import { CATEGORIES } from "./faq-data";
 import { SERVICE_QA } from "./service-extras";
 import { KNOWLEDGE } from "./knowledge-data";
 import { TIERS } from "./pricing-data";
-import { SERVICE_TO_EXPERTISE } from "./services-data";
+import { EXPERTISE, SERVICE_TO_EXPERTISE } from "./services-data";
+import { OFFICES, officeLine, CONTACT_LINE } from "./offices";
 
 /** Service pages win over the expertise page that shows the same content (mirrors seo-routes). */
 const canonicalForExpertise = (slug: string) => {
@@ -42,11 +43,18 @@ export function docs(): SearchDoc[] {
     const href = canonicalForExpertise(slug);
     for (const it of list) out.push({ kind: "Service", title: it.q, answer: it.a, href });
   }
+  // Each service page's own FAQ (honesty notes such as "no certified translation" live here). Questions shared by
+  // many pages (generic FAQ blocks) are skipped: they are already answered once in /faq.
+  const qCount = new Map<string, number>();
+  for (const e of EXPERTISE) for (const f of e.faqs ?? []) qCount.set(f.q, (qCount.get(f.q) ?? 0) + 1);
+  for (const e of EXPERTISE) for (const f of e.faqs ?? []) if ((qCount.get(f.q) ?? 0) <= 2) out.push({ kind: "Service", title: f.q, answer: f.a, href: canonicalForExpertise(e.slug) });
   for (const t of TIERS) {
     const price = "custom" in t && t.custom ? "is quoted individually" : `costs $${t.monthly} per month ($${t.annual}/month billed annually)`;
     out.push({ kind: "Pricing", title: `How much is the ${t.name} plan? Price and what's included`, answer: `The ${t.name} plan ${price}, for ${t.audience.toLowerCase()}. It includes ${t.features.slice(0, 5).join(", ").toLowerCase()}.`, href: "/pricing" });
   }
   for (const a of KNOWLEDGE) out.push({ kind: "Guide", title: a.title, answer: a.excerpt, href: `/knowledge-base/${a.slug}` });
+  // Office addresses (owner-provided, seo.ts OFFICES): one source for the site, Ask Emma and the agents.
+  out.push({ kind: "Answer", title: "Where is EmmaForYou located? Office address in Lagos and the USA", answer: `EmmaForYou's head office is at ${officeLine(OFFICES[0])}. The US address is ${officeLine(OFFICES[1])}. We meet clients in person across Lagos (please message or book a call before visiting) and work remotely with clients worldwide. ${CONTACT_LINE}`, href: "/contact" });
   DOCS = out;
   return out;
 }
@@ -59,6 +67,12 @@ export const SYN: Record<string, string[]> = {
   ads: ["advertising", "ad", "meta", "google", "facebook"], seo: ["google", "search", "rank"], google: ["seo", "search"], rank: ["seo", "google"],
   book: ["call", "appointment", "booking", "schedule"], call: ["book", "strategy", "phone"], long: ["time", "timeline", "weeks"], fast: ["time", "quick", "timeline"],
   app: ["mobile", "application"], email: ["newsletter", "mail"], refund: ["guarantee", "money"], contact: ["whatsapp", "call", "email"],
+  game: ["games", "gaming", "multiplayer", "unity"], multiplayer: ["game", "online"], animation: ["animate", "animated", "motion", "video", "explainer", "cartoon"],
+  video: ["animation", "explainer", "motion"], cartoon: ["animation", "2d"], explainer: ["video", "animation"], interior: ["design", "office", "room", "decor"],
+  architect: ["architecture", "building", "house", "plan"], architecture: ["architect", "building", "interior"], render: ["3d", "visualisation", "visualization", "rendering"],
+  translate: ["translation", "localisation", "language", "french", "german", "spanish"], translation: ["translate", "localisation", "language"],
+  proofread: ["proofreading", "editing", "grammar"], writer: ["writing", "content", "copywriting"], writing: ["writer", "content", "copywriting", "proofreading"],
+  address: ["office", "located", "location", "lagos"], office: ["address", "location"], located: ["address", "office", "location"],
 };
 
 export const stem = (w: string) => w.replace(/(ings|ing|ies|es|ed|s)$/, (m) => (m === "ies" ? "y" : ""));

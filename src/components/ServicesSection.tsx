@@ -4,7 +4,7 @@ import SectionHead from "./future/SectionHead";
 import { catalog, withOverrides } from "@/lib/service-catalog";
 import { useSettings } from "@/lib/site-settings";
 
-export type Kind = "ai" | "web" | "email" | "social" | "ads" | "ecom" | "app" | "ux" | "web3" | "book" | "game" | "space" | "write";
+export type Kind = "ai" | "web" | "email" | "social" | "ads" | "ecom" | "app" | "ux" | "web3" | "book" | "game" | "space" | "write" | "motion";
 
 const SERVICES: { kind: Kind; slug: string; id: string; name: string; desc: string; tags: string[]; to?: string }[] = [
   { kind: "ai", slug: "ai-automation", id: "service-ai", name: "AI Automation & Business Workflows", desc: "Follow-ups, bookings, lead capture and reports that run without anyone copying and pasting: WhatsApp, email, your CRM and calendar, connected.", tags: ["Follow-up", "Bookings", "CRM", "Reports"] },
@@ -28,6 +28,7 @@ const MORE: { name: string; to: string }[] = [
   { name: "Game design & development", to: "/services/game-design-development" },
   { name: "Architecture, interior & 3D design", to: "/services/architecture-interior-3d-design" },
   { name: "Writing, editing & translation", to: "/services/writing-translation" },
+  { name: "Video & animation", to: "/services/video-animation" },
   { name: "Business consulting", to: "/expertise/business-consulting" },
 ];
 
@@ -178,6 +179,18 @@ export function Scene({ kind }: { kind: Kind }) {
           <span className="svw-page">{[92, 78, 86, 60, 72].map((w, i) => <i key={i} style={{ ["--w" as string]: `${w}%`, ["--i" as string]: i }} />)}<b /></span>
           <span className="svw-langs">{["EN", "FR", "ES", "DE"].map((l, i) => <em key={l} style={{ ["--i" as string]: i }}>{l}</em>)}</span>
         </div>
+      );
+    case "motion":
+      // A playing clip: a shape moving between keyframes along a timeline.
+      return (
+        <svg viewBox="0 0 320 180" className="sv-svg svg-motion">
+          <rect className="svg-motion-frame" x="40" y="18" width="240" height="112" rx="12" />
+          <circle className="svg-motion-ball" cx="80" cy="74" r="16" />
+          <path className="svg-motion-trail" d="M80 74 C 130 20, 190 128, 240 74" />
+          <rect className="svg-motion-track" x="40" y="148" width="240" height="6" rx="3" />
+          {[0, 1, 2, 3].map((i) => <path key={i} className="svg-motion-key" d={`M${70 + i * 60} 145 l6 6 l-6 6 l-6 -6 Z`} />)}
+          <rect className="svg-motion-head" x="40" y="140" width="3" height="22" rx="1.5" />
+        </svg>
       );
     case "app":
       return (

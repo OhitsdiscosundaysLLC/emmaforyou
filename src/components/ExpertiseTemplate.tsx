@@ -32,8 +32,8 @@ const KIND: Record<string, Kind> = {
   "app-development": "app", "web3-development": "web3", "smart-contract-development": "web3", "blockchain-crypto": "web3",
   "ebook-publishing": "book", "ebook-formatting-conversion": "book", "book-cover-design": "book", "book-mockups-graphics": "book",
   "book-metadata-positioning": "book", "book-launch-strategy": "book", "book-marketing": "book",
-  // Creative lines: games → "game", physical spaces → "space", writing & translation → "write".
-  ...Object.fromEntries(Object.entries(CREATIVE_FAMILY_OF).map(([s, f]) => [s, ({ games: "game", spaces: "space", words: "write" } as const)[f]])),
+  // Creative lines: games → "game", physical spaces → "space", writing & translation → "write", video & animation → "motion".
+  ...Object.fromEntries(Object.entries(CREATIVE_FAMILY_OF).map(([s, f]) => [s, ({ games: "game", spaces: "space", words: "write", motion: "motion" } as const)[f]])),
 };
 
 const reveal = {

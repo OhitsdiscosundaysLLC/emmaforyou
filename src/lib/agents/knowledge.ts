@@ -3,6 +3,7 @@
  * Only descriptive facts and real page paths are included: no testimonials, results or claims from
  * marketing copy, so agents can't repeat them as evidence. Pricing comes only from pricing-data.
  */
+import { OFFICES, officeLine } from "@/lib/offices";
 import { EXPERTISE } from "@/lib/services-data";
 import { ALL_SOLUTIONS, SOLUTION_CATEGORIES } from "@/lib/solutions";
 import { NICHES } from "@/lib/niches";
@@ -61,6 +62,9 @@ export function catalogueKnowledge(): KnowledgeEntry[] {
   out.push({ ref: "company:next-steps", layer: "company", title: "How people start working with EmmaForYou", path: "/book",
     body: "Free 30-minute strategy call: /book. Instant plan and price: /proposal. Project intake form: /intake. Contact Emmanuel (WhatsApp, phone, email, message form): /contact; Emmanuel reviews custom, unlisted or complex enquiries and partnership proposals there. Free tools: /tools. Client portal for existing clients: /portal.",
     keywords: ["call", "consultation", "hire", "contact", "quote", "start", "work with"], niche: null });
+  out.push({ ref: "company:offices", layer: "company", title: "Where EmmaForYou is based (office addresses)", path: "/contact",
+    body: `Head office: ${officeLine(OFFICES[0])}. US address: ${officeLine(OFFICES[1])}. Clients are met in person across Lagos (by message or booked call first) and served remotely worldwide.`,
+    keywords: ["address", "office", "location", "located", "lagos", "usa", "visit", "where"], niche: null });
   out.push({ ref: "policy:agents", layer: "policy", title: "Rules for automated agents", path: "/community/guidelines",
     body: "Agents are automated and say so when asked. They never claim personal experience, credentials or client results, never promise outcomes or timelines, never quote prices that aren't published, and hand complaints, payments, legal, financial or unusual commitments to a person.",
     keywords: ["rules", "policy"], niche: null });

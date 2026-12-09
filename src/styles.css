@@ -2664,3 +2664,14 @@ a.itn-card:hover { transform: translateY(-2px); }
 @keyframes svw-lang { 0%, 20% { background: color-mix(in srgb, var(--hue) 55%, transparent); } 30%, 100% { background: color-mix(in srgb, var(--hue) 14%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .svg-game-player, .svg-game-coin, .svg-game-hud-fill, .svg-space-plan, .svg-space-block, .svw-page i, .svw-langs em { animation: none; } .svg-space-plan { stroke-dashoffset: 0; } }
 html[data-motion="reduced"] .svg-game-player, html[data-motion="reduced"] .svg-game-coin, html[data-motion="reduced"] .svg-space-plan, html[data-motion="reduced"] .svg-space-block, html[data-motion="reduced"] .svw-page i { animation: none; stroke-dashoffset: 0; }
+.sv-motion, .svx.sv-motion { --hue: #ff6bd6; }
+.svg-motion-frame { fill: color-mix(in srgb, var(--hue) 8%, transparent); stroke: color-mix(in srgb, var(--hue) 40%, transparent); }
+.svg-motion-trail { fill: none; stroke: color-mix(in srgb, var(--hue) 45%, transparent); stroke-width: 2; stroke-dasharray: 4 6; }
+.svg-motion-ball { fill: var(--hue); filter: drop-shadow(0 0 8px var(--hue)); animation: svg-motion-move 3.6s ease-in-out infinite alternate; }
+.svg-motion-track { fill: color-mix(in srgb, var(--hue) 18%, transparent); }
+.svg-motion-key { fill: color-mix(in srgb, var(--hue) 70%, #fff); }
+.svg-motion-head { fill: #fff; animation: svg-motion-head 3.6s ease-in-out infinite alternate; }
+@keyframes svg-motion-move { 0% { transform: translate(0, 0); } 33% { transform: translate(53px, -32px); } 66% { transform: translate(107px, 22px); } 100% { transform: translate(160px, 0); } }
+@keyframes svg-motion-head { from { transform: translateX(0); } to { transform: translateX(237px); } }
+@media (prefers-reduced-motion: reduce) { .svg-motion-ball, .svg-motion-head { animation: none; } }
+html[data-motion="reduced"] .svg-motion-ball, html[data-motion="reduced"] .svg-motion-head { animation: none; }
