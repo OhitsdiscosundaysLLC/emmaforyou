@@ -1,5 +1,5 @@
 -- Emma AI completion (2026-12-09): event-driven knowledge sync, resource library, owner-editable business facts,
--- per-family daily content coverage with usage/cost tracking and a spending cap. Additive only.
+-- per-family daily content coverage with usage/cost tracking and a monthly spending cap. Additive only.
 
 -- ---------------------------------------------------------------- 1. Resource library
 CREATE TABLE IF NOT EXISTS public.resources (
@@ -279,7 +279,8 @@ ALTER TABLE public.blog_settings
   ADD COLUMN IF NOT EXISTS coverage_mode boolean NOT NULL DEFAULT false,
   ADD COLUMN IF NOT EXISTS window_start text NOT NULL DEFAULT '06:00' CHECK (window_start ~ '^([01]\d|2[0-3]):[0-5]\d$'),
   ADD COLUMN IF NOT EXISTS window_end text NOT NULL DEFAULT '21:00' CHECK (window_end ~ '^([01]\d|2[0-3]):[0-5]\d$'),
-  ADD COLUMN IF NOT EXISTS max_daily_cost_usd numeric(8,2) NOT NULL DEFAULT 1.00 CHECK (max_daily_cost_usd >= 0 AND max_daily_cost_usd <= 100),
+  -- Owner's limit (2026-12-09): $0.50 per month for the content engine. Spending is paced across the month.
+  ADD COLUMN IF NOT EXISTS max_monthly_cost_usd numeric(8,2) NOT NULL DEFAULT 0.50 CHECK (max_monthly_cost_usd >= 0 AND max_monthly_cost_usd <= 1000),
   ADD COLUMN IF NOT EXISTS price_in_per_m numeric(10,4) NOT NULL DEFAULT 0.10 CHECK (price_in_per_m >= 0),
   ADD COLUMN IF NOT EXISTS price_out_per_m numeric(10,4) NOT NULL DEFAULT 0.50 CHECK (price_out_per_m >= 0),
   ADD COLUMN IF NOT EXISTS price_note text NOT NULL DEFAULT 'gpt-6-luna list price per 1M tokens (OpenAI pricing page; checked 2026-12-09)';

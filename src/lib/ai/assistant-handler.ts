@@ -4,7 +4,7 @@ import { TIERS } from "../pricing-data";
 import { FOUNDER, ORG_DESCRIPTION } from "../seo";
 import { SERVICES } from "../services-data";
 import { ADDRESS_FACT, CONTACT_LINE } from "../offices";
-import { allowedPaths, articleSources, baseSources, retrieve, sourcesBlock, type BlogRow, type Source } from "../assistant-knowledge";
+import { allowedPaths, baseSources, retrieve, sourcesBlock, type Source } from "../assistant-knowledge";
 import { adminDb, aiText, checkLimits, checkOrigin, extractJson, hashVisitor, readJson } from "./guard";
 import { visitorSalt } from "./provider";
 
@@ -31,38 +31,30 @@ const ALWAYS_LINKS = new Set(["/book", "/contact", "/pricing", "/proposal", "/we
 const HUMAN_RE = /\b(human|person|real person|someone|agent|emmanuel|call me|speak to|talk to|representative|owner)\b/i;
 
 /**
- * Published blog articles as sources (only status = published: drafts never reach Emma), cached per server instance
- * for 10 minutes. A staff "Resync now" (assistant_knowledge_sync.resync_requested_at, checked once a minute) drops
- * the cache on every instance; each refresh records its time and counts for the knowledge dashboard.
+ * Live knowledge from the database (master spec part 3): published blog articles, knowledge-base articles, resources,
+ * the owner's business facts (prices, policies, contact, FAQ) and control-room service/page changes. Database
+ * triggers queue every change and `knowledge_sync_process()` (cron, every minute) extracts, validates and indexes the
+ * published version into `knowledge_documents`, replacing the old one; drafts and private data never get there.
+ * Read here with a 60-second cache, so a change reaches Emma within about two minutes with no deploy.
  */
-let ARTICLES: { at: number; rows: Source[] } | null = null;
-let RESYNC_CHECK = 0;
-async function blogSources(): Promise<Source[]> {
-  const now = Date.now();
-  if (ARTICLES && now - RESYNC_CHECK > 60_000) {
-    RESYNC_CHECK = now;
-    try {
-      const db = await adminDb();
-      const { data } = await db.from("assistant_knowledge_sync").select("resync_requested_at").eq("id", 1).maybeSingle();
-      const req = data?.resync_requested_at ? Date.parse(data.resync_requested_at) : 0;
-      if (req > ARTICLES.at) ARTICLES = null;
-    } catch { /* keep the cache */ }
-  }
-  if (ARTICLES && now - ARTICLES.at < 10 * 60_000) return ARTICLES.rows;
+interface LiveDoc { source_type: string; source_id: string; title: string; body: string; href: string; meta: { kind?: string; hidden?: boolean } | null; version: number }
+let LIVE: { at: number; rows: Source[]; hidden: Set<string> } | null = null;
+const KINDS = new Set(["Answer", "Service", "Guide", "Pricing", "Tool", "Page", "Work", "Article"]);
+async function liveKnowledge(): Promise<{ rows: Source[]; hidden: Set<string> }> {
+  if (LIVE && Date.now() - LIVE.at < 60_000) return LIVE;
   try {
     const db = await adminDb();
-    const { data, error } = await db.from("blog_articles").select("slug,title,excerpt,category").eq("status", "published").order("published_at", { ascending: false }).limit(200);
+    const { data, error } = await db.from("knowledge_documents").select("source_type,source_id,title,body,href,meta,version").eq("status", "current").order("published_at", { ascending: false }).limit(1500);
     if (error) throw new Error(error.message);
-    const rows = articleSources((data ?? []) as BlogRow[]);
-    ARTICLES = { at: Date.now(), rows };
-    const base = baseSources();
-    const counts: Record<string, number> = { articles: rows.length, total: base.length + rows.length };
-    for (const s of base) counts[s.kind] = (counts[s.kind] ?? 0) + 1;
-    await db.from("assistant_knowledge_sync").update({ last_sync_at: new Date().toISOString(), last_counts: counts, last_error: null, updated_at: new Date().toISOString() }).eq("id", 1);
-    return rows;
-  } catch (e) {
-    try { const db = await adminDb(); await db.from("assistant_knowledge_sync").update({ last_error: String(e instanceof Error ? e.message : e).slice(0, 300), updated_at: new Date().toISOString() }).eq("id", 1); } catch { /* ignore */ }
-    return ARTICLES?.rows ?? [];
+    const docs = (data ?? []) as LiveDoc[];
+    const hidden = new Set(docs.filter((d) => d.meta?.hidden).map((d) => d.href));
+    const rows: Source[] = docs.filter((d) => !d.meta?.hidden).map((d, i) => ({
+      id: `k${i + 1}`, kind: (KINDS.has(String(d.meta?.kind)) ? d.meta!.kind : "Article") as Source["kind"], title: d.title, text: d.body, href: d.href,
+    }));
+    LIVE = { at: Date.now(), rows, hidden };
+    return LIVE;
+  } catch {
+    return LIVE ?? { rows: [], hidden: new Set() };
   }
 }
 
@@ -139,7 +131,10 @@ export const handleAssistant = createServerOnlyFn(async (request: Request) => {
   const last = users[users.length - 1]?.content ?? "";
   const query = users.slice(-2).map((m) => m.content).join(" ");
   const showOutcomes = await outcomesShown();
-  const pool = [...(showOutcomes ? baseSources() : baseSources().map(withoutOutcome)), ...(await blogSources())];
+  const live = await liveKnowledge();
+  // Services the owner hid in the control room are not offered; live documents (newer) come after the built-in ones.
+  const base = (showOutcomes ? baseSources() : baseSources().map(withoutOutcome)).filter((x) => !live.hidden.has(x.href));
+  const pool = [...base, ...live.rows];
   const sources = retrieve(query, pool, { page: input.page, limit: 8 });
   const wantsHuman = HUMAN_RE.test(last);
 

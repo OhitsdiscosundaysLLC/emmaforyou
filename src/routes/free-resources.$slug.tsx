@@ -4,26 +4,30 @@ import { useEffect, useState } from "react";
 import { Check, Copy, Download, RotateCcw } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { LEAD_MAGNETS } from "@/lib/lead-magnets";
-import { RESOURCE_CONTENT } from "@/lib/resources-content";
+import { getResource } from "@/lib/resources-server";
+import MarkdownBody from "@/components/content/MarkdownBody";
 import { buildWa } from "@/lib/leads";
-import { pageHead, breadcrumbLd } from "@/lib/seo";
+import { pageHead, breadcrumbLd, articleLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/free-resources/$slug")({
-  loader: ({ params }) => {
-    const magnet = LEAD_MAGNETS.find((m) => m.slug === params.slug);
-    const content = RESOURCE_CONTENT[params.slug];
-    if (!magnet || !content) throw notFound();
-    return { slug: params.slug };
+  loader: async ({ params }) => {
+    const found = await getResource({ data: params.slug });
+    if (!found) throw notFound();
+    return found;
   },
-  head: ({ params }) => {
-    const m = LEAD_MAGNETS.find((x) => x.slug === params.slug);
-    if (!m) return {};
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const m = loaderData.view;
+    const path = `/free-resources/${m.slug}`;
     return pageHead({
-      title: `${m.title} — Free toolkit`,
-      description: m.description.slice(0, 158),
-      path: `/free-resources/${m.slug}`,
-      jsonLd: [breadcrumbLd([{ name: "Home", path: "/" }, { name: "Free resources", path: "/free-resources" }, { name: m.title, path: `/free-resources/${m.slug}` }])],
+      title: m.static ? `${m.title} — Free toolkit` : `${m.title} — Free ${m.kind}`,
+      description: m.summary.slice(0, 158),
+      path,
+      ...(m.static ? {} : { type: "article" as const }),
+      jsonLd: [
+        breadcrumbLd([{ name: "Home", path: "/" }, { name: "Free resources", path: "/free-resources" }, { name: m.title, path }]),
+        ...(m.static ? [] : [articleLd({ headline: m.title, description: m.summary, path, section: m.category })]),
+      ],
     });
   },
   notFoundComponent: () => (
@@ -35,9 +39,9 @@ export const Route = createFileRoute("/free-resources/$slug")({
 const storeKey = (slug: string) => `efy_resource_${slug}`;
 
 function ResourcePage() {
-  const { slug } = Route.useLoaderData();
-  const magnet = LEAD_MAGNETS.find((m) => m.slug === slug)!;
-  const content = RESOURCE_CONTENT[slug];
+  const { view: magnet, related } = Route.useLoaderData();
+  const slug = magnet.slug;
+  const content = { intro: magnet.intro, howToUse: magnet.howToUse, sections: magnet.sections };
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState("");
 
@@ -84,11 +88,23 @@ function ResourcePage() {
         </header>
 
         <p className="mt-6 text-base text-muted-foreground">{content.intro}</p>
+        {!magnet.static && (magnet.tags.length > 0 || magnet.serviceHref) && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+            {magnet.tags.map((t) => <Link key={t} to="/free-resources" search={{ tag: t }} className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground hover:text-foreground">#{t}</Link>)}
+            {magnet.serviceHref && <Link to={magnet.serviceHref} className="rounded-full border border-border px-2.5 py-1 font-semibold text-[var(--emma-violet)]">Related service →</Link>}
+          </div>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center gap-3 print:hidden">
           <button type="button" onClick={() => window.print()} className="btn-primary-gradient inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white">
             <Download className="h-4 w-4" aria-hidden="true" /> Save as PDF / print
           </button>
+          {/* A file download appears only for a real stored file. */}
+          {magnet.file && (
+            <a href={magnet.file.url} download className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted">
+              <Download className="h-4 w-4" aria-hidden="true" /> {magnet.file.label}
+            </a>
+          )}
           {checkItems.length > 0 && (
             <>
               <span className="text-sm text-muted-foreground" aria-live="polite">{ticked} of {checkItems.length} done</span>
@@ -102,12 +118,12 @@ function ResourcePage() {
           <p className="mt-2 text-xs text-muted-foreground print:hidden">Your ticks are saved in this browser only.</p>
         )}
 
-        <section className="mt-8 rounded-2xl border border-border bg-card p-5">
+        {content.howToUse.length > 0 && <section className="mt-8 rounded-2xl border border-border bg-card p-5">
           <h2 className="font-display text-lg font-bold"><KineticText text="How to use this" base={30} /></h2>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
             {content.howToUse.map((h) => <li key={h}>{h}</li>)}
           </ol>
-        </section>
+        </section>}
 
         {content.sections.map((section, si) => (
           <section key={section.title} className="mt-10 break-inside-avoid-page">
@@ -139,6 +155,38 @@ function ResourcePage() {
             </ul>
           </section>
         ))}
+
+        {!magnet.static && magnet.body && (
+          <section className="mt-10">
+            {content.sections.length > 0 && <h2 className="mb-4 font-display text-2xl font-bold">The full guide</h2>}
+            <MarkdownBody body={magnet.body} />
+          </section>
+        )}
+        {magnet.automated && (
+          <section aria-labelledby="res-sources-h" className="mt-10 rounded-2xl border border-border bg-card p-5">
+            <h2 id="res-sources-h" className="font-display text-lg font-bold">Sources</h2>
+            {magnet.sources.length > 0 && (
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+                {magnet.sources.map((src) => <li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer" className="font-medium underline decoration-border underline-offset-2">{src.title}</a><span className="text-muted-foreground"> — {src.publisher}</span></li>)}
+              </ol>
+            )}
+            <p className="mt-3 text-xs text-muted-foreground">Drafted with AI from the sources above and published only after passing 20 automated checks (every figure must appear in the sources, links must work, nothing invented). Spotted an error? <Link to="/contact" className="underline">Tell us</Link>.</p>
+          </section>
+        )}
+        {related.length > 0 && (
+          <section aria-labelledby="related-res-h" className="mt-12 print:hidden">
+            <h2 id="related-res-h" className="font-display text-xl font-bold">Related resources</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+              {related.map((r) => (
+                <li key={r.slug}><Link to="/free-resources/$slug" params={{ slug: r.slug }} className="block h-full rounded-2xl border border-border bg-card p-4 hover:border-[var(--emma-violet)]">
+                  <span className="text-2xl" aria-hidden="true">{r.icon}</span>
+                  <span className="mt-2 block text-sm font-semibold">{r.title}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{r.format}</span>
+                </Link></li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section className="mt-12 rounded-3xl border border-border bg-card p-6 text-center print:hidden">
           <h2 className="font-display text-xl font-bold"><KineticText text="Want help putting this in place?" base={30} /></h2>

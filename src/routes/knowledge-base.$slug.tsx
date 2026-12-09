@@ -6,6 +6,7 @@ import { Headphones, Square, Wrench } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { getKnowledgeArticle } from "@/lib/knowledge-server";
+import MarkdownBody from "@/components/content/MarkdownBody";
 import { supabase } from "@/integrations/supabase/client";
 import { buildWa } from "@/lib/leads";
 import { serviceForTopic } from "@/lib/topic-service";
@@ -79,8 +80,22 @@ function ArticlePage() {
           <ListenButton text={`${article.title}. ${article.body}`} />
 
           <div className="prose-emma mt-10 space-y-5 text-foreground">
-            {renderBody(article.body)}
+            {"automated" in article && article.automated ? <MarkdownBody body={article.body} /> : renderBody(article.body)}
           </div>
+
+          {"sources" in article && article.automated && (
+            <section aria-labelledby="kb-sources-h" className="mt-10 rounded-2xl border border-border bg-card p-5">
+              <h2 id="kb-sources-h" className="font-display text-lg font-bold">Sources</h2>
+              {article.sources && article.sources.length > 0 && (
+                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+                  {article.sources.map((src) => (
+                    <li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer" className="font-medium underline decoration-border underline-offset-2">{src.title}</a><span className="text-muted-foreground"> — {src.publisher}</span></li>
+                  ))}
+                </ol>
+              )}
+              <p className="mt-3 text-xs text-muted-foreground">This guide was drafted with AI from the sources above and published only after passing 20 automated checks (every figure must appear in the sources, links must work, nothing invented). Spotted an error? <Link to="/contact" className="underline">Tell us</Link> and we'll correct it.</p>
+            </section>
+          )}
 
           {TOPIC_TOOL[article.category] && (
             <div className="mt-12 flex flex-col gap-4 rounded-2xl border border-[var(--emma-violet)]/40 bg-[var(--emma-violet)]/5 p-5 sm:flex-row sm:items-center" data-article-tool>
