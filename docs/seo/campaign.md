@@ -548,8 +548,9 @@ Games (3 pages), architecture/interiors/3D (3), writing/editing/translation (4),
 Google "Request indexing" still to do for /services/writing-translation and /services/video-animation (needs the owner's Chrome).
 
 ## P6.11 Office addresses (2026-12-09, owner-provided)
-Head office 15 Martins Street, Lagos Island, Lagos (postcode 101001, owner to confirm vs 101223); US 7661 Arundel Mills Blvd #1033,
-Hanover, MD 21076. Single source `src/lib/offices.ts` → Organization `address`/`location` JSON-LD, Contact ("Our offices"),
+Owner-confirmed 2026-12-09: Lagos = business address, not an office (15 Martins Street, Lagos Island, Lagos 101001);
+US = mailing address only (7661 Arundel Mills Blvd #1033, Hanover, MD 21076). Neither is called an office anywhere;
+only the Lagos address is in Organization `address` (no Place/location markup). Single source `src/lib/offices.ts` → Organization `address`/`location` JSON-LD, Contact ("Our offices"),
 /website-design-lagos, Ask Emma answer, agents' company knowledge. Live on fb87dca. The US address is a suite/mailbox-style address:
 don't use it for a Google Business Profile (GBP rejects mailboxes); fine for directories that accept a mailing address.
 
@@ -559,3 +560,14 @@ full catalogue + offices in every answer, consent-based team handover (`/api/ass
 trigger), admin `/dashboard/emma` (inbox, unanswered questions, lead CRM, knowledge sync, 7-day content coverage per family),
 blog engine topic areas + feeds for every service family. Fixed: tool_requests rejected "Ask Emma (qualified)" and
 "AI assistant chat (qualified)" leads (name check), now allowed.
+
+## P6.13 Emma AI completion (2026-12-09)
+- Content families derived from the live catalogue (`lib/content-families.ts`): 22 active (the owner's 17 + lead gen,
+  UI/UX & copy, Web3, strategy & coaching, eBook publishing); unclaimed services become their own family.
+- Engine: per-family targeting (only families a story is about), destination blog / knowledge base / resource, tokens and
+  cost recorded per run, monthly cap $0.50 (owner) paced per day. First measured runs: $0.0026 and $0.0012.
+- Knowledge sync without deploys: triggers → `knowledge_sync_queue` → `knowledge_sync_process()` every minute →
+  `knowledge_documents` (versioned, archived on unpublish, retries, log). Tested on production 2026-12-09 with a
+  business fact: published → Emma answered it; changed → only the new value; archived → Emma declined to guess.
+- Resource library at /free-resources (search, types, topics, tags, related; downloads only for real files) and
+  database knowledge-base guides with sources + AI note; both in the sitemap and in Emma's knowledge.
