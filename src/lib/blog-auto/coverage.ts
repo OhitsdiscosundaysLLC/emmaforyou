@@ -49,13 +49,18 @@ export function pickFamily(item: { industry: string; title: string; summary?: st
   const text = `${item.title} ${item.summary ?? ""}`.toLowerCase();
   const options = fams.filter((f) => f.industries.includes(item.industry));
   if (!options.length) return null;
-  const scored = options.map((f) => {
+  const scored = options.map((f, i) => {
     const kw = f.keywords.filter((k) => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text)).length;
     const days = lastCovered.has(f.id) ? (now - lastCovered.get(f.id)!) / 864e5 : 30;
     const boost = (coveredToday.has(f.id) ? -25 : 20) + Math.min(15, Math.round(days));
-    return { family: f, boost, s: kw * 6 + boost };
-  }).sort((a, b) => b.s - a.s);
-  return { family: scored[0].family, boost: scored[0].boost };
+    return { family: f, kw, boost, i, s: kw * 6 + boost };
+  });
+  // Only a family the item is actually about may claim it (no stretching a story to fill a gap).
+  const relevant = scored.filter((x) => x.kw > 0).sort((a, b) => b.s - a.s);
+  if (relevant.length) return { family: relevant[0].family, boost: relevant[0].boost };
+  // Nothing matches: the topic area's main family, with no coverage boost.
+  const main = scored.sort((a, b) => a.i - b.i)[0];
+  return { family: main.family, boost: 0 };
 }
 
 /** Days left in the month (including today) for a local date "YYYY-MM-DD". */
