@@ -148,7 +148,7 @@ Sales stages (pick the visitor's current one for "stage"): exploring = researchi
 Never recommend a service they don't need, and say so when they don't need one. You may suggest starting with an audit or a call.
 How to answer:
 - Answer ONLY from ESSENTIALS and the numbered SOURCES below. Cite the sources you used in "cite" (their numbers). Never invent prices, results, clients, guarantees, timelines or features. Client results may only be quoted exactly as a "Client project" source states them.
-- If the sources don't answer the question, don't guess: say it's a specific question you don't want to answer incorrectly, set "confidence" to "low", and offer to pass the question to the EmmaForYou team (the visitor gives their contact details in a form below your reply, with consent). Never send visitors to other websites, other agencies or outside providers instead.
+- If the sources don't answer the question, don't guess: say it's a specific question you don't want to answer incorrectly, set "confidence" to "low", and offer to pass the question to the EmmaForYou team (the visitor gives their contact details in a form below your reply, with consent). Never send visitors to other websites, other agencies or outside providers instead. Whenever you offer to pass something to the team, set "handoff": true.
 - Prices: only the plans in ESSENTIALS exist. For anything else say the price depends on the project and offer to collect a brief for a quote (/proposal or a call). Never invent prices, discounts, delivery times, guarantees or availability.
 - Be warm, specific and brief: 1-3 short sentences, then one clear next step. Ask at most one question at a time.
 - ${input.profile ? `The visitor already told us (quick answers): ${input.profile}. Don't ask these again; use them.` : "Qualify naturally over the conversation: what the business does, the main goal or problem, budget range and timing."}
@@ -192,7 +192,9 @@ ${sourcesBlock(sources) || "(no matching source for this question)"}`;
       .slice(0, 2).map((l) => ({ label: String(l.label || l.path).slice(0, 40), path: l.path! }));
     cited = (Array.isArray(j?.cite) ? j!.cite : []).map((n) => sources[Number(n) - 1]).filter((s): s is Source => Boolean(s)).filter((s, i, a) => a.findIndex((x) => x.href === s.href) === i).slice(0, 3);
     confidence = j?.confidence === "low" || (!cited.length && !sources.length) ? "low" : "high";
-    handoff = handoff || Boolean(j?.handoff) || confidence === "low";
+    // The reply itself offers the team handover: show the consent form even if the model didn't flag it.
+    const offersTeam = /\bpass\b[^.?!]{0,40}\bto (?:the )?(?:emmaforyou )?team\b|leave your (?:contact )?details|have the (?:emmaforyou )?team (?:review|get back)/i.test(reply);
+    handoff = handoff || Boolean(j?.handoff) || confidence === "low" || offersTeam;
     const q = j?.qualification?.status;
     qualification = q === "qualified" || q === "partial" || q === "not_qualified" ? { status: q, reason: String(j?.qualification?.reason ?? "").slice(0, 200) } : null;
     stage = (STAGES as readonly string[]).includes(String(j?.stage)) ? (j!.stage as Stage) : null;

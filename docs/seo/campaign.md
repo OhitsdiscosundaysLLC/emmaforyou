@@ -540,3 +540,22 @@ Owner reported logos uploaded on GoodFirms/TechBehemoths and sign-ups on Clutch/
 - **DesignRush:** agency info step filled (logo 600×300, slogan, short description, overview) and saved. **Blocked: requires at least 3 featured client names and 3 photos/videos;** no portfolio client is verified (portfolio-evidence.ts), so none entered. Locations step follows.
 No address, client name or photo was invented.
 - **Update ~23:00 UTC:** owner approved naming the 12 homepage testimonial clients. DesignRush step 2 now complete: 10 featured clients (name, business type, city from the testimonials), 3 photos (founder portrait, live homepage and /ai-receptionist screenshots), logo 600×300. Saved at step 3 (Locations), which also needs a street address + postcode. Owner says the address was given before: not found in repo docs, site settings DB or the Business Profile (still "Lagos, Nigeria — verification required"); asked again.
+
+## P6.10 New service lines live (2026-12-08/09)
+Games (3 pages), architecture/interiors/3D (3), writing/editing/translation (4), video & animation (5: /services/video-animation,
+/expertise/2d-animation, 3d-animation, motion-graphics, explainer-videos). All 200, self canonical, index, FAQPage, "Custom quote"
+(no invented prices or timelines). Sitemap 506 URLs; IndexNow 200 ×3 (api.indexnow.org, Bing, Yandex) on 2026-12-09.
+Google "Request indexing" still to do for /services/writing-translation and /services/video-animation (needs the owner's Chrome).
+
+## P6.11 Office addresses (2026-12-09, owner-provided)
+Head office 15 Martins Street, Lagos Island, Lagos (postcode 101001, owner to confirm vs 101223); US 7661 Arundel Mills Blvd #1033,
+Hanover, MD 21076. Single source `src/lib/offices.ts` → Organization `address`/`location` JSON-LD, Contact ("Our offices"),
+/website-design-lagos, Ask Emma answer, agents' company knowledge. Live on fb87dca. The US address is a suite/mailbox-style address:
+don't use it for a Google Business Profile (GBP rejects mailboxes); fine for directories that accept a mailing address.
+
+## P6.12 Emma AI (master spec phase 1, 2026-12-09)
+Homepage Emma AI section (2nd section, flag `home-emma-ai`) sharing one conversation with the floating button; sales stages,
+full catalogue + offices in every answer, consent-based team handover (`/api/assistant-escalate` → tool_requests + owner email
+trigger), admin `/dashboard/emma` (inbox, unanswered questions, lead CRM, knowledge sync, 7-day content coverage per family),
+blog engine topic areas + feeds for every service family. Fixed: tool_requests rejected "Ask Emma (qualified)" and
+"AI assistant chat (qualified)" leads (name check), now allowed.
