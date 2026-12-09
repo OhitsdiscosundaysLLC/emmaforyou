@@ -1,4 +1,4 @@
-import { OFFICES } from "./offices";
+import { BUSINESS_ADDRESS, type Address } from "./offices";
 /**
  * Central SEO helpers. Every public route builds its <head> with `pageHead()` so titles,
  * descriptions, canonicals, social tags and JSON-LD stay consistent and unique.
@@ -214,16 +214,15 @@ export function organizationLd(): JsonLd {
     },
     telephone: BUSINESS_PHONE,
     email: BUSINESS_EMAIL,
-    // Owner-provided offices (2026-12-09): Lagos head office first, then the US address.
-    address: OFFICES.map(officeAddressLd),
-    location: OFFICES.map((o) => ({ "@type": "Place", name: `EmmaForYou — ${o.label}`, address: officeAddressLd(o) })),
+    // Lagos business address (owner-confirmed 2026-12-09). The US mailing address is post-only and is not a location.
+    address: officeAddressLd(BUSINESS_ADDRESS),
     contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: BUSINESS_PHONE, email: BUSINESS_EMAIL, url: WHATSAPP_URL, areaServed: "Worldwide", availableLanguage: ["English", "French", "Spanish", "German"] }],
   };
 }
 
-export { OFFICES, officeLine } from "./offices";
+export { ADDRESSES, BUSINESS_ADDRESS, MAILING_ADDRESS, addressLine, ADDRESS_FACT } from "./offices";
 
-const officeAddressLd = (o: (typeof OFFICES)[number]) => ({
+const officeAddressLd = (o: Address) => ({
   "@type": "PostalAddress", streetAddress: o.street, addressLocality: o.country === "NG" ? `${o.locality}, ${o.city}` : o.city,
   addressRegion: o.region, postalCode: o.postalCode, addressCountry: o.country,
 });

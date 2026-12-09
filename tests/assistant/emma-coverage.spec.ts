@@ -25,7 +25,8 @@ const pool = baseSources();
 for (const s of ["video-animation", "game-design-development", "architecture-interior-3d-design", "writing-translation"]) {
   t(`Emma's knowledge includes /services/${s}`, pool.some((p) => p.href === `/services/${s}`), s);
 }
-t("Emma's knowledge has the office address answer", pool.some((p) => p.href === "/contact" && /15 Martins Street/.test(p.text) && /Arundel Mills/.test(p.text)));
+t("Emma's knowledge has the address answer", pool.some((p) => p.href === "/contact" && /15 Martins Street/.test(p.text) && /Arundel Mills/.test(p.text)));
+t("addresses are never called an office", pool.filter((p) => /Martins Street|Arundel Mills/.test(p.text)).every((p) => !/\b(head )?office (is|at)\b/i.test(p.text) && /not a walk-in office/.test(p.text)));
 
 for (const [n, ok, info] of R) if (!ok) console.log("FAIL", n, String(JSON.stringify(info ?? null)).slice(0, 400));
 console.log(`${R.filter((r) => r[1]).length}/${R.length} passed`);

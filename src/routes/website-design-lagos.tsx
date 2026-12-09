@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarCheck, MapPin, MessageCircle, Phone } from "lucide-react";
 import ToolShell from "../components/tools/ToolShell";
-import { BUSINESS_EMAIL, BUSINESS_PHONE, BUSINESS_PHONE_DISPLAY, OFFICES, WHATSAPP_URL, breadcrumbLd, faqLd, officeLine, pageHead, serviceLd } from "@/lib/seo";
+import { BUSINESS_EMAIL, BUSINESS_PHONE, BUSINESS_PHONE_DISPLAY, BUSINESS_ADDRESS, WHATSAPP_URL, breadcrumbLd, faqLd, addressLine, pageHead, serviceLd } from "@/lib/seo";
 
 /**
  * Local landing page for the business's real base (Lagos), where EmmaForYou meets clients in person.
@@ -76,7 +76,7 @@ function Page() {
         <aside className="space-y-3" aria-label="Contact EmmaForYou in Lagos">
           <div className="rounded-[20px] border border-border bg-card p-5">
             <p className="flex items-center gap-2 font-semibold"><MapPin className="h-5 w-5 text-[var(--emma-violet)]" aria-hidden="true" />Based in Lagos, Nigeria</p>
-            <address className="mt-1 text-sm not-italic text-foreground">{officeLine(OFFICES[0])}</address>
+            <address className="mt-1 text-sm not-italic text-foreground">Business address: {addressLine(BUSINESS_ADDRESS)}</address>
             <p className="mt-1 text-sm text-muted-foreground">In-person meetings across Lagos by appointment. Clients elsewhere work with us on WhatsApp and video calls.</p>
           </div>
           <a href={`tel:${BUSINESS_PHONE}`} className="flex items-start gap-4 rounded-[20px] border border-border bg-card p-5 hover:border-[var(--emma-violet)]" data-track="lagos_call">

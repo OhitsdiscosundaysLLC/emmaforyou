@@ -3,7 +3,7 @@ import { z } from "zod";
 import { TIERS } from "../pricing-data";
 import { FOUNDER, ORG_DESCRIPTION } from "../seo";
 import { SERVICES } from "../services-data";
-import { OFFICES, officeLine, CONTACT_LINE } from "../offices";
+import { ADDRESS_FACT, CONTACT_LINE } from "../offices";
 import { allowedPaths, articleSources, baseSources, retrieve, sourcesBlock, type BlogRow, type Source } from "../assistant-knowledge";
 import { adminDb, aiText, checkLimits, checkOrigin, extractJson, hashVisitor, readJson } from "./guard";
 import { visitorSalt } from "./provider";
@@ -77,7 +77,7 @@ function essentials(): string {
   return `ABOUT: ${ORG_DESCRIPTION}
 FOUNDER: ${FOUNDER.name}, ${FOUNDER.jobTitle}.
 SERVICE CATALOGUE (everything EmmaForYou offers; each has a page): ${SERVICES.map((s) => `${s.name} (/services/${s.slug}): ${s.short}`).join("; ")}.
-OFFICES: head office ${officeLine(OFFICES[0])}; US address ${officeLine(OFFICES[1])}. Visits by arrangement only.
+ADDRESSES: ${ADDRESS_FACT} Never call either address an office.
 CONTACT: WhatsApp (green button) or book a free 30-minute call at /book. A quick written quote: /proposal. ${CONTACT_LINE}
 PLANS (the only prices that exist; anything else is quoted after a free call):
 ${plans}`;
