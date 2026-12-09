@@ -173,7 +173,8 @@ ${sourcesBlock(sources) || "(no matching source for this question)"}`;
   let stage: Stage | null = null, service: string | null = null;
   if (!ai.ok) {
     // Still useful while the AI is unavailable: the best matching page from the site, plus the fastest human routes.
-    const top = sources.find((s) => s.kind !== "Article");
+    // Match the latest question only: with two questions combined, a topic change would repeat the previous answer.
+    const top = retrieve(last, pool, { page: input.page, limit: 4 }).find((s) => s.kind !== "Article") ?? sources.find((s) => s.kind !== "Article");
     reply = top
       ? `I can't chat right now, but this should help: ${top.title}. ${top.text.slice(0, 220)}${top.text.length > 220 ? "…" : ""} You can also book a free call or message Emmanuel on WhatsApp.`
       : "I can't chat right now, but you can still get help fast: book a free 30-minute call with Emmanuel, get an instant written proposal, or message him on WhatsApp using the green button.";
