@@ -21,6 +21,11 @@ const MAP: Record<string, { label: string; to: string }> = {
   "Marketing & Promotion": { label: "Marketing & Promotion", to: "/expertise/marketing-promotion" },
   "Choosing an Agency": { label: "Book a free strategy call", to: "/book" },
   Publishing: { label: "eBook Publishing & Book Marketing", to: "/services/ebook-publishing" },
+  "Game Development": { label: "Game Design & Development", to: "/services/game-design-development" },
+  "Architecture & Interiors": { label: "Architecture, Interiors & 3D", to: "/services/architecture-interior-3d-design" },
+  "Writing & Translation": { label: "Writing, Editing & Translation", to: "/services/writing-translation" },
+  "Video & Animation": { label: "Video & Animation", to: "/services/video-animation" },
+  "App Development": { label: "App Development", to: "/services/app-development" },
 };
 
 export function serviceForTopic(category: string) {
