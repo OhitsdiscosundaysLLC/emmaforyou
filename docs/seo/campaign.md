@@ -571,3 +571,14 @@ blog engine topic areas + feeds for every service family. Fixed: tool_requests r
   business fact: published → Emma answered it; changed → only the new value; archived → Emma declined to guess.
 - Resource library at /free-resources (search, types, topics, tags, related; downloads only for real files) and
   database knowledge-base guides with sources + AI note; both in the sitemap and in Emma's knowledge.
+
+## P6.14 Permanent content safeguards (2026-12-09, owner request)
+- Content record: DB trigger logs every publish/update/unpublish/archive/delete (blog, KB, resources, Emma facts) with reason + actor
+  in `content_audit_log`; backfilled the 16 existing published items and the Mazda unpublish (reason: relevance, owner-approved).
+- Removal verification: `/api/content-guard` (cron every 10 min) checks each removal for 404, sitemap absence, Emma knowledge
+  absence and leftover internal links → verified / needs attention (dashboard → Content record).
+- Relevance check before publication: deterministic family fit + AI review requiring a distinct user need; failure = no publish.
+- Bulk-delete guard on content, conversations, leads, tool_requests, lead_crm (needs an authorised reason).
+- SEO cleanup monitor: daily batched crawl, reports outdated/broken internal links, orphans, duplicates, sitemap inconsistencies
+  (dashboard → SEO monitor). Reports only.
+- Spending limit $0.50/month and daily target 4 unchanged; settings changes now recorded in `blog_settings_history`.

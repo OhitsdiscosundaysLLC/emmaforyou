@@ -5,7 +5,8 @@
  *   3. claims that slot in the database (slot_key is unique, so it can only publish once),
  *   4. picks the best-scoring unused trend, fetches the source article as evidence,
  *   5. asks the AI model for an article that uses only that evidence,
- *   6. runs the 20-check quality gate (one revision allowed), and publishes only if all pass.
+ *   6. runs the 20-check quality gate (one revision allowed), then the mandatory relevance check (relevance.ts:
+ *      deterministic family-fit + an AI review for a distinct user need), and publishes only if both pass.
  * Every step is logged on the run row. Nothing is counted as published unless the article row exists.
  */
 import { adminDb, aiProvider, aiText, extractJson, providerPaused, sha256 } from "@/lib/ai/guard";
@@ -17,6 +18,7 @@ import { pingIndexNow } from "@/lib/indexnow";
 import { SITE_URL } from "@/lib/seo";
 import { budget, daySlots, daysLeftInMonth, pickFamily, runCost, sectionsFromMarkdown } from "./coverage";
 import { contentFamilies, familyForIndustry, type ContentFamily } from "@/lib/content-families";
+import { RELEVANCE_SYSTEM, deterministicRelevance, parseRelevance, relevancePrompt } from "./relevance";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Db = any;
@@ -255,7 +257,7 @@ Destination (choose the one that serves the reader best; all follow the rules ab
 - "blog": the development itself is the story (news, a change, an announcement) and the piece explains what it means now.
 - "knowledge_base": the useful output is an evergreen how-to guide for the SERVICE FOCUS that will stay true after the news is old; the development is only the starting point.
 - "resource": the reader is best served by a practical checklist or template they will work through; then use 4–6 "## " sections that each contain 4–10 "- " checklist items, plus short explanations.
-Write for the SERVICE FOCUS given before the source material and link to its page.
+Write for the SERVICE FOCUS given before the source material and link to its page. Never stretch: the article must answer a real question that someone choosing or using that service has; a loosely related story bent to fit will be rejected by the relevance check.
 
 Respond with ONLY JSON:
 {"destination":"blog | knowledge_base | resource","title":"<specific, accurate headline, 40–100 characters>","seo_title":"<max 60 characters>","excerpt":"<one or two sentences, 140–260 characters>","keywords":["3–6 lowercase keywords"],"body":"<the article markdown, using \\n for new lines>"}`;
@@ -311,7 +313,7 @@ export async function spending(db: Db, s: Settings, localDate: string) {
 /* ---------------------------------------------------------------- publishing */
 async function publishDraft(db: Db, o: {
   draft: Draft & { keywords: string[] }; gate: ReturnType<typeof runQualityGate>; destination: Destination; industry: Industry; fam: ContentFamily | null;
-  evidence: Evidence[]; trendId: string; runId: string; existing: { slugs: Set<string>; kbSlugs: Set<string>; resSlugs: Set<string> }; provider: { id: string; model: string };
+  evidence: Evidence[]; trendId: string; runId: string; existing: { slugs: Set<string>; kbSlugs: Set<string>; resSlugs: Set<string> }; provider: { id: string; model: string }; changeReason?: string;
 }): Promise<{ table: string; id: string; slug: string; path: string; index: string } | null> {
   const { draft, gate, fam } = o;
   const base = slugify(draft.title) || `article-${Date.now()}`;
@@ -324,7 +326,7 @@ async function publishDraft(db: Db, o: {
     const slug = unique(o.existing.kbSlugs);
     const ins = await db.from("knowledge_articles").insert({
       slug, title: draft.title, excerpt: draft.excerpt, category: fam?.name ?? o.industry.category, difficulty: "Beginner", read_time_minutes: Math.max(3, Math.round(wc / 220)),
-      body_md: draft.body, published: true, featured: false, family: fam?.id ?? null, sources, quality, run_id: o.runId, updated_at: now,
+      body_md: draft.body, published: true, featured: false, family: fam?.id ?? null, sources, quality, run_id: o.runId, updated_at: now, change_reason: o.changeReason ?? null,
     }).select("id,slug").maybeSingle();
     return ins.data ? { table: "knowledge_articles", id: ins.data.id, slug: ins.data.slug, path: `/knowledge-base/${ins.data.slug}`, index: "/knowledge-base" } : null;
   }
@@ -334,7 +336,7 @@ async function publishDraft(db: Db, o: {
     const ins = await db.from("resources").insert({
       slug, title: draft.title.slice(0, 160), summary: draft.excerpt.slice(0, 400), kind: sections.length >= 3 ? "checklist" : "guide", category: fam?.name ?? o.industry.category,
       tags: draft.keywords.slice(0, 8), family: fam?.id ?? null, service_href: fam?.href ?? null, body_md: draft.body, sections, sources, quality,
-      origin: "engine", run_id: o.runId, status: "published", published_at: now,
+      origin: "engine", run_id: o.runId, status: "published", published_at: now, change_reason: o.changeReason ?? null,
     }).select("id,slug").maybeSingle();
     return ins.data ? { table: "resources", id: ins.data.id, slug: ins.data.slug, path: `/free-resources/${ins.data.slug}`, index: "/free-resources" } : null;
   }
@@ -344,7 +346,7 @@ async function publishDraft(db: Db, o: {
     slug, title: draft.title, seo_title: draft.seo_title.slice(0, 70), category: o.industry.category, industry: o.industry.id, excerpt: draft.excerpt, body: draft.body,
     read_minutes: Math.max(3, Math.round(wc / 220)), cover: COVERS[o.industry.id] ?? COVERS.ecommerce, sources, keywords: draft.keywords, internal_links: [...new Set(internal)],
     quality, quality_score: gate.passed, title_fingerprint: titleFingerprint(draft.title), content_hash: await sha256(draft.body), trend_id: o.trendId, run_id: o.runId,
-    status: "published", provider: o.provider.id, model: o.provider.model, published_at: now, family: fam?.id ?? null,
+    status: "published", provider: o.provider.id, model: o.provider.model, published_at: now, family: fam?.id ?? null, change_reason: o.changeReason ?? null,
   }).select("id,slug").maybeSingle();
   return ins.data ? { table: "blog_articles", id: ins.data.id, slug: ins.data.slug, path: `/blog/${ins.data.slug}`, index: "/blog" } : null;
 }
@@ -415,6 +417,8 @@ export async function tick(request: Request, opts: { manual?: boolean; refresh?:
   let lastChecks: Check[] | undefined;
   const started = Date.now();
   let aiCalls = 0;
+  let relevanceCalls = 0;
+  const relevanceRejects: string[] = [];
   for (const t of picks.slice(0, 4)) {
     if (Date.now() - started > 150_000 || aiCalls >= 3) { note("budget", "time or AI-call budget for this attempt used up"); break; }
     const industry = industryById(t.industry) ?? INDUSTRIES[0];
@@ -461,7 +465,33 @@ export async function tick(request: Request, opts: { manual?: boolean; refresh?:
     lastChecks = gate?.checks;
     if (!draft || !gate?.ok) { await db.from("blog_trends").update({ used_at: new Date().toISOString() }).eq("id", t.id); continue; }
 
-    const published = await publishDraft(db, { draft, gate, destination, industry, fam, evidence, trendId: t.id, runId: claimed.id, existing, provider });
+    // Mandatory relevance check (owner rule): the article must genuinely relate to its family and meet a distinct
+    // user need. A failure leaves the slot unpublished rather than stretching the topic.
+    const relInput = { title: draft.title, excerpt: draft.excerpt, body: draft.body, family: fam ? { id: fam.id, name: fam.name, href: fam.href, keywords: fam.keywords } : null };
+    const det = deterministicRelevance(relInput);
+    if (!det.ok) {
+      note("relevance", `rejected: ${det.reasons.join("; ")}`);
+      relevanceRejects.push(`${draft.title}: ${det.reasons[0]}`);
+      await db.from("blog_trends").update({ used_at: new Date().toISOString() }).eq("id", t.id);
+      continue;
+    }
+    if (relevanceCalls >= 2) { note("relevance", "AI relevance review budget used up; not publishing unchecked"); break; }
+    relevanceCalls++;
+    const rv = await aiText(request, provider, RELEVANCE_SYSTEM, [{ role: "user" as const, content: relevancePrompt(relInput, existing.titles) }]);
+    if (!rv.ok) { note("relevance", `AI review failed (status ${rv.response.status}); not publishing unchecked`); break; }
+    usage.calls++; usage.input += rv.usage.inputTokens ?? 0; usage.output += rv.usage.outputTokens ?? 0;
+    const verdict = parseRelevance(rv.text);
+    if (!verdict?.relevant) {
+      const why = verdict ? (verdict.reason || "no distinct user need stated") : "unreadable review reply";
+      note("relevance", `rejected by review: ${why}`);
+      relevanceRejects.push(`${draft.title}: ${why}`);
+      await db.from("blog_trends").update({ used_at: new Date().toISOString() }).eq("id", t.id);
+      continue;
+    }
+    note("relevance", `passed (${fam?.name ?? "general"}; need: ${verdict.user_need})`);
+    const changeReason = `Content engine: passed the 20-check quality gate and the relevance check (${fam?.name ?? "general"}). User need: ${verdict.user_need}`.slice(0, 500);
+
+    const published = await publishDraft(db, { draft, gate, destination, industry, fam, evidence, trendId: t.id, runId: claimed.id, existing, provider, changeReason });
     if (!published) { note("publish", "insert failed or duplicate (blocked by the database)"); await db.from("blog_trends").update({ used_at: new Date().toISOString() }).eq("id", t.id); continue; }
     await db.from("blog_trends").update({ used_at: new Date().toISOString(), ...(published.table === "blog_articles" ? { used_by: published.id } : {}) }).eq("id", t.id);
     note("publish", `${published.path} (${destination}${fam ? `, ${fam.name}` : ""})`);
@@ -471,6 +501,7 @@ export async function tick(request: Request, opts: { manual?: boolean; refresh?:
     await finish(db, claimed.id, { status: "published", article_id: published.table === "blog_articles" ? published.id : null, trend_id: t.id, error: null, ...usagePatch(fam?.id, destination) }, log);
     return { ok: true, action: "published", slot: slot.key, article: { slug: published.slug, title: draft.title } };
   }
-  await finish(db, claimed.id, { status: "failed", error: "No candidate passed the quality gate.", ...usagePatch(picks[0]?.family?.id) }, log);
-  return { ok: false, action: "failed", slot: slot.key, detail: "no candidate passed the quality gate", checks: lastChecks };
+  const failMsg = relevanceRejects.length ? `No candidate passed the relevance check (${relevanceRejects.slice(0, 2).join(" | ")}).`.slice(0, 500) : "No candidate passed the quality gate.";
+  await finish(db, claimed.id, { status: "failed", error: failMsg, ...usagePatch(picks[0]?.family?.id) }, log);
+  return { ok: false, action: "failed", slot: slot.key, detail: relevanceRejects.length ? "no candidate passed the relevance check" : "no candidate passed the quality gate", checks: lastChecks };
 }

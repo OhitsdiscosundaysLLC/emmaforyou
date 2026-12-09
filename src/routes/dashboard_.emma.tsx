@@ -15,7 +15,7 @@ import { contentFamilies, familyForIndustry } from "@/lib/content-families";
  * the knowledge Emma answers from (sync status, resync) and daily content coverage per service family.
  * Every read and write goes through RLS (site_can('enquiries.read')); this page only hides what the DB refuses.
  */
-const TABS = [["inbox", "Conversations"], ["questions", "Unanswered questions"], ["leads", "Leads CRM"], ["knowledge", "Knowledge"], ["resources", "Resources"], ["coverage", "Content coverage"]] as const;
+const TABS = [["inbox", "Conversations"], ["questions", "Unanswered questions"], ["leads", "Leads CRM"], ["knowledge", "Knowledge"], ["resources", "Resources"], ["coverage", "Content coverage"], ["record", "Content record"], ["seo", "SEO monitor"]] as const;
 type Tab = (typeof TABS)[number][0];
 const CONVO_STATUS = ["escalated", "pending", "open", "resolved"] as const;
 const CRM = ["new", "contact_required", "qualified", "consultation_requested", "proposal_required", "in_progress", "won", "lost", "not_qualified"] as const;
@@ -67,6 +67,8 @@ function Admin() {
       {tab === "knowledge" && <KnowledgeTab />}
       {tab === "resources" && <ResourcesTab />}
       {tab === "coverage" && <CoverageTab />}
+      {tab === "record" && <RecordTab />}
+      {tab === "seo" && <SeoMonitorTab />}
     </Shell>
   );
 }
@@ -374,18 +376,29 @@ function KnowledgeTab() {
 
 const FACT_KINDS = ["business", "contact", "pricing", "policy", "service", "faq", "page"] as const;
 /** Owner-written facts for Emma (prices, policies, contact, business details): published facts reach Emma within a minute. */
+/** Every unpublish/archive records why (content record). Cancel = do nothing. */
+function askReason(action: string): string | null {
+  const r = window.prompt(`Why are you setting this to "${action}"? (recorded in the content record)`, "");
+  if (r === null) return null;
+  return r.trim().slice(0, 500) || `${action[0].toUpperCase()}${action.slice(1)} from the Emma control room (no reason given)`;
+}
+
 function FactsCard({ onChanged }: { onChanged: () => void }) {
   const f = useLoad(async () => check(await db.from("knowledge_facts").select("*").order("updated_at", { ascending: false }).limit(200)), []);
   const [draft, setDraft] = useState({ id: "", kind: "business", title: "", body: "", href: "/contact" });
   const [err, setErr] = useState("");
   async function save(status?: string) {
     setErr("");
-    const row = { kind: draft.kind, title: draft.title.trim(), body: draft.body.trim(), href: draft.href.trim() || "/contact", updated_by: await myUid(), updated_at: new Date().toISOString(), ...(status ? { status } : {}) };
+    const row = { kind: draft.kind, title: draft.title.trim(), body: draft.body.trim(), href: draft.href.trim() || "/contact", updated_by: await myUid(), updated_at: new Date().toISOString(), change_reason: draft.id ? "Edited in the Emma control room" : "Added in the Emma control room", ...(status ? { status } : {}) };
     const r = draft.id ? await db.from("knowledge_facts").update(row).eq("id", draft.id) : await db.from("knowledge_facts").insert({ ...row, status: status ?? "draft" });
     if (r.error) { setErr(r.error.message); return; }
     setDraft({ id: "", kind: "business", title: "", body: "", href: "/contact" }); f.reload(); onChanged();
   }
-  async function setStatus(id: string, status: string) { const r = await db.from("knowledge_facts").update({ status, updated_at: new Date().toISOString() }).eq("id", id); if (r.error) setErr(r.error.message); f.reload(); onChanged(); }
+  async function setStatus(id: string, status: string) {
+    const reason = status === "published" ? "Published from the Emma control room" : askReason(status);
+    if (reason === null) return;
+    const r = await db.from("knowledge_facts").update({ status, change_reason: reason, updated_at: new Date().toISOString() }).eq("id", id); if (r.error) setErr(r.error.message); f.reload(); onChanged();
+  }
   return (
     <Card title="Business facts for Emma (no deploy needed)">
       <p className="mb-3 text-xs text-muted-foreground">Use these for things that change: a new price, an offer, holiday hours, a policy, a new contact detail. Emma answers from published facts within a minute, and stops using a fact as soon as you unpublish or archive it. Visitors can see anything Emma says, so only publish what may be public, and keep the website pages consistent.</p>
@@ -430,7 +443,7 @@ function ResourcesTab() {
       const row = {
         slug: f.slug.trim() || slugify(f.title), title: f.title.trim(), summary: f.summary.trim(), kind: f.kind, category: f.category.trim() || "General",
         tags: f.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 12), family: fam?.id ?? null, service_href: f.service_href.trim() || fam?.href || null,
-        body_md: f.body_md, sections: sectionsFromMarkdown(f.body_md), file_url: fileUrl || null, file_label: f.file_label.trim() || null, updated_at: new Date().toISOString(),
+        body_md: f.body_md, sections: sectionsFromMarkdown(f.body_md), file_url: fileUrl || null, file_label: f.file_label.trim() || null, updated_at: new Date().toISOString(), change_reason: f.id ? "Edited in the Emma control room" : "Added in the Emma control room",
         ...(status ? { status, ...(status === "published" ? { published_at: new Date().toISOString() } : {}) } : {}),
       };
       const res = f.id ? await db.from("resources").update(row).eq("id", f.id) : await db.from("resources").insert({ ...row, origin: "owner", status: status ?? "draft" });
@@ -439,7 +452,9 @@ function ResourcesTab() {
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
   }
   async function setStatus(id: string, status: string) {
-    const res = await db.from("resources").update({ status, updated_at: new Date().toISOString(), ...(status === "published" ? { published_at: new Date().toISOString() } : {}) }).eq("id", id);
+    const reason = status === "published" ? "Published from the Emma control room" : askReason(status);
+    if (reason === null) return;
+    const res = await db.from("resources").update({ status, change_reason: reason, updated_at: new Date().toISOString(), ...(status === "published" ? { published_at: new Date().toISOString() } : {}) }).eq("id", id);
     if (res.error) setErr(res.error.message); r.reload();
   }
   const ok = f.title.trim().length >= 5 && f.summary.trim().length >= 20;
@@ -513,6 +528,9 @@ function CoverageTab() {
     if (!form) return;
     setSaveMsg("");
     const patch = { enabled: Boolean(form.enabled), coverage_mode: Boolean(form.coverage_mode), daily_target: Math.max(0, Math.min(60, Math.round(Number(form.daily_target) || 0))), max_monthly_cost_usd: Math.max(0, Number(form.max_monthly_cost_usd) || 0), window_start: String(form.window_start), window_end: String(form.window_end), price_in_per_m: Math.max(0, Number(form.price_in_per_m) || 0), price_out_per_m: Math.max(0, Number(form.price_out_per_m) || 0), updated_at: new Date().toISOString() };
+    // Owner rule (2026-12-09): the monthly limit ($0.50) and the daily target change only with the owner's authorisation.
+    if ((patch.daily_target !== Number(s.daily_target) || patch.max_monthly_cost_usd !== Number(s.max_monthly_cost_usd)) &&
+      !window.confirm(`Change ${patch.daily_target !== Number(s.daily_target) ? `the daily target ${s.daily_target} → ${patch.daily_target}` : ""}${patch.daily_target !== Number(s.daily_target) && patch.max_monthly_cost_usd !== Number(s.max_monthly_cost_usd) ? " and " : ""}${patch.max_monthly_cost_usd !== Number(s.max_monthly_cost_usd) ? `the monthly limit $${s.max_monthly_cost_usd} → $${patch.max_monthly_cost_usd}` : ""}? Only the owner may authorise this; the change is recorded with your account.`)) return;
     const { error } = await db.from("blog_settings").update(patch).eq("id", 1);
     setSaveMsg(error ? error.message : "Saved. The engine uses these settings from its next run.");
     c.reload();
@@ -572,6 +590,7 @@ function CoverageTab() {
             </div>
             <div className="mt-3 flex items-center gap-3"><Btn small tone="primary" onClick={saveSettings}><Save className="h-3.5 w-3.5" aria-hidden="true" />Save settings</Btn>{saveMsg && <span className="text-sm">{saveMsg}</span>}</div>
           </Card>
+          <SettingsHistory />
           <Card title="Published content per service family (blog, knowledge base, resources; last 7 days)">
             <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1 pr-3">Family</th>{days.map((d) => <th key={d} className="px-1 py-1 text-center tabular-nums">{d.slice(5)}</th>)}<th className="px-1 py-1 text-center">7 days</th></tr></thead>
               <tbody>{fams.map((f) => {
@@ -579,7 +598,7 @@ function CoverageTab() {
                 const total = days.reduce((n, d) => n + (row[d] ?? 0), 0);
                 return <tr key={f.id} className="border-t border-border"><td className="py-1.5 pr-3"><Link to={f.href} className="hover:underline">{f.name}</Link></td>{days.map((d) => <td key={d} className="px-1 py-1.5 text-center tabular-nums">{row[d] ? <span className="font-semibold text-emerald-600">{row[d]}</span> : <span className="cursor-help text-muted-foreground" title={`Missed: ${reasonFor(f.id, d)}`}>·</span>}</td>)}<td className={`px-1 py-1.5 text-center tabular-nums ${total ? "" : "text-amber-600"}`}>{total || "missed"}</td></tr>;
               })}</tbody></table></div>
-            <p className="mt-2 text-xs text-muted-foreground">Hover a dot to see why that day was missed. Nothing is padded to hit a number: each piece must pass the 20-check quality gate with figures from its sources.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Hover a dot to see why that day was missed. Nothing is padded to hit a number: each piece must pass the 20-check quality gate with figures from its sources, then the relevance check (it must genuinely fit its family and meet a distinct reader need). A slot with no relevant story stays empty.</p>
           </Card>
           <Card title="Missed today">
             {fams.filter((f) => !grid[f.id]?.[today]).length === 0 ? <Empty>Every family has content today.</Empty> : (
@@ -588,6 +607,112 @@ function CoverageTab() {
           </Card>
         </>
       )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ settings history */
+function SettingsHistory() {
+  const h = useLoad(async () => check(await db.from("blog_settings_history").select("*").order("at", { ascending: false }).limit(20)), []);
+  return (
+    <Card title="Settings changes">
+      <ErrorText message={h.error} onRetry={h.reload} />
+      {h.loading ? <Loading /> : !h.data?.length ? <Empty>No changes recorded since the record started (9 Dec 2026). Limit and target: as set by the owner.</Empty> : (
+        <ul className="divide-y divide-border text-sm">{h.data.map((r) => (
+          <li key={r.id} className="py-1.5"><span className="text-xs text-muted-foreground">{when(r.at)} · {r.actor}</span>
+            <span className="block">{Object.entries(r.changes ?? {}).map(([k, v]: [string, any]) => `${label(k)}: ${JSON.stringify(v.from)} → ${JSON.stringify(v.to)}`).join(" · ")}</span></li>
+        ))}</ul>
+      )}
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------ content record */
+const ACTION_TONE = { published: "good", updated: "info", drafted: "muted", unpublished: "warn", archived: "warn", deleted: "bad" } as const;
+function RecordTab() {
+  const [filter, setFilter] = useState("all");
+  const r = useLoad(async () => {
+    let q = db.from("content_audit_log").select("*").order("at", { ascending: false }).limit(300);
+    if (filter === "removals") q = q.in("action", ["unpublished", "archived", "deleted"]);
+    else if (filter === "attention") q = q.eq("verify_status", "attention");
+    else if (filter !== "all") q = q.eq("action", filter);
+    return check(await q);
+  }, [filter]);
+  const rows = r.data ?? [];
+  return (
+    <div className="space-y-4">
+      <Card title="Content record">
+        <p className="mb-3 text-xs text-muted-foreground">Every publish, update, unpublish, archive and delete of blog articles, knowledge-base guides, resources and Emma's business facts, with the reason, recorded by the database (it can't be skipped). Each removal is then checked automatically: the page must return 404, be gone from the sitemap and from Emma's active knowledge; published pages that still link to it are listed for you to fix. Bulk deletes are refused unless a reason is recorded. The 53 hand-written knowledge-base guides live in the code and are not touched by the content engine.</p>
+        <div className="flex flex-wrap gap-1">{["all", "published", "updated", "removals", "attention"].map((f) => <Btn key={f} small tone={filter === f ? "primary" : undefined} onClick={() => setFilter(f)}>{f === "attention" ? "Needs attention" : label(f)}</Btn>)}<Btn small onClick={() => downloadCsv("content-record.csv", rows.map((x) => ({ at: x.at, type: x.content_type, action: x.action, title: x.title, path: x.path, reason: x.reason, actor: x.actor, verification: x.verify_status ?? "" })))}>Export CSV</Btn></div>
+      </Card>
+      <Card title={`Entries (${rows.length})`}>
+        <ErrorText message={r.error} onRetry={r.reload} />
+        {r.loading ? <Loading /> : !rows.length ? <Empty>Nothing here.</Empty> : (
+          <ul className="divide-y divide-border text-sm">{rows.map((x) => {
+            const v = x.verification ?? {};
+            return (
+              <li key={x.id} className="py-2">
+                <span className="flex flex-wrap items-center gap-2"><Pill tone={ACTION_TONE[x.action] ?? "info"}>{x.action}</Pill><strong className="min-w-0">{x.title ?? x.slug}</strong><span className="text-xs text-muted-foreground">{label(x.content_type)} · {x.path} · {when(x.at)} · {x.actor}</span>
+                  {x.verify_status && <Pill tone={x.verify_status === "verified" ? "good" : x.verify_status === "attention" ? "bad" : "info"}>{x.verify_status === "verified" ? "removal verified" : x.verify_status === "attention" ? "needs attention" : "verifying…"}</Pill>}</span>
+                <span className="block text-xs">Reason: {x.reason}</span>
+                {x.verification && <span className="block text-xs text-muted-foreground">Checked {when(v.checked_at)}: {v.republished ? "published again since (see its later entry)" : x.content_type === "fact" ? `Emma ${v.in_emma_knowledge ? "still uses it ✗" : "no longer uses it ✓"}` : `page ${v.http_status ?? "no answer"}${v.http_status === 404 || v.http_status === 410 ? " ✓" : " ✗"} · sitemap ${v.in_sitemap ? "still listed ✗" : "removed ✓"} · Emma ${v.in_emma_knowledge ? "still knows it ✗" : "forgotten ✓"}${v.linked_from?.length ? ` · still linked from ${v.linked_from.join(", ")}` : " · no internal links left ✓"}`}</span>}
+              </li>
+            );
+          })}</ul>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ SEO monitor */
+const ISSUE_LABEL: Record<string, string> = {
+  broken_link: "Broken internal link", outdated_link: "Outdated internal link (redirects)", orphaned: "Orphaned page", duplicate_title: "Duplicate title",
+  duplicate_description: "Duplicate description", duplicate_content: "Duplicate content", sitemap_error: "Sitemap URL returns an error", sitemap_unreachable: "Sitemap URL didn't answer",
+  sitemap_redirect: "Sitemap URL redirects", sitemap_noindex: "Sitemap URL is noindex", canonical_mismatch: "Canonical points elsewhere", canonical_missing: "No canonical",
+};
+function SeoMonitorTab() {
+  const r = useLoad(async () => {
+    const [runs, state] = await Promise.all([
+      db.from("seo_monitor_runs").select("*").order("id", { ascending: false }).limit(8),
+      db.from("content_guard_state").select("*").eq("id", 1).maybeSingle(),
+    ]);
+    return { runs: check(runs), state: check(state) };
+  }, []);
+  const [msg, setMsg] = useState("");
+  async function runNow() {
+    const { error } = await db.from("content_guard_state").update({ seo_run_requested_at: new Date().toISOString() }).eq("id", 1);
+    setMsg(error ? error.message : "Requested. The monitor starts within 10 minutes and crawls in batches; refresh this tab to follow it.");
+    r.reload();
+  }
+  const runs = r.data?.runs ?? [];
+  const last = runs.find((x) => x.status === "done");
+  const running = runs.find((x) => x.status === "running");
+  const issues = (last?.issues ?? []) as { kind: string; severity: string; path: string; detail: string; pages?: string[] }[];
+  const kinds = [...new Set(issues.map((i) => i.kind))];
+  return (
+    <div className="space-y-4">
+      <Card title="SEO cleanup monitor">
+        <p className="mb-3 text-xs text-muted-foreground">Once a day the monitor crawls every sitemap URL and every internal link it finds, and reports outdated URLs (links that redirect), broken internal links, orphaned pages (no internal link points to them), duplicate titles, descriptions and page text, and sitemap inconsistencies (errors, redirects, noindex, wrong canonical). It only reports; it never edits or deletes pages.</p>
+        <div className="flex flex-wrap items-center gap-3"><Btn small tone="primary" onClick={runNow} disabled={Boolean(running)}><RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />Run now</Btn><Btn small onClick={r.reload}>Refresh</Btn>{msg && <span className="text-sm">{msg}</span>}</div>
+        <ErrorText message={r.error} onRetry={r.reload} />
+        {running && <p className="mt-2 text-sm">Crawl in progress (started {when(running.started_at)}, phase: {running.phase}).</p>}
+        <p className="mt-2 text-xs text-muted-foreground">Last removal check: {when(r.data?.state?.last_removal_check)} · last crawl started: {when(r.data?.state?.last_seo_run)}</p>
+      </Card>
+      {r.loading ? <Loading /> : !last ? <Card title="Latest results"><Empty>No finished crawl yet.</Empty></Card> : (
+        <Card title={`Latest results: ${when(last.finished_at)} · ${last.pages_checked} URLs · ${issues.length} findings`}>
+          {!issues.length ? <Empty>No problems found.</Empty> : kinds.map((k) => {
+            const list = issues.filter((i) => i.kind === k);
+            return (
+              <details key={k} className="border-t border-border py-2" open={list[0].severity === "high"}>
+                <summary className="cursor-pointer text-sm"><Pill tone={list[0].severity === "high" ? "bad" : list[0].severity === "medium" ? "warn" : "muted"}>{list[0].severity}</Pill> <strong>{ISSUE_LABEL[k] ?? label(k)}</strong> ({list.length})</summary>
+                <ul className="mt-1 space-y-1 text-xs">{list.slice(0, 100).map((i, n) => <li key={n}><a href={i.path} target="_blank" rel="noreferrer" className="font-mono underline">{i.path}</a> — {i.detail}{i.pages?.length ? <span className="text-muted-foreground"> ({i.pages.join(", ")})</span> : null}</li>)}</ul>
+              </details>
+            );
+          })}
+        </Card>
+      )}
+      {runs.length > 1 && <Card title="Recent runs"><ul className="text-xs">{runs.map((x) => <li key={x.id}>{when(x.started_at)} · {x.status} · {x.pages_checked} URLs{x.summary ? ` · ${Object.entries(x.summary).filter(([k]) => !["pages", "sitemap"].includes(k)).map(([k, v]) => `${ISSUE_LABEL[k] ?? k}: ${v}`).join(", ") || "no findings"}` : ""}{x.error ? ` · ${x.error}` : ""}</li>)}</ul></Card>}
     </div>
   );
 }
