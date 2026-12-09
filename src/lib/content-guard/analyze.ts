@@ -9,7 +9,7 @@ export interface CrawledPage {
 }
 export interface Issue { kind: string; severity: "high" | "medium" | "low"; path: string; detail: string; pages?: string[] }
 
-const SKIP_LINK = /^\/(api|_build|assets|_serverFn|dashboard|portal|login|account|p\/|community)|\.(png|jpe?g|webp|svg|gif|ico|xml|txt|pdf|css|js|json|mp4|woff2?)$/i;
+const SKIP_LINK = /^\/(api|_build|assets|_serverFn|cdn-cgi|dashboard|portal|login|account|p\/)|\.(png|jpe?g|webp|svg|gif|ico|xml|txt|pdf|css|js|json|mp4|woff2?)$/i;
 
 /** Internal links on a page: same-site paths only, normalised (no query, hash or trailing slash). */
 export function extractLinks(html: string, origin: string): string[] {

@@ -36,9 +36,9 @@ t("garbage reply → null (not published)", parseRelevance("sure!") === null);
 
 /* ---- SEO monitor */
 const S = "https://www.emmaforyou.online";
-const html = `<html><head><title>Web design</title><link rel="canonical" href="${S}/services/website-design"><meta name="description" content="d"></head><body><main><a href="/contact">c</a><a href="${S}/blog/x?utm=1#h">b</a><a href="https://other.com/">o</a><a href="/images/a.png">i</a><a href="/services/">s</a><a href="/dashboard">d</a></main></body></html>`;
+const html = `<html><head><title>Web design</title><link rel="canonical" href="${S}/services/website-design"><meta name="description" content="d"></head><body><main><a href="/contact">c</a><a href="${S}/blog/x?utm=1#h">b</a><a href="https://other.com/">o</a><a href="/images/a.png">i</a><a href="/services/">s</a><a href="/dashboard">d</a><a href="/cdn-cgi/l/email-protection#abc">e</a><a href="/community/guidelines">g</a></main></body></html>`;
 const links = extractLinks(html, S);
-t("links: same-site, normalised, assets/private skipped", JSON.stringify(links.sort()) === JSON.stringify(["/blog/x", "/contact", "/services"]), links);
+t("links: same-site, normalised, assets/private/Cloudflare skipped, public community kept", JSON.stringify(links.sort()) === JSON.stringify(["/blog/x", "/community/guidelines", "/contact", "/services"]), links);
 const f = pageFacts(html);
 t("page facts: canonical, title, not noindex", f.canonical === `${S}/services/website-design` && f.title === "Web design" && f.noindex === false, f);
 t("noindex detected", pageFacts('<meta name="robots" content="noindex, follow">').noindex === true);

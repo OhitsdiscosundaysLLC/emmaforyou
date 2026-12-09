@@ -146,10 +146,10 @@ async function finish(db: Db, runId: string, patch: Record<string, unknown>, log
 }
 
 /* ---------------------------------------------------------------- context */
-async function existingArticles(db: Db): Promise<{ titles: string[]; slugs: Set<string>; kbSlugs: Set<string>; resSlugs: Set<string>; recentIndustries: string[] }> {
+async function existingArticles(db: Db): Promise<{ titles: string[]; seoTitles: Set<string>; slugs: Set<string>; kbSlugs: Set<string>; resSlugs: Set<string>; recentIndustries: string[] }> {
   const { POSTS } = await import("@/lib/blog-data");
-  const { data } = await db.from("blog_articles").select("title,slug,industry,published_at").order("published_at", { ascending: false }).limit(1000);
-  const rows = (data ?? []) as { title: string; slug: string; industry: string }[];
+  const { data } = await db.from("blog_articles").select("title,seo_title,slug,industry,status,published_at").order("published_at", { ascending: false }).limit(1000);
+  const rows = (data ?? []) as { title: string; seo_title: string | null; slug: string; industry: string; status: string }[];
   // Knowledge-base guides and resources count too, so no subject is repeated in another section.
   const { KNOWLEDGE } = await import("@/lib/knowledge-data");
   const { LEAD_MAGNETS } = await import("@/lib/lead-magnets");
@@ -160,6 +160,7 @@ async function existingArticles(db: Db): Promise<{ titles: string[]; slugs: Set<
   const kbRows = (kb.data ?? []) as { title: string; slug: string }[], resRows = (res.data ?? []) as { title: string; slug: string }[];
   return {
     titles: [...POSTS.map((p) => p.title), ...rows.map((r) => r.title), ...KNOWLEDGE.map((k) => k.title), ...kbRows.map((r) => r.title), ...resRows.map((r) => r.title), ...LEAD_MAGNETS.map((m) => m.title)],
+    seoTitles: new Set(rows.filter((r) => r.status === "published").map((r) => (r.seo_title ?? r.title).toLowerCase().trim())),
     slugs: new Set([...POSTS.map((p) => p.slug), ...rows.map((r) => r.slug)]),
     kbSlugs: new Set([...KNOWLEDGE.map((k) => k.slug), ...kbRows.map((r) => r.slug)]),
     resSlugs: new Set([...LEAD_MAGNETS.map((m) => m.slug), ...resRows.map((r) => r.slug)]),
@@ -469,6 +470,8 @@ export async function tick(request: Request, opts: { manual?: boolean; refresh?:
     // user need. A failure leaves the slot unpublished rather than stretching the topic.
     const relInput = { title: draft.title, excerpt: draft.excerpt, body: draft.body, family: fam ? { id: fam.id, name: fam.name, href: fam.href, keywords: fam.keywords } : null };
     const det = deterministicRelevance(relInput);
+    // Same search title as a live article = competing pages for one query (seen 2026-12-05 with two OpenAI–Salesforce posts).
+    if (existing.seoTitles.has(draft.seo_title.toLowerCase().trim())) { det.ok = false; det.reasons.push(`another live article already uses the search title "${draft.seo_title}"`); }
     if (!det.ok) {
       note("relevance", `rejected: ${det.reasons.join("; ")}`);
       relevanceRejects.push(`${draft.title}: ${det.reasons[0]}`);
