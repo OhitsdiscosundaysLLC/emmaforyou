@@ -3,7 +3,7 @@
  * Only descriptive facts and real page paths are included: no testimonials, results or claims from
  * marketing copy, so agents can't repeat them as evidence. Pricing comes only from pricing-data.
  */
-import { OFFICES, officeLine } from "@/lib/seo";
+import { OFFICES, officeLine } from "@/lib/offices";
 import { EXPERTISE } from "@/lib/services-data";
 import { ALL_SOLUTIONS, SOLUTION_CATEGORIES } from "@/lib/solutions";
 import { NICHES } from "@/lib/niches";

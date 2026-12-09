@@ -7,7 +7,7 @@ import { SERVICE_QA } from "./service-extras";
 import { KNOWLEDGE } from "./knowledge-data";
 import { TIERS } from "./pricing-data";
 import { SERVICE_TO_EXPERTISE } from "./services-data";
-import { OFFICES, officeLine, BUSINESS_PHONE_DISPLAY, BUSINESS_EMAIL } from "./seo";
+import { OFFICES, officeLine, CONTACT_LINE } from "./offices";
 
 /** Service pages win over the expertise page that shows the same content (mirrors seo-routes). */
 const canonicalForExpertise = (slug: string) => {
@@ -49,7 +49,7 @@ export function docs(): SearchDoc[] {
   }
   for (const a of KNOWLEDGE) out.push({ kind: "Guide", title: a.title, answer: a.excerpt, href: `/knowledge-base/${a.slug}` });
   // Office addresses (owner-provided, seo.ts OFFICES): one source for the site, Ask Emma and the agents.
-  out.push({ kind: "Answer", title: "Where is EmmaForYou located? Office address in Lagos and the USA", answer: `EmmaForYou's head office is at ${officeLine(OFFICES[0])}. The US address is ${officeLine(OFFICES[1])}. We meet clients in person across Lagos (please message or book a call before visiting) and work remotely with clients worldwide. Phone ${BUSINESS_PHONE_DISPLAY}, email ${BUSINESS_EMAIL}.`, href: "/contact" });
+  out.push({ kind: "Answer", title: "Where is EmmaForYou located? Office address in Lagos and the USA", answer: `EmmaForYou's head office is at ${officeLine(OFFICES[0])}. The US address is ${officeLine(OFFICES[1])}. We meet clients in person across Lagos (please message or book a call before visiting) and work remotely with clients worldwide. ${CONTACT_LINE}`, href: "/contact" });
   DOCS = out;
   return out;
 }

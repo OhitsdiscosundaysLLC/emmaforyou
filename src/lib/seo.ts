@@ -1,3 +1,4 @@
+import { OFFICES } from "./offices";
 /**
  * Central SEO helpers. Every public route builds its <head> with `pageHead()` so titles,
  * descriptions, canonicals, social tags and JSON-LD stay consistent and unique.
@@ -220,17 +221,7 @@ export function organizationLd(): JsonLd {
   };
 }
 
-/**
- * Office addresses given by the owner on 2026-12-09 (Lagos = head office; US = mailing/office address).
- * Lagos Island postcode: sources differ (101001 per Wikipedia/NIPOST area code; 101223 on some lists) — owner to confirm.
- */
-export const OFFICES = [
-  { id: "lagos", label: "Head office, Lagos", street: "15 Martins Street", locality: "Lagos Island", city: "Lagos", region: "Lagos State", postalCode: "101001", country: "NG", countryName: "Nigeria" },
-  { id: "us", label: "United States", street: "7661 Arundel Mills Blvd #1033", locality: "Hanover", city: "Hanover", region: "MD", postalCode: "21076", country: "US", countryName: "United States" },
-] as const;
-
-export const officeLine = (o: (typeof OFFICES)[number]) =>
-  o.country === "NG" ? `${o.street}, ${o.locality}, ${o.city}, ${o.countryName}` : `${o.street}, ${o.city}, ${o.region} ${o.postalCode}, USA`;
+export { OFFICES, officeLine } from "./offices";
 
 const officeAddressLd = (o: (typeof OFFICES)[number]) => ({
   "@type": "PostalAddress", streetAddress: o.street, addressLocality: o.country === "NG" ? `${o.locality}, ${o.city}` : o.city,
