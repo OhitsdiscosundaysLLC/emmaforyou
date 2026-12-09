@@ -8,7 +8,7 @@ import { EXPERTISE, SERVICES, SERVICE_TO_EXPERTISE } from "./services-data";
 import { SOLUTION_CATEGORIES } from "./solutions/categories";
 import { CREATIVE_FAMILY_OF } from "./creative-services-data";
 
-export type FamilyId = "web" | "ecom" | "design" | "ai" | "apps" | "marketing" | "web3" | "strategy" | "publishing" | "games" | "spaces" | "words" | "solutions";
+export type FamilyId = "web" | "ecom" | "design" | "ai" | "apps" | "marketing" | "web3" | "strategy" | "publishing" | "games" | "spaces" | "words" | "motion" | "solutions";
 
 export interface Family { id: FamilyId; name: string; short: string; hue: string; icon: string }
 export interface CatalogItem {
@@ -30,6 +30,7 @@ export const FAMILIES: Family[] = [
   { id: "games", name: "Game design & development", short: "2D, 3D, mobile and multiplayer games: design, art, UI, development and release.", hue: "#a46bff", icon: "🎮" },
   { id: "spaces", name: "Architecture, interiors & 3D", short: "Concept design, interior design, space planning and 3D renders of real spaces.", hue: "#ffb86b", icon: "🏛️" },
   { id: "words", name: "Writing, editing & translation", short: "Website and SEO content, business writing, proofreading and translation.", hue: "#4fd1a5", icon: "✍️" },
+  { id: "motion", name: "Video & animation", short: "2D and 3D animation, motion graphics, logo animation and explainer videos.", hue: "#ff6bd6", icon: "🎬" },
   { id: "solutions", name: "Ready-made solutions", short: "Build-ready systems you can try first, each with a live demo.", hue: "#7ee8fb", icon: "🧩" },
 ];
 

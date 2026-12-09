@@ -1,6 +1,7 @@
 /**
- * Creative service lines added by the owner on 2026-12-08: game design & development; physical architecture,
- * interior design & 3D visualisation; writing, editing & translation. Merged into EXPERTISE / SERVICES /
+ * Creative service lines added by the owner: game design & development; physical architecture, interior design
+ * & 3D visualisation; writing, editing & translation (2026-12-08); video & animation (2D, 3D, motion graphics,
+ * explainers; 2026-12-09). Merged into EXPERTISE / SERVICES /
  * service extras / service Q&A the same way as publishing-data.ts, so the service pages, catalogue,
  * navigation, footer, sitemap, search, llms.txt and Ask Emma all describe these offers the same way.
  *
@@ -23,19 +24,21 @@
 import type { ServiceItem } from "./services-data";
 import type { InquiryQuestion, ServiceExtra, ServiceQA } from "./service-extras";
 
-export type CreativeFamily = "games" | "spaces" | "words";
+export type CreativeFamily = "games" | "spaces" | "words" | "motion";
 
 /** Hub service pages (/services/<slug>); each renders the expertise record of the same slug. */
 export const CREATIVE_SERVICES = [
   { slug: "game-design-development", name: "Game Design & Development", icon: "🎮", short: "2D, 3D, mobile and multiplayer games" },
   { slug: "architecture-interior-3d-design", name: "Architecture, Interior & 3D Design", icon: "🏛️", short: "Spaces designed and visualised in 3D" },
   { slug: "writing-translation", name: "Writing, Editing & Translation", icon: "✍️", short: "Clear words in the languages you need" },
+  { slug: "video-animation", name: "Video & Animation", icon: "🎬", short: "2D, 3D, motion graphics and explainers" },
 ];
 
 export const CREATIVE_FAMILY_OF: Record<string, CreativeFamily> = {
   "game-design-development": "games", "mobile-game-development": "games",
   "architecture-interior-3d-design": "spaces", "interior-design": "spaces", "3d-rendering-visualization": "spaces",
   "writing-translation": "words", "content-writing": "words", "proofreading-editing": "words", "translation-localization": "words",
+  "video-animation": "motion", "2d-animation": "motion", "3d-animation": "motion", "motion-graphics": "motion", "explainer-videos": "motion",
 };
 
 export const isCreativeSlug = (s: string) => s in CREATIVE_FAMILY_OF;
@@ -57,6 +60,13 @@ export const CREATIVE_LINKS: Record<CreativeFamily, { slug: string; label: strin
     { slug: "proofreading-editing", label: "Proofreading & Editing", to: "/expertise/proofreading-editing", short: "Correct, clear and consistent" },
     { slug: "translation-localization", label: "Translation & Localisation", to: "/expertise/translation-localization", short: "Documents, websites and marketing" },
   ],
+  motion: [
+    { slug: "video-animation", label: "Video & Animation", to: "/services/video-animation", short: "2D, 3D and motion design" },
+    { slug: "2d-animation", label: "2D Animation", to: "/expertise/2d-animation", short: "Characters, cartoons and whiteboard" },
+    { slug: "3d-animation", label: "3D Animation", to: "/expertise/3d-animation", short: "Products, characters and spaces" },
+    { slug: "motion-graphics", label: "Motion Graphics & Logo Animation", to: "/expertise/motion-graphics", short: "Brand, social and UI motion" },
+    { slug: "explainer-videos", label: "Explainer Videos", to: "/expertise/explainer-videos", short: "Your offer explained in a short video" },
+  ],
 };
 
 /** Existing pages that belong next to each family (linked, not duplicated). */
@@ -74,6 +84,11 @@ const NEIGHBOURS: Record<CreativeFamily, { label: string; to: string; short: str
     { label: "Copywriting", to: "/expertise/copywriting", short: "Sales and ad copy" },
     { label: "eBook Publishing", to: "/services/ebook-publishing", short: "Formatting, covers and launch" },
     { label: "SEO", to: "/expertise/seo", short: "Get the writing found" },
+  ],
+  motion: [
+    { label: "3D Rendering & Visualisation", to: "/expertise/3d-rendering-visualization", short: "Still renders and walkthroughs" },
+    { label: "Social Media", to: "/services/social-media", short: "Put the videos to work" },
+    { label: "Paid Advertising", to: "/services/ad-marketing", short: "Video ads that run" },
   ],
 };
 
@@ -473,6 +488,210 @@ export const CREATIVE_EXPERTISE: ServiceItem[] = [
       QUOTE_FAQ("translation"),
     ],
   },
+
+  /* ------------------------------ Motion ------------------------------ */
+  {
+    slug: "video-animation",
+    name: "Video & Animation",
+    short: "2D and 3D animation, motion graphics, logo animation, explainer videos, product and architectural animation, and animated ads for social media and websites.",
+    icon: "🎬", gradient: "from-fuchsia-500 to-orange-500",
+    hero: {
+      headline: "Video and Animation Services: 2D, 3D and Motion Graphics That Explain and Sell.",
+      sub: "2D and 3D animation, character animation, motion graphics and logo animation, animated explainer videos, product and architectural animation, whiteboard animation and short animated ads, scripted, designed and animated for websites, social media, presentations and ads.",
+    },
+    pains: [
+      { icon: "❌", title: "An offer that's hard to explain", body: "Services, apps and products that need a long conversation lose people who only have a minute." },
+      { icon: "❌", title: "Static posts that get scrolled past", body: "Feeds and ads reward motion; flat images get less attention." },
+      { icon: "❌", title: "A product that doesn't exist yet", body: "No footage to show investors, buyers or a crowdfunding page." },
+      { icon: "❌", title: "Videos that look off-brand", body: "Templates and mixed freelancers give a look that doesn't match the rest of your brand." },
+    ],
+    criteria: [
+      { title: "Story first", body: "A script and storyboard you approve before any animation starts." },
+      { title: "On-brand", body: "Your colours, type, logo and tone in every frame." },
+      { title: "Made for where it plays", body: "Lengths, aspect ratios and captions for websites, reels, stories, ads and presentations." },
+      { title: "Clear sign-off points", body: "Script, storyboard, style frames and animation approved in stages, so changes stay cheap." },
+    ],
+    process: [
+      { phase: "Phase 1", title: "Script & storyboard", bullets: ["Goal, audience and where the video will play", "Script and voice-over direction", "Storyboard and style frames"] },
+      { phase: "Phase 2", title: "Design & animate", bullets: ["Characters, scenes, models or graphics", "2D or 3D animation", "Voice-over, music and sound effects as agreed"] },
+      { phase: "Phase 3", title: "Deliver", bullets: ["Revisions within the agreed rounds", "Exports for each platform and aspect ratio", "Captions and thumbnails if wanted"] },
+    ],
+    results: [],
+    forYou: [
+      "You need an explainer video for your website, app or pitch",
+      "You want animated ads, reels or logo animations for social media",
+      "You need 3D product or architectural animation before anything is built",
+      "You're a school, NGO or brand that wants educational or character animation",
+    ],
+    tools: ["2D animation", "3D animation", "Motion graphics", "Character animation", "Storyboards", "Voice-over & sound (as agreed)", "MP4 & social formats", "Lottie for web & apps"],
+    faqs: [
+      { q: "What kinds of animation do you make?", a: "2D animation (character, cartoon and whiteboard), 3D animation (product, character, architectural and environments), motion graphics and logo animation, animated explainer videos, animated ads and social clips, and web/app animation such as Lottie files." },
+      { q: "Do you write the script?", a: "Yes, if you want us to. Most projects start with a script and storyboard that you approve before any animation begins; you can also supply your own script." },
+      { q: "Can you add voice-over and music?", a: "Yes. Voice-over, music and sound effects are agreed per project, including the language and whether licensed music or a recorded voice is needed." },
+      { q: "Do you also shoot live-action video?", a: "Our focus is animation and motion design. Tell us what you need and we'll say honestly whether it's something we deliver." },
+      QUOTE_FAQ("animation"),
+    ],
+  },
+  {
+    slug: "2d-animation",
+    name: "2D Animation",
+    short: "2D animation services: character and cartoon animation, whiteboard animation, animated explainers and educational animation.",
+    icon: "✏️", gradient: "from-orange-500 to-fuchsia-500",
+    hero: {
+      headline: "2D Animation Services: Characters, Cartoons and Whiteboard Videos.",
+      sub: "Character and cartoon animation, 2D explainer and educational animation, whiteboard animation and animated social clips, designed in your brand style from script and storyboard to final export.",
+    },
+    pains: [
+      { icon: "❌", title: "Ideas that need a story", body: "Some messages land better with characters and scenes than with text or slides." },
+      { icon: "❌", title: "Generic template characters", body: "Off-the-shelf characters look like everyone else's videos." },
+      { icon: "❌", title: "Lessons that don't stick", body: "Learners switch off when educational content is just talking and text." },
+      { icon: "❌", title: "Inconsistent style across videos", body: "Each video looks different, so the series never feels like one brand." },
+    ],
+    criteria: [
+      { title: "Characters designed for you", body: "Original characters and scenes in a style that fits your audience." },
+      { title: "Clear storytelling", body: "Script and storyboard shaped around one message per video." },
+      { title: "Reusable assets", body: "Characters and backgrounds kept for future episodes and posts." },
+      { title: "Right length and format", body: "Exports for website, social and presentation use." },
+    ],
+    process: [
+      { phase: "Phase 1", title: "Story", bullets: ["Script and voice-over direction", "Character and style design", "Storyboard"] },
+      { phase: "Phase 2", title: "Animate", bullets: ["Backgrounds and scenes", "Character animation", "Sound and voice as agreed"] },
+      { phase: "Phase 3", title: "Deliver", bullets: ["Revisions", "Exports per platform", "Source characters kept for later videos"] },
+    ],
+    results: [],
+    forYou: [
+      "You want a character-led explainer or brand story",
+      "You need educational or training animation",
+      "You want a whiteboard-style video",
+      "You want a recurring animated series for social media",
+    ],
+    tools: ["Character design", "Cartoon animation", "Whiteboard animation", "Storyboards", "Social formats", "Lottie for web & apps"],
+    faqs: [
+      { q: "2D or 3D animation?", a: "2D is usually quicker to produce and suits characters, explainers and illustrated styles. 3D suits products, spaces and realistic objects. We'll recommend the one that fits your message and budget." },
+      { q: "Can the characters be reused?", a: "Yes. Characters and backgrounds are kept so later videos and posts stay consistent; ownership is written into the quote." },
+      QUOTE_FAQ("2D animation"),
+    ],
+  },
+  {
+    slug: "3d-animation",
+    name: "3D Animation",
+    short: "3D animation services: product animation, 3D character animation, architectural and interior animation, and 3D environments.",
+    icon: "🧊", gradient: "from-sky-500 to-fuchsia-500",
+    hero: {
+      headline: "3D Animation Services for Products, Characters and Spaces.",
+      sub: "3D product animation, 3D character animation, architectural and interior walkthrough animation, and animated 3D environments, for launches, presentations, websites, ads and games.",
+    },
+    pains: [
+      { icon: "❌", title: "Products that can't be filmed yet", body: "Prototypes aren't ready, or the inside of the product is what matters." },
+      { icon: "❌", title: "Off-plan projects that need to sell", body: "Buyers and investors want to move through the space, not read a plan." },
+      { icon: "❌", title: "Features hidden inside the product", body: "Exploded views and cut-aways explain what photos can't." },
+      { icon: "❌", title: "3D that looks cheap", body: "Poor lighting, materials and motion undermine a premium product." },
+    ],
+    criteria: [
+      { title: "Accurate models", body: "Built from your CAD files, drawings, dimensions or product photos." },
+      { title: "Believable light and motion", body: "Realistic materials, lighting and camera movement as far as inputs allow." },
+      { title: "Explains, not just shows", body: "Exploded views, cut-aways and callouts where they help." },
+      { title: "Reusable model", body: "The 3D model is kept for stills, new angles and future videos." },
+    ],
+    process: [
+      { phase: "Phase 1", title: "Inputs & storyboard", bullets: ["CAD, drawings or product details", "Shot list and storyboard", "Style and lighting references"] },
+      { phase: "Phase 2", title: "Model & animate", bullets: ["3D model and materials", "Animation and camera moves", "Draft renders for approval"] },
+      { phase: "Phase 3", title: "Render & deliver", bullets: ["Final render", "Sound and captions as agreed", "Exports and stills"] },
+    ],
+    results: [],
+    forYou: [
+      "You're launching a product and need a 3D animation for the site or ads",
+      "You're selling a building or interior before it's finished",
+      "You need 3D characters for a brand, game or series",
+      "You need 3D environments for a game, presentation or event screen",
+    ],
+    tools: ["3D modelling", "Product animation", "Character animation", "Architectural walkthroughs", "Exploded views", "4K & social exports"],
+    faqs: [
+      { q: "What do you need to start a 3D product animation?", a: "CAD files if you have them; otherwise dimensions, photos from several angles and the materials and finishes, plus what the video needs to show." },
+      { q: "Can you animate my building or interior?", a: "Yes: from plans or drawings we build the model and animate a walkthrough or fly-through, and can deliver stills from the same model." },
+      QUOTE_FAQ("3D animation"),
+    ],
+  },
+  {
+    slug: "motion-graphics",
+    name: "Motion Graphics & Logo Animation",
+    short: "Motion graphics design: logo animation, animated social posts and ads, title and lower-third animation, data animation and UI/Lottie animation.",
+    icon: "✨", gradient: "from-fuchsia-500 to-violet-600",
+    hero: {
+      headline: "Motion Graphics Design and Logo Animation for Brands.",
+      sub: "Logo animation and intros, animated social posts, reels and ads, kinetic typography, animated charts and data, titles and lower thirds, and lightweight UI and Lottie animation for websites and apps, all in your brand style.",
+    },
+    pains: [
+      { icon: "❌", title: "A logo that just sits there", body: "Video intros, reels and presentations open with a static image." },
+      { icon: "❌", title: "Social posts that don't stop the scroll", body: "Flat graphics get less attention than motion." },
+      { icon: "❌", title: "Numbers that don't land", body: "Charts and statistics are hard to follow on a slide or in a feed." },
+      { icon: "❌", title: "Heavy video files on the website", body: "Large videos slow pages down where a light animation would do." },
+    ],
+    criteria: [
+      { title: "Brand-true", body: "Your colours, type and logo rules respected." },
+      { title: "Short and purposeful", body: "Motion that carries a message, not decoration." },
+      { title: "Every format", body: "Square, vertical and widescreen exports; transparent versions where needed." },
+      { title: "Light for the web", body: "Lottie or optimised files for websites and apps." },
+    ],
+    process: [
+      { phase: "Phase 1", title: "Concept", bullets: ["What the motion should say", "Style frames", "Formats and lengths"] },
+      { phase: "Phase 2", title: "Animate", bullets: ["Motion design", "Sound as agreed", "Draft for review"] },
+      { phase: "Phase 3", title: "Deliver", bullets: ["Revisions", "Exports per format", "Lottie or transparent files if needed"] },
+    ],
+    results: [],
+    forYou: [
+      "You want an animated logo or intro for videos and presentations",
+      "You need animated posts, reels or ads",
+      "You have data or a process to explain visually",
+      "You want light animations for your website or app",
+    ],
+    tools: ["Logo animation", "Kinetic typography", "Animated social posts", "Data animation", "Lottie (web & app)", "Transparent exports"],
+    faqs: [
+      { q: "What's the difference between motion graphics and animation?", a: "Motion graphics animate graphic design (logos, text, shapes, charts and UI) rather than characters or stories. They're ideal for brand intros, social posts, ads and explaining data." },
+      { q: "Can I use the animation on my website?", a: "Yes. We can export light Lottie files or optimised video for websites and apps, so pages stay fast." },
+      QUOTE_FAQ("motion graphics"),
+    ],
+  },
+  {
+    slug: "explainer-videos",
+    name: "Explainer Videos",
+    short: "Animated explainer videos for products, services, apps and pitches: script, storyboard, voice-over and 2D or 3D animation.",
+    icon: "▶️", gradient: "from-violet-500 to-orange-500",
+    hero: {
+      headline: "Animated Explainer Videos That Make Your Offer Easy to Understand.",
+      sub: "Short animated explainer videos for websites, apps, products, services, fundraising pitches and training: script, storyboard, voice-over and 2D or 3D animation built around one clear message.",
+    },
+    pains: [
+      { icon: "❌", title: "Visitors don't get it quickly", body: "If the homepage needs a long read, many visitors leave before they understand the offer." },
+      { icon: "❌", title: "The same questions on every sales call", body: "Prospects ask what it is and how it works before they ask about price." },
+      { icon: "❌", title: "Pitches that run long", body: "Investors and partners need the idea in a minute or two." },
+      { icon: "❌", title: "Onboarding that relies on people", body: "New customers or staff need the same explanation again and again." },
+    ],
+    criteria: [
+      { title: "One clear message", body: "Problem, solution and next step, without trying to say everything." },
+      { title: "Written for your audience", body: "Language, examples and tone that fit who's watching." },
+      { title: "Approved in stages", body: "Script, storyboard and style frames signed off before animation." },
+      { title: "Ready to use everywhere", body: "Versions for your website, social, ads and presentations." },
+    ],
+    process: [
+      { phase: "Phase 1", title: "Script", bullets: ["Audience and the one message", "Script", "Voice-over direction"] },
+      { phase: "Phase 2", title: "Storyboard & style", bullets: ["Storyboard", "Style frames", "Voice-over recording as agreed"] },
+      { phase: "Phase 3", title: "Animate & deliver", bullets: ["2D or 3D animation", "Music, sound and captions", "Exports and cut-downs"] },
+    ],
+    results: [],
+    forYou: [
+      "You're launching a product, app or service that needs explaining",
+      "You want a video at the top of your homepage or landing page",
+      "You're pitching to investors or partners",
+      "You want onboarding or training videos",
+    ],
+    tools: ["Scriptwriting", "Storyboards", "2D or 3D animation", "Voice-over (as agreed)", "Captions", "Social cut-downs"],
+    faqs: [
+      { q: "How long should an explainer video be?", a: "Usually short: long enough to state the problem, show the solution and give one next step. We'll recommend a length for where it will play." },
+      { q: "Can it be in more than one language?", a: "Yes. We can translate captions between English, French, Spanish and German, and agree voice-overs in other languages per project." },
+      QUOTE_FAQ("explainer video"),
+    ],
+  },
 ];
 
 /* ------------------------------ Page extras ------------------------------ */
@@ -637,6 +856,91 @@ export const CREATIVE_EXTRAS: Record<string, ServiceExtra> = {
       START,
     ],
   },
+
+  "video-animation": {
+    audience: "For businesses, founders, schools, NGOs and creators who need animation for websites, social media, ads or presentations.",
+    deliverables: ["Script and storyboard", "Style frames, characters or 3D models", "2D or 3D animation", "Voice-over, music and sound as agreed", "Captions and thumbnails", "Exports for each platform"],
+    timeline: QUOTE_TIMELINE, engagement: "Per-video quote, or a monthly content plan", demo: "workflow",
+    workflow: [
+      { label: "Brief", detail: "Goal, audience, platform" },
+      { label: "Script", detail: "One clear message" },
+      { label: "Storyboard", detail: "Scenes and style frames" },
+      { label: "Animate", detail: "2D, 3D or motion" },
+      { label: "Deliver", detail: "Exports per platform" },
+    ],
+    questions: [
+      { id: "type", label: "What kind of video?", options: ["Explainer video", "2D animation", "3D animation", "Motion graphics / logo", "Animated ads or reels", "Not sure"], multi: true },
+      { id: "where", label: "Where will it play?", options: ["Website", "Social media", "Ads", "Presentations or events", "App"], multi: true },
+      START,
+    ],
+  },
+  "2d-animation": {
+    audience: "For brands, educators and creators who want character, cartoon or whiteboard animation.",
+    deliverables: ["Script and storyboard", "Original character and background design", "2D animation", "Voice-over and sound as agreed", "Exports per platform", "Characters kept for future videos"],
+    timeline: QUOTE_TIMELINE, engagement: "Per-video quote, or a series", demo: "workflow",
+    workflow: [
+      { label: "Script", detail: "Story and voice" },
+      { label: "Design", detail: "Characters and scenes" },
+      { label: "Storyboard", detail: "Shot by shot" },
+      { label: "Animate", detail: "2D animation" },
+      { label: "Deliver", detail: "Exports and assets" },
+    ],
+    questions: [
+      { id: "style", label: "Which style?", options: ["Characters / cartoon", "Whiteboard", "Flat illustration", "Not sure"] },
+      { id: "count", label: "How many videos?", options: ["One video", "A short series", "Ongoing"] },
+      START,
+    ],
+  },
+  "3d-animation": {
+    audience: "For product businesses, developers, architects and studios that need 3D motion.",
+    deliverables: ["Shot list and storyboard", "3D model, materials and lighting", "Draft renders for approval", "Final 3D animation", "Stills from the same model", "Exports per platform"],
+    timeline: QUOTE_TIMELINE, engagement: "Per-project quote", demo: "workflow",
+    workflow: [
+      { label: "Inputs", detail: "CAD, plans or photos" },
+      { label: "Model", detail: "Geometry and materials" },
+      { label: "Animate", detail: "Motion and cameras" },
+      { label: "Render", detail: "Lighting and final frames" },
+      { label: "Deliver", detail: "Video and stills" },
+    ],
+    questions: [
+      { id: "subject", label: "What should we animate?", options: ["A product", "A building or interior", "A character", "An environment or scene"] },
+      { id: "inputs", label: "What do you have?", options: ["CAD or 3D files", "Drawings or plans", "Photos and dimensions", "Just an idea"] },
+      START,
+    ],
+  },
+  "motion-graphics": {
+    audience: "For brands and marketers who want motion in logos, posts, ads, presentations and interfaces.",
+    deliverables: ["Style frames", "Logo animation or intro", "Animated posts, reels or ads", "Titles, lower thirds or data animation", "Lottie or optimised web files", "Exports per format"],
+    timeline: QUOTE_TIMELINE, engagement: "Per-project quote, or a monthly content plan", demo: "workflow",
+    workflow: [
+      { label: "Concept", detail: "What it should say" },
+      { label: "Style", detail: "Frames in your brand" },
+      { label: "Animate", detail: "Motion design" },
+      { label: "Review", detail: "Feedback rounds" },
+      { label: "Deliver", detail: "Every format" },
+    ],
+    questions: [
+      { id: "type", label: "What do you need?", options: ["Logo animation", "Social posts / reels", "Ads", "Presentation or event graphics", "Website or app animation"], multi: true },
+      START,
+    ],
+  },
+  "explainer-videos": {
+    audience: "For companies explaining a product, service, app or idea to customers, investors or staff.",
+    deliverables: ["Script", "Storyboard and style frames", "Voice-over as agreed", "2D or 3D animation", "Music, sound and captions", "Website, social and ad versions"],
+    timeline: QUOTE_TIMELINE, engagement: "Per-video quote", demo: "workflow",
+    workflow: [
+      { label: "Message", detail: "One clear idea" },
+      { label: "Script", detail: "Problem → solution → next step" },
+      { label: "Storyboard", detail: "Scenes and style" },
+      { label: "Animate", detail: "2D or 3D" },
+      { label: "Deliver", detail: "All versions" },
+    ],
+    questions: [
+      { id: "what", label: "What are we explaining?", options: ["A product", "A service", "An app or software", "A pitch", "Training or onboarding"] },
+      { id: "voice", label: "Voice-over?", options: ["Yes", "Captions only", "Not sure"] },
+      START,
+    ],
+  },
 };
 
 /* ------------------------------ Direct answers ------------------------------ */
@@ -687,5 +991,26 @@ export const CREATIVE_QA: Record<string, ServiceQA[]> = {
     { q: "What's the difference between translation and localisation?", a: "Translation changes the language. Localisation also adapts what doesn't travel: currencies, dates, units, examples, idioms, images and tone, so the content feels written for that market." },
     { q: "Is AI replacing translators?", a: "Machine translation is useful for drafts and getting the gist. For anything customers, partners or regulators will read, a fluent person still needs to check meaning, terms and tone; that review is part of every translation we deliver." },
     QUOTE_INFO("The language pair, the files or website, the word count, the audience and whether you want human or machine-assisted translation."),
+  ],
+  "video-animation": [
+    { q: "What does an animation studio do?", a: "It plans, designs and animates video: scripts, storyboards, characters or 3D models, animation, sound and final exports, for uses such as explainer videos, ads, social media, training and product launches." },
+    { q: "Which is better for my business, 2D or 3D animation?", a: "2D suits explainers, characters and illustrated brand styles and is usually faster to produce. 3D suits products, buildings and realistic objects. The message and where the video plays usually decide." },
+    QUOTE_INFO("What the video is for, where it will play, the style you like (examples help), any script or brand guidelines, and whether you need voice-over."),
+  ],
+  "2d-animation": [
+    { q: "What is 2D animation?", a: "Animation drawn or built in two dimensions: characters, illustrations, shapes and text moving on a flat plane. It's widely used for explainers, cartoons, education and social content." },
+    QUOTE_INFO("The script or idea, the style you want, the number of videos and where they'll play."),
+  ],
+  "3d-animation": [
+    { q: "What is 3D product animation?", a: "A video made from a 3D model of your product, showing it from any angle, in use, or taken apart, without needing a finished prototype or a film shoot." },
+    QUOTE_INFO("CAD files, drawings or photos and dimensions, what the animation should show, and where it will be used."),
+  ],
+  "motion-graphics": [
+    { q: "What is motion graphics design?", a: "Animating graphic elements such as logos, text, icons, charts and interface parts, to make brand intros, social posts, ads, presentations and explainers clearer and more engaging." },
+    QUOTE_INFO("Your logo and brand guidelines, what you need animated, formats and lengths."),
+  ],
+  "explainer-videos": [
+    { q: "What is an explainer video?", a: "A short video, usually animated, that explains a product, service or idea: the problem, how it's solved and what to do next. It's often placed on a homepage or landing page, or used in pitches and onboarding." },
+    QUOTE_INFO("What you're explaining, who will watch it, where it will play, and any script or brand materials."),
   ],
 };

@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarCheck, MessageCircle, Sparkles, Phone } from "lucide-react";
+import { CalendarCheck, MessageCircle, Sparkles, Phone, MapPin } from "lucide-react";
 import ToolShell from "../components/tools/ToolShell";
 import FounderCard from "../components/future/FounderCard";
 import ContactForm from "../components/tools/ContactForm";
-import { pageHead, breadcrumbLd, WHATSAPP_URL, ORG_ID, absoluteUrl, BUSINESS_PHONE, BUSINESS_PHONE_DISPLAY, BUSINESS_EMAIL } from "@/lib/seo";
+import { pageHead, breadcrumbLd, WHATSAPP_URL, ORG_ID, absoluteUrl, BUSINESS_PHONE, BUSINESS_PHONE_DISPLAY, BUSINESS_EMAIL, OFFICES, officeLine } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   component: Page,
@@ -27,7 +27,7 @@ function Page() {
       intro="The fastest way to reach us is WhatsApp. Prefer to plan ahead? Book a free call. Or send a message below and we'll reply on WhatsApp or email."
       answers={[
         { q: "How fast do you reply?", a: "We aim to reply to WhatsApp messages within hours during working days. Emma, our AI assistant, answers questions instantly at any time." },
-        { q: "Where are you based?", a: "EmmaForYou is based in Lagos, Nigeria. We meet clients in person across Lagos, and work with clients in the USA, the UK, Europe and across Africa by video call and WhatsApp." },
+        { q: "Where are you based?", a: `EmmaForYou's head office is at ${officeLine(OFFICES[0])}, and our US address is ${officeLine(OFFICES[1])}. We meet clients in person across Lagos, and work with clients in the USA, the UK, Europe and across Africa by video call and WhatsApp.` },
       ]}
       width="max-w-5xl"
     >
@@ -41,7 +41,17 @@ function Page() {
             <CalendarCheck className="h-6 w-6 shrink-0 text-[var(--emma-violet)]" /><span><span className="block font-semibold">Book a free strategy call</span><span className="block text-sm text-muted-foreground">30 minutes, at a time that suits you. Confirmation by email.</span></span>
           </Link>
           <div className="flex items-start gap-4 rounded-[20px] border border-border bg-card p-5">
-            <Phone className="h-6 w-6 shrink-0 text-[var(--emma-violet)]" aria-hidden="true" /><span><span className="block font-semibold">Phone and email</span><span className="block text-sm text-muted-foreground"><a href={`tel:${BUSINESS_PHONE}`} className="font-medium text-foreground underline-offset-2 hover:underline">{BUSINESS_PHONE_DISPLAY}</a> · <a href={`mailto:${BUSINESS_EMAIL}`} className="font-medium text-foreground underline-offset-2 hover:underline">{BUSINESS_EMAIL}</a><br />Based in Lagos, Nigeria. In-person meetings across Lagos (<Link to="/website-design-lagos" className="font-medium text-foreground underline-offset-2 hover:underline">website design in Lagos</Link>).</span></span>
+            <Phone className="h-6 w-6 shrink-0 text-[var(--emma-violet)]" aria-hidden="true" /><span><span className="block font-semibold">Phone and email</span><span className="block text-sm text-muted-foreground"><a href={`tel:${BUSINESS_PHONE}`} className="font-medium text-foreground underline-offset-2 hover:underline">{BUSINESS_PHONE_DISPLAY}</a> · <a href={`mailto:${BUSINESS_EMAIL}`} className="font-medium text-foreground underline-offset-2 hover:underline">{BUSINESS_EMAIL}</a><br />In-person meetings across Lagos (<Link to="/website-design-lagos" className="font-medium text-foreground underline-offset-2 hover:underline">website design in Lagos</Link>).</span></span>
+          </div>
+          <div className="flex items-start gap-4 rounded-[20px] border border-border bg-card p-5">
+            <MapPin className="h-6 w-6 shrink-0 text-[var(--emma-violet)]" aria-hidden="true" />
+            <span>
+              <span className="block font-semibold">Our offices</span>
+              {OFFICES.map((o) => (
+                <address key={o.id} className="mt-1 block text-sm not-italic text-muted-foreground"><span className="font-medium text-foreground">{o.label}:</span> {officeLine(o)}</address>
+              ))}
+              <span className="mt-1 block text-xs text-muted-foreground">Planning to visit? Please book a call or message us first.</span>
+            </span>
           </div>
           <button onClick={() => window.dispatchEvent(new Event("efy-open-ask"))} className="flex w-full items-start gap-4 rounded-[20px] border border-border bg-card p-5 text-left hover:border-[var(--emma-violet)]">
             <Sparkles className="h-6 w-6 shrink-0 text-[var(--emma-violet)]" /><span><span className="block font-semibold">Ask Emma AI</span><span className="block text-sm text-muted-foreground">Instant answers about services, prices and timelines, any time.</span></span>

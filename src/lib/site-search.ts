@@ -7,6 +7,7 @@ import { SERVICE_QA } from "./service-extras";
 import { KNOWLEDGE } from "./knowledge-data";
 import { TIERS } from "./pricing-data";
 import { SERVICE_TO_EXPERTISE } from "./services-data";
+import { OFFICES, officeLine, BUSINESS_PHONE_DISPLAY, BUSINESS_EMAIL } from "./seo";
 
 /** Service pages win over the expertise page that shows the same content (mirrors seo-routes). */
 const canonicalForExpertise = (slug: string) => {
@@ -47,6 +48,8 @@ export function docs(): SearchDoc[] {
     out.push({ kind: "Pricing", title: `How much is the ${t.name} plan? Price and what's included`, answer: `The ${t.name} plan ${price}, for ${t.audience.toLowerCase()}. It includes ${t.features.slice(0, 5).join(", ").toLowerCase()}.`, href: "/pricing" });
   }
   for (const a of KNOWLEDGE) out.push({ kind: "Guide", title: a.title, answer: a.excerpt, href: `/knowledge-base/${a.slug}` });
+  // Office addresses (owner-provided, seo.ts OFFICES): one source for the site, Ask Emma and the agents.
+  out.push({ kind: "Answer", title: "Where is EmmaForYou located? Office address in Lagos and the USA", answer: `EmmaForYou's head office is at ${officeLine(OFFICES[0])}. The US address is ${officeLine(OFFICES[1])}. We meet clients in person across Lagos (please message or book a call before visiting) and work remotely with clients worldwide. Phone ${BUSINESS_PHONE_DISPLAY}, email ${BUSINESS_EMAIL}.`, href: "/contact" });
   DOCS = out;
   return out;
 }
@@ -59,6 +62,12 @@ export const SYN: Record<string, string[]> = {
   ads: ["advertising", "ad", "meta", "google", "facebook"], seo: ["google", "search", "rank"], google: ["seo", "search"], rank: ["seo", "google"],
   book: ["call", "appointment", "booking", "schedule"], call: ["book", "strategy", "phone"], long: ["time", "timeline", "weeks"], fast: ["time", "quick", "timeline"],
   app: ["mobile", "application"], email: ["newsletter", "mail"], refund: ["guarantee", "money"], contact: ["whatsapp", "call", "email"],
+  game: ["games", "gaming", "multiplayer", "unity"], multiplayer: ["game", "online"], animation: ["animate", "animated", "motion", "video", "explainer", "cartoon"],
+  video: ["animation", "explainer", "motion"], cartoon: ["animation", "2d"], explainer: ["video", "animation"], interior: ["design", "office", "room", "decor"],
+  architect: ["architecture", "building", "house", "plan"], architecture: ["architect", "building", "interior"], render: ["3d", "visualisation", "visualization", "rendering"],
+  translate: ["translation", "localisation", "language", "french", "german", "spanish"], translation: ["translate", "localisation", "language"],
+  proofread: ["proofreading", "editing", "grammar"], writer: ["writing", "content", "copywriting"], writing: ["writer", "content", "copywriting", "proofreading"],
+  address: ["office", "located", "location", "lagos"], office: ["address", "location"], located: ["address", "office", "location"],
 };
 
 export const stem = (w: string) => w.replace(/(ings|ing|ies|es|ed|s)$/, (m) => (m === "ies" ? "y" : ""));

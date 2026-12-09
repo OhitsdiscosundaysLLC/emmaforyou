@@ -26,6 +26,17 @@ const work2 = pool.find((s) => s.title === "Client project: Lagos Couture");
 t("client outcome is verbatim from portfolio", !!work2 && work2.text.includes("+312% traffic"), work2);
 const block = sourcesBlock(retrieve("website price", pool, { limit: 3 }));
 t("sources block is numbered with links", /^\[1\] .+\(.+; link \//.test(block), block.slice(0, 200));
+// New service lines (2026-12) and office addresses are answerable from the site's own data.
+const ask = (q: string, re: RegExp, name: string) => { const r = titles(q); t(name, r.some((x) => re.test(x)), r); };
+ask("can you build a multiplayer mobile game?", /game-design-development|mobile-game-development/, "game question finds the game pages");
+ask("I need an interior designer for my office in Lagos", /interior-design|architecture-interior-3d-design/, "interior question finds interior design");
+ask("do you translate websites into French?", /translation-localization|writing-translation/, "translation question finds translation");
+ask("can you proofread my business proposal?", /proofreading-editing|writing-translation/, "proofreading question finds proofreading");
+ask("I need a 3D animation of my product", /3d-animation|video-animation/, "animation question finds 3D animation");
+ask("do you make animated explainer videos?", /explainer-videos|video-animation/, "explainer question finds explainer videos");
+ask("what is your office address?", /Office address|\/contact/, "address question finds the offices answer");
+const certified = pool.find((s) => /certified/i.test(s.text) && s.href.includes("translation"));
+t("translation pages never claim certified translation", !!certified && /\bNo\b|not certified|isn't certified/i.test(certified.text), certified?.text.slice(0, 160));
 const allowed = allowedPaths([]);
 t("allowed paths include services and tools", allowed.has("/pricing") && allowed.has("/book") && [...allowed].some((p) => p.startsWith("/services/")));
 t("allowed paths exclude external links", ![...allowed].some((p) => /^https?:/.test(p)));
