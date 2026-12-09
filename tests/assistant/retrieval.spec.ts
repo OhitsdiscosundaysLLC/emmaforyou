@@ -35,12 +35,14 @@ ask("can you proofread my business proposal?", /proofreading-editing|writing-tra
 ask("I need a 3D animation of my product", /3d-animation|video-animation/, "animation question finds 3D animation");
 ask("do you make animated explainer videos?", /explainer-videos|video-animation/, "explainer question finds explainer videos");
 ask("what is your office address?", /Office address|\/contact/, "address question finds the offices answer");
-const certified = pool.find((s) => /certified/i.test(s.text) && s.href.includes("translation"));
-t("translation pages never claim certified translation", !!certified && /\bNo\b|not certified|isn't certified/i.test(certified.text), certified?.text.slice(0, 160));
+const certified = pool.filter((s) => /certified/i.test(`${s.title} ${s.text}`) && /translation|writing/.test(s.href));
+t("translation knowledge says no certified translation", certified.length > 0 && certified.every((s) => /^No\b|not certified|\(not certified\)|need a certified|require a certified/i.test(s.text) || /certified/i.test(s.title)), certified.map((s) => s.text.slice(0, 120)));
+const cert = retrieve("do you do certified translation for my visa?", pool).map((s) => s.text);
+t("certified-translation question retrieves the 'No' answer", cert.some((x) => /^No\./.test(x)), cert.map((x) => x.slice(0, 80)));
 const allowed = allowedPaths([]);
 t("allowed paths include services and tools", allowed.has("/pricing") && allowed.has("/book") && [...allowed].some((p) => p.startsWith("/services/")));
 t("allowed paths exclude external links", ![...allowed].some((p) => /^https?:/.test(p)));
 
-for (const [n, ok, info] of R) if (!ok) console.log("FAIL", n, JSON.stringify(info).slice(0, 600));
+for (const [n, ok, info] of R) if (!ok) console.log("FAIL", n, String(JSON.stringify(info ?? null)).slice(0, 600));
 console.log(`${R.filter((r) => r[1]).length}/${R.length} passed`);
 if (R.some((r) => !r[1])) process.exit(1);

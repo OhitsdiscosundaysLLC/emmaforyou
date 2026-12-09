@@ -6,7 +6,7 @@ import { CATEGORIES } from "./faq-data";
 import { SERVICE_QA } from "./service-extras";
 import { KNOWLEDGE } from "./knowledge-data";
 import { TIERS } from "./pricing-data";
-import { SERVICE_TO_EXPERTISE } from "./services-data";
+import { EXPERTISE, SERVICE_TO_EXPERTISE } from "./services-data";
 import { OFFICES, officeLine, CONTACT_LINE } from "./offices";
 
 /** Service pages win over the expertise page that shows the same content (mirrors seo-routes). */
@@ -43,6 +43,11 @@ export function docs(): SearchDoc[] {
     const href = canonicalForExpertise(slug);
     for (const it of list) out.push({ kind: "Service", title: it.q, answer: it.a, href });
   }
+  // Each service page's own FAQ (honesty notes such as "no certified translation" live here). Questions shared by
+  // many pages (generic FAQ blocks) are skipped: they are already answered once in /faq.
+  const qCount = new Map<string, number>();
+  for (const e of EXPERTISE) for (const f of e.faqs ?? []) qCount.set(f.q, (qCount.get(f.q) ?? 0) + 1);
+  for (const e of EXPERTISE) for (const f of e.faqs ?? []) if ((qCount.get(f.q) ?? 0) <= 2) out.push({ kind: "Service", title: f.q, answer: f.a, href: canonicalForExpertise(e.slug) });
   for (const t of TIERS) {
     const price = "custom" in t && t.custom ? "is quoted individually" : `costs $${t.monthly} per month ($${t.annual}/month billed annually)`;
     out.push({ kind: "Pricing", title: `How much is the ${t.name} plan? Price and what's included`, answer: `The ${t.name} plan ${price}, for ${t.audience.toLowerCase()}. It includes ${t.features.slice(0, 5).join(", ").toLowerCase()}.`, href: "/pricing" });
