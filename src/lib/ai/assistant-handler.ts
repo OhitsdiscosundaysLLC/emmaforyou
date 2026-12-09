@@ -180,6 +180,8 @@ ${sourcesBlock(sources) || "(no matching source for this question)"}`;
     links = [...(top ? [{ label: top.title.slice(0, 40), path: top.href }] : []), { label: "Book a free call", path: "/book" }].slice(0, 2);
     cited = top ? [top] : [];
     confidence = top ? "high" : "low";
+    // Without the AI a page match may not answer the question, so always offer the team (with consent).
+    handoff = true;
   } else {
     j = extractJson<AiReply>(ai.text);
     reply = visibleReply(ai.text, j).replace(/^["\s]+|["\s]+$/g, "").slice(0, 1200);
