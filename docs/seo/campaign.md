@@ -582,3 +582,26 @@ blog engine topic areas + feeds for every service family. Fixed: tool_requests r
 - SEO cleanup monitor: daily batched crawl, reports outdated/broken internal links, orphans, duplicates, sitemap inconsistencies
   (dashboard → SEO monitor). Reports only.
 - Spending limit $0.50/month and daily target 4 unchanged; settings changes now recorded in `blog_settings_history`.
+- Verified on production (ead02e4): Mazda removal → verified (404, not in sitemap, not in Emma's knowledge, no internal links).
+  First crawls: 516/518 URLs. Fixed 2 false positives in the monitor itself (Cloudflare `/cdn-cgi/l/email-protection`
+  links; `/community` links were filtered out → false "orphans"). Real findings left for the owner: duplicate titles
+  (a) /blog/5-signs-ready-to-scale vs /knowledge-base/5-signs-ready-to-scale (different pages, same title);
+  (b) two engine articles on the same OpenAI–Salesforce story (2026-12-04 and 12-05) with the same search title —
+  consolidation (unpublish one + 301) needs the owner's OK. Engine now refuses a search title already used by a live article.
+  Cron `emmaforyou-content-guard` succeeding every 10 min. daily_target 4, cap $0.50: unchanged.
+
+## P6.15 Indexing + directories (2026-12-10, owner's Chrome)
+- Search Console: /services/writing-translation was "Crawled - currently not indexed" → **Indexing requested** (Google:
+  "URL was added to a priority crawl queue"). Not indexed until URL Inspection says so.
+- Search Console: /services/video-animation → URL Inspection says **"URL is on Google – Page is indexed"** (no request needed).
+- GoodFirms: listing status shows **REJECTED** (reason not shown). Completed the missing steps (Lagos business address,
+  services Web Design 40 / AI 30 / E-commerce 30 with focus areas, Small Business 100%, industries split by the 12
+  portfolio projects) → "submitted for review"; dashboard badge still REJECTED. Not live. Owner: ask GoodFirms
+  (support/research team) to re-review.
+- Clutch: onboarding finished (Lagos business address, 1 employee at that address, Web Design 40 / AI Dev 30 /
+  E-Commerce Dev 30). Dashboard: "under review and currently not published". Location validation 7–10 business days.
+- DesignRush: locations + services (10) + areas of expertise + industries + Small Businesses → "Your profile is under review".
+- TechBehemoths: restored 8 Dec draft; Lagos location (site auto-labels the only location "Head Office"; owner may
+  want to check the wording), 4 service lines, 8 industries, Small Business ($500k–$1M band, owner to adjust),
+  no portfolio (no real screenshots) → "Your company has been submitted!". Not live until approved.
+- No paid upgrade accepted on any site. US mailing address not added anywhere (mailbox; directories show it as a location).
