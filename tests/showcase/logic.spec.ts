@@ -1,6 +1,6 @@
 /** Unit checks for the public showcase helpers (industry detection, privacy scrubbing, titles, signing format).
  *  Run: esbuild tests/showcase/logic.spec.ts --bundle --platform=node --alias:@=./src | node */
-import { DEFAULT_SHOW, KIND_LABEL, detectIndustry, genericTitle, industryName, scrub, showcaseRequestSchema, stableStringify, unsuitable } from "@/lib/showcase";
+import { scrubHtmlContacts, DEFAULT_SHOW, KIND_LABEL, detectIndustry, genericTitle, industryName, scrub, showcaseRequestSchema, stableStringify, unsuitable } from "@/lib/showcase";
 import { NICHES } from "@/lib/niches";
 import { signContent, verifyContent } from "@/lib/ai/content-sign";
 import { buildShowcaseItem } from "@/lib/showcase-build";
@@ -64,9 +64,9 @@ t("title: extra appended and capped", genericTitle("emails", "restaurant", "Welc
 t("title: every niche gives a clean title", NICHES.every((n) => /^[A-Z]/.test(genericTitle("website", n.slug)) && !/\s{2}/.test(genericTitle("website", n.slug))), NICHES.map((n) => genericTitle("website", n.slug)));
 
 // ── defaults and validation
-// Owner decision (Growth upgrade, commit 15e588f): every tool publishes by default; privacy is enforced per
-// item instead (audit host only when ticked: "build audit" tests below; contacts scrubbed server-side).
-t("defaults: every tool publishes by default (visitor can untick)", Object.values(DEFAULT_SHOW).every(Boolean));
+// Policy: tools that start from an existing website (audit, makeover) are NOT published unless the visitor ticks it;
+// concepts the visitor described (prototypes, plans, emails) are published by default (owner: automatic publication).
+t("defaults: existing-site tools off", DEFAULT_SHOW.audit === false && DEFAULT_SHOW.makeover === false && DEFAULT_SHOW.app && DEFAULT_SHOW.website && DEFAULT_SHOW.plan && DEFAULT_SHOW.emails);
 t("schema: rejects bad sig", !showcaseRequestSchema.safeParse({ kind: "app", sig: "nope", content: {} }).success);
 t("schema: rejects unknown kind", !showcaseRequestSchema.safeParse({ kind: "video", sig: "a".repeat(64), content: {} }).success);
 const ok = showcaseRequestSchema.safeParse({ kind: "plan", sig: "a".repeat(64), content: {} });
@@ -108,6 +108,28 @@ await (async () => {
   t("verify: bad sig fails", !(await verifyContent("plan", content, "0".repeat(64))));
 })();
 
+
+// ── contact details never reach the public showcase inside generated HTML
+{
+  const raw = `<html><head><style>.a{margin:0 0 1234567px;transform:translate(10.123456 20.987654)}</style><meta name="description" content="Call 0803 123 4567"></head><body>
+<header data-efy-logo>Glow Studio</header><p>Book on 0803 123 4567 or +234 (0) 803-123-4567, email ada@glowstudio.ng</p>
+<a href="mailto:ada@glowstudio.ng">Email</a> <a href="tel:+2348031234567">Call</a> <a href="https://wa.me/2348031234567">WhatsApp</a> <a href="/menu">Menu</a>
+<img src="x.png" alt="Glow Studio storefront"><input placeholder="you@example.com">
+<svg><path d="M12.34567 89.0123 L 1234567 7654321"/></svg><p>Open 9 to 5, 120 seats</p>
+<script>var phone="0803 123 4567"; var mail='ada@glowstudio.ng'; var n=1234567; var label="Opening hours";</script></body></html>`;
+  const out = scrubHtmlContacts(raw, { names: ["Glow Studio"] });
+  t("html scrub: phones in text removed", !/0803 123 4567|803-123-4567/.test(out.replace(/<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, "").replace(/var n=1234567/, "")) && out.includes("[phone]"), out);
+  t("html scrub: emails removed everywhere", !/ada@glowstudio\.ng|you@example\.com/.test(out), out);
+  t("html scrub: mailto/tel/WhatsApp links neutralised", !/mailto:|tel:|wa\.me/.test(out) && out.includes('href="/menu"'));
+  t("html scrub: business name hidden when not chosen (text and alt)", !/Glow Studio/.test(out) && out.includes("[business]"));
+  t("html scrub: CSS and SVG numbers untouched", out.includes("margin:0 0 1234567px") && out.includes("M12.34567 89.0123 L 1234567 7654321"));
+  t("html scrub: harmless script values untouched", out.includes("var n=1234567") && out.includes('"Opening hours"'));
+  t("html scrub: short numbers kept", out.includes("Open 9 to 5, 120 seats"));
+  const shown = scrubHtmlContacts(raw, { names: [] });
+  t("html scrub: business name kept when the visitor chose to show it", shown.includes("Glow Studio") && !/ada@glowstudio/.test(shown));
+  const built = B({ kind: "website", prompt: "salon", business: "Glow Studio", showBusiness: false, content: { html: raw, pages: ["Home"] } }) as { payload?: { html?: string } };
+  t("build website: published HTML is scrubbed", typeof built.payload?.html === "string" && !/0803 123 4567|ada@glowstudio|tel:|Glow Studio/.test(built.payload.html.replace(/var n=1234567/, "")), built);
+}
 for (const [name, pass, info] of R) if (!pass) console.log("FAIL", name, info === undefined ? "" : JSON.stringify(info));
 console.log(`${R.filter((r) => r[1]).length}/${R.length} passed`);
 if (R.some((r) => !r[1])) process.exit(1);

@@ -20,7 +20,13 @@ export const KIND_LABEL: Record<ShowcaseKind, { one: string; many: string; tool:
 /** Whether a kind is shown by default (visitor can untick). Makeovers and audits are about a real, existing website, so off by default. */
 // Every tool result is published to the public showcase automatically (the owner's choice, Nov 2026).
 // Visitors are told before they generate and can untick it or remove the item later with their private link.
-export const DEFAULT_SHOW: Record<ShowcaseKind, boolean> = { app: true, website: true, emails: true, plan: true, makeover: true, audit: true };
+/**
+ * What a visitor's opt-in box starts as. Concepts the visitor described themselves (prototypes, plans, emails) are
+ * published by default (owner decision: automatic publication). Tools that start from an EXISTING website (audit,
+ * makeover) stay off by default: that site may not be the visitor's, and its content and brand would become public.
+ * Restored 2026-12-13 after 15e588f had switched them on without a recorded reason (see docs/showcase.md).
+ */
+export const DEFAULT_SHOW: Record<ShowcaseKind, boolean> = { app: true, website: true, emails: true, plan: true, makeover: false, audit: false };
 
 // Whole words only (plus plural), so "space" isn't a spa and "current" isn't rent.
 const words = (list: string) => new RegExp(`\\b(?:${list})(?:s|es)?\\b`, "i");
@@ -70,6 +76,39 @@ export function scrub(text: string, opts: { names?: string[]; people?: string[];
   s = s.replace(/[^\S\n]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   const max = opts.max ?? 400;
   return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+}
+
+/**
+ * Remove contact details (and names the visitor didn't choose to show) from the visible text of generated HTML
+ * before it goes public. Only text between tags is changed, plus mailto:/tel: links and quoted strings in inline
+ * scripts that are wholly an email or phone number — CSS, SVG paths and other markup are left untouched.
+ */
+export function scrubHtmlContacts(html: string, opts: { names?: string[] } = {}): string {
+  const hasEmail = (v: string) => new RegExp(EMAIL.source, "i").test(v); // EMAIL is /g: .test() would be stateful
+  const names = (opts.names ?? []).map((n) => n.trim()).filter((n) => n.length >= 3);
+  const text = (t: string) => {
+    let v = t.replace(EMAIL, "[email]").replace(PHONE, (m) => (m.replace(/\D/g, "").length >= 7 ? "[phone]" : m));
+    for (const n of names) {
+      const esc = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      v = v.replace(new RegExp(`${/^\w/.test(n) ? "\\b" : ""}${esc}${/\w$/.test(n) ? "\\b" : ""}`, "gi"), "[business]");
+    }
+    return v;
+  };
+  return String(html ?? "").split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->|<[^>]*>)/i).map((part) => {
+    if (!part) return part;
+    if (/^<script\b/i.test(part)) {
+      return part.replace(/(["'`])([^"'`\n]{6,200})\1/g, (m, q: string, inner: string) =>
+        hasEmail(inner) ? `${q}[email]${q}` : /^\+?\d[\d\s().-]{6,}\d$/.test(inner.trim()) && inner.replace(/\D/g, "").length >= 7 ? `${q}[phone]${q}` : m);
+    }
+    if (/^<style\b|^<!--/i.test(part)) return part;
+    if (part.startsWith("<")) {
+      return part
+        .replace(/\b(href)\s*=\s*(["'])\s*(mailto|tel|sms|whatsapp):[^"']*\2/gi, '$1=$2#$2')
+        .replace(/\b(href)\s*=\s*(["'])\s*https?:\/\/(wa\.me|api\.whatsapp\.com)\/[^"']*\2/gi, '$1=$2#$2')
+        .replace(/\b(alt|title|placeholder|aria-label|content|value)\s*=\s*(["'])([^"']*)\2/gi, (_m, a: string, q: string, v: string) => `${a}=${q}${text(v)}${q}`);
+    }
+    return text(part);
+  }).join("");
 }
 
 /** Words that would make an item unsuitable for a public wall (kept short; staff can hide anything else). */

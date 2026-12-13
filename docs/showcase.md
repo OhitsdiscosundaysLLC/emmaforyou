@@ -34,3 +34,18 @@ filtered by industry, on each `/niche/$slug` page.
 
 ## Tests
 - `tests/showcase/logic.spec.ts`: industry detection, scrubbing, titles, schema, signatures.
+
+## Defaults and HTML scrubbing (2026-12-13 review)
+- History: `ef271e7` (2026-11-09) shipped `DEFAULT_SHOW` with audit and makeover **off**; `15e588f` (2026-11-25,
+  "Growth upgrade") switched both **on** with no recorded reason (the opt-in component's comment still said
+  "ticked by default for prototypes, plans and emails"); `d40c5a9` (2026-12-13) rewrote the failing test to match.
+- Restored: audit and makeover are off by default again. Both start from an existing website that may not be the
+  visitor's own, so its content and brand would go public without that site owner's knowledge. Prototypes, plans
+  and email sequences (concepts the visitor described) stay on by default (owner decision: automatic publication).
+- New: `scrubHtmlContacts` removes emails, phone numbers, mailto/tel/WhatsApp links and the business name (unless
+  "show my business name" is ticked) from the visible text of every published prototype and makeover HTML.
+  Before this, only the prompt text was scrubbed; generated HTML went public as generated.
+- Existing items checked: 4 items. One makeover (2026-12-11, published while the default was on) contained seven
+  phone numbers and was scrubbed in place (numbers and phone links only; not hidden or deleted). The other items
+  contained no contact details (one placeholder `you@example.com`).
+- Tests: `tests/showcase/logic.spec.ts` — the defaults test asserts the policy again, plus 9 HTML-scrubbing checks.

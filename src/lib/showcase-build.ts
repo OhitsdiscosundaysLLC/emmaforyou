@@ -1,5 +1,5 @@
 import { DEFAULT_PAGES, cleanGeneratedHtml, protoPlanSchema } from "./prototype";
-import { detectIndustry, genericTitle, scrub, type ShowcaseKind, type showcaseRequestSchema } from "./showcase";
+import { detectIndustry, genericTitle, scrub, scrubHtmlContacts, type ShowcaseKind, type showcaseRequestSchema } from "./showcase";
 import type { z } from "zod";
 
 /**
@@ -19,7 +19,8 @@ export function buildShowcaseItem(v: Req): BuiltItem | { error: string } {
   const people = kind === "emails" ? [s(c.ownerName, 60)].filter((x) => x.length >= 3) : [];
   let item: BuiltItem;
   if (kind === "app" || kind === "website") {
-    const html = cleanGeneratedHtml(c.html as string);
+    // Contacts (and the business name, unless the visitor ticked "show my business name") never reach the public page.
+    const html = scrubHtmlContacts(cleanGeneratedHtml(c.html as string), { names });
     if (html.length > 170000) return { error: "This prototype is too large for the showcase." };
     const plan = kind === "app" ? protoPlanSchema.safeParse(c.plan) : null;
     const prompt = scrub(v.prompt ?? "", { names, max: 240 });
@@ -36,7 +37,7 @@ export function buildShowcaseItem(v: Req): BuiltItem | { error: string } {
       },
     };
   } else if (kind === "makeover") {
-    const html = cleanGeneratedHtml(String(c.html ?? ""));
+    const html = scrubHtmlContacts(cleanGeneratedHtml(String(c.html ?? "")), { names });
     item = { title: showName ? `${showName} website makeover` : genericTitle("makeover", detectIndustry(v.prompt, html.slice(0, 4000))), summary: `Style: ${s(c.style, 30)}`, industry: detectIndustry(v.prompt, html.slice(0, 4000)), business: showName, payload: { html, style: s(c.style, 30) } };
   } else if (kind === "audit") {
     const host = s(c.host, 120);
