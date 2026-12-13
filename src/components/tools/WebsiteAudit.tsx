@@ -285,7 +285,8 @@ function Report({ r, prev, onRecheck }: { r: AuditResult; prev: AuditSnapshot | 
           ) : null}
           {r.vitals ? (
             <div className="rounded-[24px] border border-border bg-card p-5 shadow-[var(--shadow-card)]">
-              <h3 className="font-semibold text-foreground">Google Lighthouse (mobile)</h3>
+              <h3 className="font-semibold text-foreground">Google Lighthouse lab test (mobile)</h3>
+              <p className="mt-1 text-xs text-muted-foreground">A simulated phone test, not real visitors.{r.speed?.measuredAt ? ` Measured ${new Date(r.speed.measuredAt).toLocaleString()}${r.speed.cached ? " (reused from an earlier test of this page)" : ""}.` : ""}</p>
               <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
                 {([["Performance", r.vitals.performance], ["Accessibility", r.vitals.accessibility], ["SEO", r.vitals.seo], ["Best practices", r.vitals.bestPractices]] as const).map(([k, v]) => v !== undefined && (
                   <div key={k}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-display text-xl font-semibold" style={{ color: TONE[scoreBand(v).tone] }}>{v}</dd></div>
@@ -298,8 +299,21 @@ function Report({ r, prev, onRecheck }: { r: AuditResult; prev: AuditSnapshot | 
               </dl>
             </div>
           ) : (
-            <p className="rounded-[24px] border border-border bg-card p-5 text-sm text-muted-foreground">Google Lighthouse speed data wasn't available for this audit, so the speed score is based on server response time, page weight, compression and scripts.</p>
+            <p className="rounded-[24px] border border-border bg-card p-5 text-sm text-muted-foreground">{r.speed?.message ?? "Google Lighthouse speed data wasn't available for this audit."} The speed score is based on server response time, page weight, compression and scripts instead.</p>
           )}
+          {r.speed?.field ? (
+            <div className="rounded-[24px] border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+              <h3 className="font-semibold text-foreground">Real visitors (Chrome UX Report)</h3>
+              <p className="mt-1 text-xs text-muted-foreground">Field data from real Chrome users over the last 28 days, {r.speed.field.scope === "page" ? "for this page" : "for the whole site (this page alone has too few visits)"}. 75% of visits were at least this fast.</p>
+              <dl className="mt-3 space-y-1.5 text-sm">
+                {([["Largest contentful paint", r.speed.field.lcp && `${(r.speed.field.lcp.p75 / 1000).toFixed(1)} s`, r.speed.field.lcp?.category], ["Interaction to next paint", r.speed.field.inp && `${r.speed.field.inp.p75} ms`, r.speed.field.inp?.category], ["Layout shift", r.speed.field.cls && r.speed.field.cls.p75.toFixed(2), r.speed.field.cls?.category]] as const).map(([k, v, c]) => v && (
+                  <div key={k} className="flex justify-between gap-3"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium text-foreground">{v}{c ? <span className="ml-2 text-xs text-muted-foreground">{c === "FAST" ? "good" : c === "AVERAGE" ? "needs improvement" : c === "SLOW" ? "poor" : ""}</span> : null}</dd></div>
+                ))}
+              </dl>
+            </div>
+          ) : r.speed?.status === "ok" ? (
+            <p className="rounded-[24px] border border-border bg-card p-5 text-xs text-muted-foreground">Google has no real-visitor (field) data for this site yet; that needs enough Chrome visits. Only the lab test above is available.</p>
+          ) : null}
         </div>
       </div>
 

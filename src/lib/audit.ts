@@ -1,4 +1,5 @@
 /** Shared types and scoring for the website audit (used by the server handler and the page). */
+import type { FieldData } from "./pagespeed";
 
 export type CheckStatus = "pass" | "warn" | "fail";
 export type Pillar = "speed" | "seo" | "mobile" | "conversion" | "trust";
@@ -40,8 +41,10 @@ export interface AuditResult {
   score: number;
   pillars: Record<Pillar, number>;
   checks: AuditCheck[];
-  vitals: Vitals | null;
+  vitals: Vitals | null; // Lighthouse LAB data (simulated phone) — not real-user data
   screenshot: string | null;
+  /** How the Google speed test went: lab vs field kept apart; `cached` = reused measurement (see measuredAt). */
+  speed?: { status: "ok" | "quota" | "unavailable"; message: string | null; measuredAt: string | null; cached: boolean; field: FieldData | null };
   headline: string;
   summary: string;
   priorities: AuditPriority[];

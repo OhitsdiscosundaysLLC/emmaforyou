@@ -7,7 +7,8 @@
 import { detectPlatform, type Adapter } from "./platforms";
 import { productLinks, readPage, type PageFacts } from "./extract";
 import { SITE_URL } from "@/lib/seo";
-import { hostIsPublic, publicUrl as sharedPublicUrl } from "@/lib/net/safe-fetch";
+import { guardedFetch, hostIsPublic, publicUrl as sharedPublicUrl } from "@/lib/net/safe-fetch";
+import { QUOTA_MESSAGE, runPageSpeed, type PageSpeedOutcome } from "@/lib/pagespeed";
 
 const UA = `Mozilla/5.0 (compatible; EmmaForYouStoreAudit/1.0; +${SITE_URL}/ecommerce)`;
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36";
@@ -29,7 +30,7 @@ export async function fetchPage(url: URL, ms = 12000, method: "GET" | "HEAD" = "
       const signal = AbortSignal.timeout(ms);
       let current = url; let res: Response | null = null; let hops = 0;
       for (;;) {
-        res = await fetch(current.toString(), { method, redirect: "manual", signal, headers: { "User-Agent": ua, Accept: "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Language": "en;q=0.9,*;q=0.5" } });
+        res = await guardedFetch(current, { method, signal, headers: { "User-Agent": ua, Accept: "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Language": "en;q=0.9,*;q=0.5" } });
         const loc = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
         if (!loc) break;
         try { await res.body?.cancel(); } catch { /* ignore */ }
@@ -53,20 +54,10 @@ export async function fetchPage(url: URL, ms = 12000, method: "GET" | "HEAD" = "
   return { ok: false, status: 0, url, html: "", headers: null, ms: Date.now() - t0, redirected: false, error: "blocked" };
 }
 
-async function pageSpeed(url: string): Promise<{ performance?: number; accessibility?: number; seo?: number; lcp?: string; cls?: string; tbt?: string } | null> {
-  const api = new URL("https://www.googleapis.com/pagespeedonline/v5/runPagespeed");
-  api.searchParams.set("url", url); api.searchParams.set("strategy", "mobile");
-  for (const c of ["performance", "accessibility", "seo"]) api.searchParams.append("category", c);
-  const key = process.env["PAGESPEED_API_KEY"]; if (key) api.searchParams.set("key", key);
-  try {
-    const res = await fetch(api.toString(), { signal: AbortSignal.timeout(50000) });
-    if (!res.ok) return null;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const lh: any = (await res.json())?.lighthouseResult;
-    if (!lh) return null;
-    const pct = (k: string) => (typeof lh.categories?.[k]?.score === "number" ? Math.round(lh.categories[k].score * 100) : undefined);
-    return { performance: pct("performance"), accessibility: pct("accessibility"), seo: pct("seo"), lcp: lh.audits?.["largest-contentful-paint"]?.displayValue, cls: lh.audits?.["cumulative-layout-shift"]?.displayValue, tbt: lh.audits?.["total-blocking-time"]?.displayValue };
-  } catch { return null; }
+/** Lab scores from the shared PageSpeed module (keyless OK, cached, quota-aware). */
+function labOf(r: PageSpeedOutcome): { performance?: number; accessibility?: number; seo?: number; lcp?: string; cls?: string; tbt?: string; measuredAt?: string | null; cached?: boolean } | null {
+  if (r.status !== "ok" || !r.lab) return null;
+  return { performance: r.lab.performance, accessibility: r.lab.accessibility, seo: r.lab.seo, lcp: r.lab.lcp, cls: r.lab.cls, tbt: r.lab.tbt, measuredAt: r.measuredAt, cached: r.cached };
 }
 
 export type Category = "technical" | "seo" | "conversion" | "product";
@@ -78,7 +69,7 @@ export interface StoreAudit {
   url: string; finalUrl: string; scannedAt: string;
   platform: { id: string; name: string; kind: Adapter["kind"]; signals: string[]; notes?: string; connected: Adapter["caps"]["connected"] };
   pages: { url: string; status: number; ms: number; kind: string; error?: string }[];
-  pagespeed: Awaited<ReturnType<typeof pageSpeed>> | "unavailable";
+  pagespeed: ReturnType<typeof labOf> | "unavailable";
   scores: Record<Category, number>; overall: number;
   findings: AuditFinding[]; product: PageFacts["product"]; limits: string[];
 }
@@ -86,7 +77,7 @@ export interface StoreAudit {
 export async function auditStore(input: string): Promise<{ ok: true; audit: StoreAudit } | { ok: false; error: string }> {
   const start = publicUrl(input);
   if (!start) return { ok: false, error: "Enter a public web address, for example https://yourstore.com." };
-  const psPromise = pageSpeed(start.toString());
+  const psPromise = runPageSpeed(start.toString(), { strategy: "mobile", categories: ["performance", "accessibility", "seo"], timeoutMs: 50_000 });
   const home = await fetchPage(start, 15000);
   if (!home.ok || !home.html) {
     return { ok: false, error: home.status ? `The page answered with HTTP ${home.status}${home.status === 403 || home.status === 503 ? ": the site blocks automated visits. You can paste the product details into Product Research instead." : "."}` : `We couldn't reach that address (${home.error ?? "unreachable"}). Check it opens in your browser.` };
@@ -116,7 +107,8 @@ export async function auditStore(input: string): Promise<{ ok: true; audit: Stor
   const sample = homeFacts.internalLinks.filter((h) => !/\/(cart|checkout|account|login|search)\b/i.test(h)).slice(0, 10);
   const linkResults = await Promise.all(sample.map(async (h) => { const u = publicUrl(h); if (!u) return null; const r = await fetchPage(u, 6000, "HEAD"); return { url: h, status: r.status }; }));
   const broken = linkResults.filter((r): r is { url: string; status: number } => Boolean(r) && (r!.status === 404 || r!.status === 410 || r!.status >= 500));
-  const ps = await psPromise;
+  const speed = await psPromise;
+  const ps = labOf(speed);
 
   const F: AuditFinding[] = [];
   const add = (f: Omit<AuditFinding, "confidence"> & { confidence?: AuditFinding["confidence"] }) => F.push({ confidence: "observed", ...f });
@@ -130,8 +122,8 @@ export async function auditStore(input: string): Promise<{ ok: true; audit: Stor
   add({ id: "weight", category: "technical", title: "Page HTML is a reasonable size", severity: "low", pass: homeFacts.sizeKb < 600, evidence: `The page's HTML is ${homeFacts.sizeKb} KB with ${homeFacts.scripts} script tags.`, affected: [homeUrl], impact: "Very large pages load slowly on mobile data.", fix: "Remove unused sections, apps and inline scripts.", steps: ["Audit installed apps and theme sections", "Remove what you don't use"], effort: "moderate", verify: "HTML under 600 KB on re-scan." });
   add({ id: "viewport", category: "technical", title: "Set up for mobile screens", severity: "high", pass: homeFacts.viewport, evidence: homeFacts.viewport ? "A mobile viewport tag is present." : "No mobile viewport tag: phones will show a zoomed-out desktop page.", affected: [homeUrl], impact: "Most shoppers browse on phones.", fix: "Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> or use a mobile-ready theme.", steps: ["Switch to a responsive theme or add the viewport tag"], effort: "quick", verify: "The tag appears on re-scan; the page fits a phone screen." });
   if (ps && typeof ps.performance === "number") {
-    add({ id: "pagespeed", category: "technical", title: "Mobile performance (Google PageSpeed)", severity: ps.performance < 50 ? "high" : "medium", pass: ps.performance >= 70, evidence: `Google PageSpeed mobile score ${ps.performance}/100${ps.lcp ? `; largest content shown after ${ps.lcp}` : ""}${ps.tbt ? `; blocking time ${ps.tbt}` : ""}.`, affected: [homeUrl], impact: "Slow mobile pages lose visitors before they see products.", fix: "Compress and resize images, lazy-load below-the-fold images, remove unused apps and scripts.", steps: ["Convert large images to WebP and resize to display size", "Remove or defer third-party scripts", "Re-test with PageSpeed"], effort: "moderate", verify: "Score of 70+ on re-scan." });
-  } else limits.push("Google PageSpeed didn't return a result for this page in time, so speed scores aren't included.");
+    add({ id: "pagespeed", category: "technical", title: "Mobile performance (Google PageSpeed)", severity: ps.performance < 50 ? "high" : "medium", pass: ps.performance >= 70, evidence: `Google PageSpeed lab test (simulated phone) mobile score ${ps.performance}/100${ps.lcp ? `; largest content shown after ${ps.lcp}` : ""}${ps.tbt ? `; blocking time ${ps.tbt}` : ""}${ps.measuredAt ? `; measured ${ps.measuredAt.slice(0, 16).replace("T", " ")} UTC${ps.cached ? " (reused from an earlier test)" : ""}` : ""}.`, affected: [homeUrl], impact: "Slow mobile pages lose visitors before they see products.", fix: "Compress and resize images, lazy-load below-the-fold images, remove unused apps and scripts.", steps: ["Convert large images to WebP and resize to display size", "Remove or defer third-party scripts", "Re-test with PageSpeed"], effort: "moderate", verify: "Score of 70+ on re-scan." });
+  } else limits.push(speed.status === "quota" ? QUOTA_MESSAGE : "Google PageSpeed didn't return a result for this page in time, so speed scores aren't included.");
   const robotsBlocks = robots.ok && /user-agent:\s*\*[\s\S]*?disallow:\s*\/\s*($|\n)/i.test(robots.html);
   add({ id: "robots", category: "technical", title: "Search engines may crawl the store", severity: "high", pass: !robotsBlocks && !/noindex/i.test(homeFacts.robots), evidence: robotsBlocks ? "robots.txt blocks all crawlers (Disallow: /)." : /noindex/i.test(homeFacts.robots) ? `The page says robots "${homeFacts.robots}".` : robots.ok ? "robots.txt allows crawling and the page isn't set to noindex." : "No robots.txt found (crawling is allowed by default).", affected: [homeUrl], impact: "Blocked pages can't appear in Google.", fix: "Remove the site-wide Disallow or the noindex tag (many platforms set it while a store is password-protected).", steps: ["Check store visibility/password settings", "Remove noindex", "Request indexing in Google Search Console"], effort: "quick", verify: "No blocking rule on re-scan." });
   add({ id: "sitemap", category: "technical", title: "Sitemap available", severity: "low", pass: sitemap.ok || /sitemap:/i.test(robots.html), evidence: sitemap.ok ? "/sitemap.xml answers." : /sitemap:/i.test(robots.html) ? "robots.txt lists a sitemap." : "No sitemap found at /sitemap.xml or in robots.txt.", affected: [origin], impact: "Sitemaps help search engines find every product.", fix: "Publish a sitemap (most platforms do this automatically) and submit it in Search Console.", steps: ["Find your platform's sitemap setting", "Submit it in Google Search Console"], effort: "quick", verify: "/sitemap.xml opens." });
