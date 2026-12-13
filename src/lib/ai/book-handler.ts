@@ -177,9 +177,11 @@ export const handleBookArt = createServerOnlyFn(async (request: Request) => {
   const b64 = j?.data?.[0]?.b64_json as string | undefined;
   const url = j?.data?.[0]?.url as string | undefined;
   let dataUrl: string | null = b64 ? `data:image/png;base64,${b64}` : null;
-  if (!dataUrl && url && /^https:\/\//.test(url)) {
-    const img = await fetch(url).catch(() => null);
-    if (img?.ok) { const buf = new Uint8Array(await img.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); dataUrl = `data:${img.headers.get("content-type") || "image/png"};base64,${btoa(bin)}`; }
+  // Only the image provider's own CDN, no redirects, 8 MB cap (the URL comes from a third-party API response).
+  const imgHost = (() => { try { const u = new URL(url ?? ""); return u.protocol === "https:" ? u.hostname : ""; } catch { return ""; } })();
+  if (!dataUrl && url && /(^|\.)(openai\.com|oaiusercontent\.com|blob\.core\.windows\.net)$/.test(imgHost)) {
+    const img = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(20000) }).catch(() => null);
+    if (img?.ok && Number(img.headers.get("content-length") || 0) <= 8_000_000 && /^image\//.test(img.headers.get("content-type") || "")) { const buf = new Uint8Array(await img.arrayBuffer()); let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000)); dataUrl = `data:${img.headers.get("content-type") || "image/png"};base64,${btoa(bin)}`; }
   }
   if (!dataUrl) { await refundLimit(limit.logId); await logArt(db, u.user.id, false, Date.now() - t0, "empty"); return Response.json({ message: "The image service returned nothing. Please try again." }, { status: 502 }); }
   await logArt(db, u.user.id, true, Date.now() - t0);

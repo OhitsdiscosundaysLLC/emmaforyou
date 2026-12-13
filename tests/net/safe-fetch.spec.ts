@@ -1,5 +1,8 @@
 /** Shared outbound-fetch guard (src/lib/net/safe-fetch.ts): success, failure, abuse and limit cases. */
-import { hostIsPublic, isPrivateAddress, publicUrl, safeFetch } from "@/lib/net/safe-fetch";
+import { hostIsPublic, isPrivateAddress, parseIpv6, publicUrl, safeFetch, transportName } from "@/lib/net/safe-fetch";
+import { nodeFetch } from "@/lib/net/node-transport";
+import http from "node:http";
+import zlib from "node:zlib";
 
 const R: [string, boolean, unknown?][] = [];
 const t = (n: string, ok: boolean, info?: unknown) => R.push([n, ok, info]);
@@ -20,6 +23,14 @@ for (const p of ["127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.255", "192.1
   t(`private: ${p}`, isPrivateAddress(p));
 for (const p of ["8.8.8.8", "104.16.0.1", "172.32.0.1", "100.128.0.1", "2606:4700:4700::1111", "2a00:1450::1"])
   t(`public: ${p}`, !isPrivateAddress(p));
+// IPv6 in every textual form, including IPv4 wrapped inside IPv6
+for (const p of ["::ffff:7f00:1", "::ffff:a9fe:a9fe", "0:0:0:0:0:0:0:1", "0000:0000:0000:0000:0000:0000:0000:0001", "::127.0.0.1", "::ffff:0:0",
+  "2002:7f00:1::", "2002:a9fe:a9fe::1", "2002:c0a8:0101::", "2001:0:4136:e378::1", "64:ff9b::808:808", "64:ff9b:1::1", "fec0::1", "fe80::1%eth0",
+  "[::1]", "FD00::1", "ff02::1", "100::1", "2001:db8::1", "1::2::3", "12345::1", "::ffff:999.1.1.1", "1.2.3", "1.2.3.4.5", "256.1.1.1", ""])
+  t(`private/invalid: ${p || "(empty)"}`, isPrivateAddress(p));
+for (const p of ["::ffff:8.8.8.8", "::ffff:808:808", "2002:808:808::1", "2001:4860:4860::8888", "2620:fe::fe"])
+  t(`public v6: ${p}`, !isPrivateAddress(p));
+t("parseIpv6 expands :: and embedded IPv4", JSON.stringify(parseIpv6("::ffff:127.0.0.1")) === JSON.stringify([0, 0, 0, 0, 0, 0xffff, 0x7f00, 1]));
 
 /* ---------- fakes */
 type Hop = { status: number; location?: string; body?: string; type?: string };
@@ -113,6 +124,55 @@ async function main() {
   t("failed DNS lookup is not treated as private", await hostIsPublic("lookup-failed.com", async () => null));
   t("private DNS answer is refused", !(await hostIsPublic("cached-private.com", async () => ["192.168.0.10"])));
   t("cached verdict is reused", !(await hostIsPublic("cached-private.com", async () => ["8.8.8.8"])));
+
+
+  /* ---------- connection level (Node transport) and compression, against a real local server */
+  t("tests run on the pinned Node transport", transportName() === "node-pinned");
+  const big = zlib.gzipSync(Buffer.alloc(30_000_000, 97)); // 30 MB of "a" → ~30 KB gzip
+  let hits = 0;
+  const server = http.createServer((req, res) => {
+    hits++;
+    if (req.url === "/bomb") { res.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" }); res.end(big); return; }
+    res.writeHead(200, { "content-type": "text/html" }); res.end("<html>hello</html>");
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+  const port = (server.address() as { port: number }).port;
+  const to127 = (_h: string, cb: (e: Error | null, a: { address: string; family: number }[]) => void) => cb(null, [{ address: "127.0.0.1", family: 4 }]);
+  const sig = () => AbortSignal.timeout(10_000);
+  const keep = setInterval(() => {}, 1000);
+  {
+    // DNS rebinding: the pre-check said "public", but the CONNECTION lookup returns 127.0.0.1 → refused, nothing sent.
+    let err = "";
+    try { await nodeFetch(new URL(`http://rebind.attacker-example.com:${port}/`), { method: "GET", signal: sig() }, (ip) => !isPrivateAddress(ip), to127); } catch (e) { err = (e as Error).name; }
+    t("connection-level: socket to a rebound private address is refused before any request", err === "BlockedAddressError" && hits === 0, { err, hits });
+  }
+  {
+    const r = await nodeFetch(new URL(`http://allowed.example.com:${port}/`), { method: "GET", signal: sig() }, () => true, to127);
+    t("connection-level: same path works when the address is allowed (lookup hook really used)", r.status === 200 && (await r.text()).includes("hello") && hits === 1);
+  }
+  {
+    // A mixed answer (public + private) is refused too: no cherry-picking.
+    let err = "";
+    const mixed = (_h: string, cb: (e: Error | null, a: { address: string; family: number }[]) => void) => cb(null, [{ address: "93.184.216.34", family: 4 }, { address: "10.0.0.1", family: 4 }]);
+    try { await nodeFetch(new URL(`http://mixed.example.com:${port}/`), { method: "GET", signal: sig() }, (ip) => !isPrivateAddress(ip), mixed); } catch (e) { err = (e as Error).name; }
+    t("connection-level: mixed public/private answer refused", err === "BlockedAddressError");
+  }
+  // Compression can't bypass the byte cap — Node transport…
+  for (const [label, impl] of [
+    ["node transport", ((u: RequestInfo | URL, init?: RequestInit) => nodeFetch(new URL(String(u).replace("https://bomb.example.org", `http://127.0.0.1:${port}`)), { method: "GET", signal: init!.signal! }, () => true)) as unknown as typeof fetch],
+    ["platform fetch", ((u: RequestInfo | URL, init?: RequestInit) => fetch(String(u).replace("https://bomb.example.org", `http://127.0.0.1:${port}`), init)) as typeof fetch],
+  ] as const) {
+    const t0 = Date.now();
+    const r = await safeFetch("https://bomb.example.org/bomb", { maxBytes: 200_000, fetchImpl: impl, resolve: async () => ["93.184.216.34"] });
+    t(`gzip bomb (${label}): decoded body capped at 200 KB`, r.ok && r.body.length === 200_000 && r.truncated && Date.now() - t0 < 5000, { len: r.body.length, ms: Date.now() - t0, err: r.error });
+  }
+  // Error codes are fixed strings: no addresses or internal details.
+  {
+    const r = await safeFetch("https://nowhere.example.net/", { fetchImpl: (async () => { throw new Error("connect ECONNREFUSED 10.1.2.3:443"); }) as unknown as typeof fetch, resolve: async () => ["93.184.216.34"] });
+    t("errors don't leak internal details", r.error === "unreachable" && !JSON.stringify(r).includes("10.1.2.3"));
+  }
+  clearInterval(keep);
+  server.close();
 
   for (const [n, ok, info] of R) if (!ok) console.log("FAIL", n, JSON.stringify(info ?? null)?.slice(0, 300));
   console.log(`${R.filter((r) => r[1]).length}/${R.length} passed`);

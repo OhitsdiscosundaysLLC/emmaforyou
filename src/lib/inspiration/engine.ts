@@ -9,7 +9,7 @@
  * logins, no query-string variants that robots.txt disallows, and no retries on 401/403/429.
  */
 import { adminDb } from "@/lib/ai/guard";
-import { hostIsPublic, safeFetch } from "@/lib/net/safe-fetch";
+import { guardedFetch, hostIsPublic, safeFetch } from "@/lib/net/safe-fetch";
 import { allowed, parseRobots, USER_AGENT, type RobotsRules } from "./robots";
 import { canonicalKey, classify, cleanTitle, cleanUrl, hostOf, orderChildSitemaps, parseSitemap, pickOriginal, readPage, splitEmailTitle, stripTracking, tagsFrom, type Kind, type SitemapEntry } from "./extract";
 
@@ -65,7 +65,7 @@ class Crawler {
       this.requests++;
       let res: Response;
       try {
-        res = await fetch(current.toString(), { method, redirect: "manual", signal: AbortSignal.timeout(15000), headers: { "User-Agent": USER_AGENT, Accept: method === "HEAD" ? "*/*" : "text/html,application/xhtml+xml,application/xml,text/xml;q=0.9,*/*;q=0.5", "Accept-Language": "en" } });
+        res = await guardedFetch(current, { method, signal: AbortSignal.timeout(15000), headers: { "User-Agent": USER_AGENT, Accept: method === "HEAD" ? "*/*" : "text/html,application/xhtml+xml,application/xml,text/xml;q=0.9,*/*;q=0.5", "Accept-Language": "en" } });
       } catch (e) { return { ok: false, status: 0, body: "", url: current, error: e instanceof Error && e.name === "TimeoutError" ? "timed out" : "unreachable" }; }
       const loc = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
       if (loc) {
