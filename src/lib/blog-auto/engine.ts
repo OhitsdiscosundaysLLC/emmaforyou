@@ -18,6 +18,7 @@ import { pingIndexNow } from "@/lib/indexnow";
 import { SITE_URL } from "@/lib/seo";
 import { budget, daySlots, daysLeftInMonth, pickFamily, runCost, sectionsFromMarkdown } from "./coverage";
 import { contentFamilies, familyForIndustry, type ContentFamily } from "@/lib/content-families";
+import { safeFetch } from "@/lib/net/safe-fetch";
 import { RELEVANCE_SYSTEM, deterministicRelevance, parseRelevance, relevancePrompt } from "./relevance";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -112,7 +113,7 @@ export async function maintenance(db: Db, force = false): Promise<{ ran: boolean
   async function worker() {
     for (let j = queue.shift(); j; j = queue.shift()) {
       let status = 0;
-      try { const r = await fetch(j.url, { method: "GET", redirect: "follow", signal: AbortSignal.timeout(8000), headers: { "User-Agent": "Mozilla/5.0 (compatible; EmmaForYouBlogBot/1.0)" } }); status = r.status; try { await r.body?.cancel(); } catch { /* ignore */ } } catch { status = 0; }
+      const r = await safeFetch(j.url, { timeoutMs: 8000, maxBytes: 1024, headers: { "User-Agent": "Mozilla/5.0 (compatible; EmmaForYouBlogBot/1.0)" } }); status = r.status;
       if (status === 404 || status === 410 || status === 0) {
         broken++;
         await db.from("blog_maintenance").upsert({ article_id: j.id, kind: "broken_source", detail: `${j.url} → ${status || "unreachable"}` }, { onConflict: "article_id,kind,detail", ignoreDuplicates: true });

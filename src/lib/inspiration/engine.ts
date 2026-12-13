@@ -9,6 +9,7 @@
  * logins, no query-string variants that robots.txt disallows, and no retries on 401/403/429.
  */
 import { adminDb } from "@/lib/ai/guard";
+import { hostIsPublic, safeFetch } from "@/lib/net/safe-fetch";
 import { allowed, parseRobots, USER_AGENT, type RobotsRules } from "./robots";
 import { canonicalKey, classify, cleanTitle, cleanUrl, hostOf, orderChildSitemaps, parseSitemap, pickOriginal, readPage, splitEmailTitle, stripTracking, tagsFrom, type Kind, type SitemapEntry } from "./extract";
 
@@ -36,8 +37,8 @@ class Crawler {
       try {
         await this.pace(u.host);
         this.requests++;
-        const r = await fetch(`${key}/robots.txt`, { headers: { "User-Agent": USER_AGENT, Accept: "text/plain,*/*" }, redirect: "follow", signal: AbortSignal.timeout(10000) });
-        if (r.status >= 200 && r.status < 300) return parseRobots((await r.text()).slice(0, 500_000));
+        const r = await safeFetch(`${key}/robots.txt`, { timeoutMs: 10000, maxBytes: 500_000, headers: { "User-Agent": USER_AGENT, Accept: "text/plain,*/*" } });
+        if (r.status >= 200 && r.status < 300) return parseRobots(r.body);
         if (r.status >= 400 && r.status < 500) return { rules: [], crawlDelayMs: null, sitemaps: [], status: "none" as const }; // no robots.txt: everything allowed
         return { rules: [], crawlDelayMs: null, sitemaps: [], status: "unreachable" as const }; // 5xx: assume disallowed (RFC 9309)
       } catch { return { rules: [], crawlDelayMs: null, sitemaps: [], status: "unreachable" as const }; }
@@ -57,6 +58,7 @@ class Crawler {
     let current = url;
     for (let hop = 0; hop < 6; hop++) {
       if (this.timeLeft() < 4000) return { ok: false, status: 0, body: "", url: current, error: "out of time for this run" };
+      if (!(await hostIsPublic(current.hostname))) return { ok: false, status: 0, body: "", url: current, error: "not a public address (DNS check)" };
       const rules = await this.rules(current);
       if (!allowed(rules, current.pathname + current.search)) return { ok: false, status: 0, body: "", url: current, error: rules.status === "unreachable" ? "robots.txt unreachable (treated as disallowed)" : "disallowed by robots.txt", blocked: "robots" };
       await this.pace(current.host, Math.max(this.minGapMs, rules.crawlDelayMs ?? 0));

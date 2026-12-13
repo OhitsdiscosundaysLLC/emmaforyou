@@ -64,7 +64,9 @@ t("title: extra appended and capped", genericTitle("emails", "restaurant", "Welc
 t("title: every niche gives a clean title", NICHES.every((n) => /^[A-Z]/.test(genericTitle("website", n.slug)) && !/\s{2}/.test(genericTitle("website", n.slug))), NICHES.map((n) => genericTitle("website", n.slug)));
 
 // ── defaults and validation
-t("defaults: existing-site tools off", DEFAULT_SHOW.audit === false && DEFAULT_SHOW.makeover === false && DEFAULT_SHOW.app && DEFAULT_SHOW.plan);
+// Owner decision (Growth upgrade, commit 15e588f): every tool publishes by default; privacy is enforced per
+// item instead (audit host only when ticked: "build audit" tests below; contacts scrubbed server-side).
+t("defaults: every tool publishes by default (visitor can untick)", Object.values(DEFAULT_SHOW).every(Boolean));
 t("schema: rejects bad sig", !showcaseRequestSchema.safeParse({ kind: "app", sig: "nope", content: {} }).success);
 t("schema: rejects unknown kind", !showcaseRequestSchema.safeParse({ kind: "video", sig: "a".repeat(64), content: {} }).success);
 const ok = showcaseRequestSchema.safeParse({ kind: "plan", sig: "a".repeat(64), content: {} });

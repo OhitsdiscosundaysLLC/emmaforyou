@@ -7,26 +7,22 @@
 import { detectPlatform, type Adapter } from "./platforms";
 import { productLinks, readPage, type PageFacts } from "./extract";
 import { SITE_URL } from "@/lib/seo";
+import { hostIsPublic, publicUrl as sharedPublicUrl } from "@/lib/net/safe-fetch";
 
 const UA = `Mozilla/5.0 (compatible; EmmaForYouStoreAudit/1.0; +${SITE_URL}/ecommerce)`;
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36";
 const MAX_BYTES = 2_500_000;
 
+/** Shared rules (lib/net/safe-fetch): public hostnames only; ".example" stays blocked here as before. */
 export function publicUrl(raw: string): URL | null {
-  try {
-    const u = new URL(/^https?:\/\//i.test(raw.trim()) ? raw.trim() : `https://${raw.trim()}`);
-    if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null;
-    if (u.port && !["80", "443"].includes(u.port)) return null;
-    const h = u.hostname.toLowerCase();
-    if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp|test|invalid|example)$/.test(h)) return null;
-    u.hash = "";
-    return u;
-  } catch { return null; }
+  const u = sharedPublicUrl(raw);
+  return u && !/(^|\.)example$/.test(u.hostname) ? u : null;
 }
 
 export interface Fetched { ok: boolean; status: number; url: URL; html: string; headers: Headers | null; ms: number; redirected: boolean; error?: string }
 export async function fetchPage(url: URL, ms = 12000, method: "GET" | "HEAD" = "GET"): Promise<Fetched> {
   const t0 = Date.now();
+  if (!(await hostIsPublic(url.hostname))) return { ok: false, status: 0, url, html: "", headers: null, ms: 0, redirected: false, error: "not a public address" };
   for (const ua of [UA, BROWSER_UA]) {
     try {
       // Redirects are followed by hand so every hop is checked before it is requested (SSRF protection).
@@ -38,7 +34,7 @@ export async function fetchPage(url: URL, ms = 12000, method: "GET" | "HEAD" = "
         if (!loc) break;
         try { await res.body?.cancel(); } catch { /* ignore */ }
         const next = (() => { try { return publicUrl(new URL(loc, current).toString()); } catch { return null; } })();
-        if (!next) return { ok: false, status: res.status, url, html: "", headers: null, ms: Date.now() - t0, redirected: true, error: "redirected to a non-public address" };
+        if (!next || !(await hostIsPublic(next.hostname))) return { ok: false, status: res.status, url, html: "", headers: null, ms: Date.now() - t0, redirected: true, error: "redirected to a non-public address" };
         if (++hops > 5) return { ok: false, status: res.status, url, html: "", headers: null, ms: Date.now() - t0, redirected: true, error: "too many redirects" };
         current = next;
       }

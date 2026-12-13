@@ -1,3 +1,4 @@
+import { safeFetch } from "@/lib/net/safe-fetch";
 import { SITE_URL } from "@/lib/seo";
 /**
  * Server-only fetching for the automated blog: RSS/Atom feeds and the text of source articles.
@@ -21,21 +22,11 @@ export function safeUrl(raw: string): URL | null {
 async function getText(url: string, accept: string, maxChars: number, timeoutMs: number): Promise<{ ok: boolean; status: number; text: string; finalUrl: string }> {
   const u = safeUrl(url);
   if (!u) return { ok: false, status: 0, text: "", finalUrl: url };
-  try {
-    const res = await fetch(u.toString(), { redirect: "follow", signal: AbortSignal.timeout(timeoutMs), headers: { "User-Agent": UA, Accept: accept } });
-    const final = safeUrl(res.url || u.toString());
-    if (!final) return { ok: false, status: res.status, text: "", finalUrl: u.toString() };
-    let text = "";
-    const reader = res.body?.getReader();
-    if (reader) {
-      const dec = new TextDecoder();
-      while (text.length < maxChars) { const { done, value } = await reader.read(); if (done || !value) break; text += dec.decode(value, { stream: true }); }
-      try { await reader.cancel(); } catch { /* done */ }
-    }
-    return { ok: res.ok, status: res.status, text: text.slice(0, maxChars), finalUrl: final.toString() };
-  } catch {
-    return { ok: false, status: 0, text: "", finalUrl: u.toString() };
-  }
+  // Feed links are third-party controlled: shared guard (DNS check, each redirect hop re-checked, byte cap).
+  const r = await safeFetch(u.toString(), { timeoutMs, maxBytes: maxChars * 4, headers: { "User-Agent": UA, Accept: accept } });
+  const final = r.status ? safeUrl(r.url.toString()) : null;
+  if (!final) return { ok: false, status: r.status, text: "", finalUrl: u.toString() };
+  return { ok: r.ok, status: r.status, text: r.body.slice(0, maxChars), finalUrl: final.toString() };
 }
 
 export const decodeEntities = (s: string) => s

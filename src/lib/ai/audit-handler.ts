@@ -4,6 +4,7 @@ import { fallbackPriorities, scorePillars, type AuditCheck, type AuditPriority, 
 import { aiText, checkLimits, checkOrigin, extractJson, readJson, refundLimit } from "./guard";
 import { signContent } from "./content-sign";
 import { SITE_URL } from "@/lib/seo";
+import { publicUrl, safeFetch } from "@/lib/net/safe-fetch";
 
 const schema = z.object({ url: z.string().trim().min(4).max(300) });
 const UA = `Mozilla/5.0 (compatible; EmmaForYouAudit/1.0; +${SITE_URL}/website-audit)`;
@@ -11,42 +12,9 @@ const UA = `Mozilla/5.0 (compatible; EmmaForYouAudit/1.0; +${SITE_URL}/website-a
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36";
 const MAX_HTML = 2_000_000;
 
-function normaliseUrl(raw: string): URL | null {
-  try {
-    const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
-    if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null;
-    if (u.port && !["80", "443"].includes(u.port)) return null;
-    const h = u.hostname.toLowerCase();
-    // Public websites only: no IP literals, local or internal names.
-    if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp)$/.test(h)) return null;
-    u.hash = "";
-    return u;
-  } catch {
-    return null;
-  }
-}
-
-async function timedFetch(url: string, ms: number, init: RequestInit = {}, ua = UA) {
-  return fetch(url, { ...init, redirect: "follow", signal: AbortSignal.timeout(ms), headers: { "User-Agent": ua, "Accept-Language": "en;q=0.9,*;q=0.5", Accept: "text/html,application/xhtml+xml,*/*;q=0.8", ...(init.headers || {}) } });
-}
-
-async function readCapped(res: Response): Promise<string> {
-  const reader = res.body?.getReader();
-  if (!reader) return "";
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  while (size < MAX_HTML) {
-    const { done, value } = await reader.read();
-    if (done || !value) break;
-    chunks.push(value);
-    size += value.length;
-  }
-  try { await reader.cancel(); } catch { /* done */ }
-  const all = new Uint8Array(size);
-  let off = 0;
-  for (const c of chunks) { all.set(c, off); off += c.length; }
-  return new TextDecoder().decode(all);
-}
+const hdrs = (ua: string) => ({ "User-Agent": ua, "Accept-Language": "en;q=0.9,*;q=0.5", Accept: "text/html,application/xhtml+xml,*/*;q=0.8" });
+/** Every request goes through the shared guard: public hosts only, DNS checked, redirects re-checked hop by hop, size capped. */
+const get = (url: string, ms: number, ua = UA, maxBytes = MAX_HTML) => safeFetch(url, { timeoutMs: ms, maxBytes, headers: hdrs(ua) });
 
 // Attribute values may be double-quoted, single-quoted or unquoted (common in minified HTML).
 const attr = (tag: string, name: string) => {
@@ -91,7 +59,7 @@ async function pageSpeed(url: string): Promise<{ vitals: Vitals; screenshot: str
   }
 }
 
-function analyse(html: string, res: Response, finalUrl: URL, responseMs: number, extras: { robots: boolean; sitemap: boolean }): { checks: AuditCheck[]; title: string; pageKb: number } {
+function analyse(html: string, res: { headers: Headers }, finalUrl: URL, responseMs: number, extras: { robots: boolean; sitemap: boolean }): { checks: AuditCheck[]; title: string; pageKb: number } {
   const checks: AuditCheck[] = [];
   const add = (c: AuditCheck) => checks.push(c);
   const lower = html.toLowerCase();
@@ -166,27 +134,29 @@ export const handleAudit = createServerOnlyFn(async (request: Request) => {
   const body = await readJson(request, 2000);
   if (!body.ok) return body.response;
   const parsed = schema.safeParse(body.value);
-  const target = parsed.success ? normaliseUrl(parsed.data.url) : null;
+  const target = parsed.success ? publicUrl(parsed.data.url) : null;
   if (!target) return Response.json({ message: "Enter a public website address, like yourbusiness.com." }, { status: 400 });
 
   const limit = await checkLimits(request, "audit", { perVisitor: 5, global: 150, label: "audits", worksWithoutAi: true });
   if (!limit.ok) return limit.response;
 
   const psiPromise = pageSpeed(target.toString());
-  const started = Date.now();
-  let res: Response | null = null;
-  try {
-    res = await timedFetch(target.toString(), 15000);
-  } catch { /* retried below */ }
-  if (!res || [401, 403, 406, 429, 503].includes(res.status)) {
-    try { res = await timedFetch(target.toString(), 15000, {}, BROWSER_UA); } catch { /* reported below */ }
-  }
-  const responseMs = Date.now() - started;
-  if (!res) {
+  let r = await get(target.toString(), 15000);
+  if (r.error === "blocked" || r.error === "redirect-blocked") {
     await refundLimit(limit.logId);
-    return Response.json({ message: "We couldn't reach that website. Check the address (for example yourbusiness.com), or the site may be offline or blocking automated checks." }, { status: 422 });
+    return Response.json({ message: r.error === "blocked" ? "Enter a public website address, like yourbusiness.com." : "That address redirects somewhere we can't check (a private or local address)." }, { status: 422 });
   }
-  if (!res.ok) {
+  if (!r.status || [401, 403, 406, 429, 503].includes(r.status)) {
+    const again = await get(target.toString(), 15000, BROWSER_UA);
+    if (again.status) r = again;
+  }
+  const responseMs = r.ms;
+  if (!r.status || !r.headers) {
+    await refundLimit(limit.logId);
+    return Response.json({ message: r.error === "too-many-redirects" ? "That address redirects too many times for us to follow." : "We couldn't reach that website. Check the address (for example yourbusiness.com), or the site may be offline or blocking automated checks." }, { status: 422 });
+  }
+  const res = { headers: r.headers, status: r.status };
+  if (!r.ok) {
     await refundLimit(limit.logId);
     const blocked = [401, 403, 406, 429, 503].includes(res.status);
     if (res.status >= 520 && res.status <= 530) return Response.json({ message: "We couldn't reach that website. Check the address is spelled correctly and the site is online." }, { status: 422 });
@@ -196,14 +166,14 @@ export const handleAudit = createServerOnlyFn(async (request: Request) => {
     await refundLimit(limit.logId);
     return Response.json({ message: "That address isn't a web page. Try the website's homepage." }, { status: 422 });
   }
-  const html = await readCapped(res);
-  const finalUrl = new URL(res.url || target.toString());
+  const html = r.body;
+  const finalUrl = r.url;
 
   const origin = finalUrl.origin;
   const [robots, sitemap] = await Promise.all([
     // Single-page sites often answer every path with their HTML shell, so check it's really a robots file.
-    timedFetch(`${origin}/robots.txt`, 6000).then(async (r) => r.ok && !/html/i.test(r.headers.get("content-type") || "") && /user-agent|sitemap:/i.test((await r.text()).slice(0, 4000))).catch(() => false),
-    timedFetch(`${origin}/sitemap.xml`, 6000).then(async (r) => r.ok && /<(urlset|sitemapindex)/i.test((await r.text()).slice(0, 4000))).catch(() => false),
+    get(`${origin}/robots.txt`, 6000, UA, 64_000).then((x) => x.ok && !/html/i.test(x.headers?.get("content-type") || "") && /user-agent|sitemap:/i.test(x.body.slice(0, 4000))),
+    get(`${origin}/sitemap.xml`, 6000, UA, 64_000).then((x) => x.ok && /<(urlset|sitemapindex)/i.test(x.body.slice(0, 4000))),
   ]);
 
   const { checks, title, pageKb } = analyse(html, res, finalUrl, responseMs, { robots, sitemap });

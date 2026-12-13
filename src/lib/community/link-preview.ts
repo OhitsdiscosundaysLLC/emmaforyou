@@ -1,26 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
+import { publicUrl, safeFetch } from "@/lib/net/safe-fetch";
 
 /**
  * Link previews for community posts, fetched on the server. Only public http(s) sites are fetched
- * (no IP addresses, local or internal hostnames, or non-standard ports), with a short timeout and a
- * size cap, so this can't be used to probe internal services. Results are cached per worker.
+ * through lib/net/safe-fetch (no IP addresses, internal names or private DNS answers; every redirect hop
+ * re-checked), with a short timeout and a size cap, so this can't be used to probe internal services. Results are cached per worker.
  */
 export interface LinkPreview { url: string; host: string; title: string | null; description: string | null; image: string | null }
 
 const cache = new Map<string, { at: number; value: LinkPreview | null }>();
 const TTL = 60 * 60 * 1000;
-
-function publicUrl(raw: string): URL | null {
-  try {
-    const u = new URL(raw);
-    if (!/^https?:$/.test(u.protocol) || u.username || u.password) return null;
-    if (u.port && !["80", "443"].includes(u.port)) return null;
-    const h = u.hostname.toLowerCase();
-    if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp|test|invalid)$/.test(h)) return null;
-    u.hash = "";
-    return u;
-  } catch { return null; }
-}
 
 const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
 function meta(html: string, key: string): string | null {
@@ -45,16 +34,11 @@ export const getLinkPreview = createServerFn({ method: "GET" })
     if (hit && Date.now() - hit.at < TTL) return hit.value;
     let value: LinkPreview | null = null;
     try {
-      const res = await fetch(key, { redirect: "follow", signal: AbortSignal.timeout(6000), headers: { "User-Agent": "Mozilla/5.0 (compatible; EmmaForYouLinkPreview/1.0)", Accept: "text/html" } });
-      const final = publicUrl(res.url || key);
-      if (res.ok && final && /html/i.test(res.headers.get("content-type") || "")) {
-        const reader = res.body?.getReader();
-        let html = "";
-        if (reader) {
-          const dec = new TextDecoder();
-          while (html.length < 400_000) { const { done, value: chunk } = await reader.read(); if (done || !chunk) break; html += dec.decode(chunk, { stream: true }); if (/<\/head>/i.test(html)) break; }
-          try { await reader.cancel(); } catch { /* done */ }
-        }
+      // Shared guard: DNS-checked public host, redirects re-checked hop by hop, 6 s, 400 KB cap.
+      const r = await safeFetch(key, { timeoutMs: 6000, maxBytes: 400_000, headers: { "User-Agent": "Mozilla/5.0 (compatible; EmmaForYouLinkPreview/1.0)", Accept: "text/html" } });
+      const final = r.url;
+      if (r.ok && /html/i.test(r.headers?.get("content-type") || "")) {
+        const html = r.body;
         const image = meta(html, "og:image") || meta(html, "twitter:image");
         const imageUrl = image ? (() => { try { const u = new URL(image, final); return u.protocol === "https:" ? u.toString() : null; } catch { return null; } })() : null;
         value = {
