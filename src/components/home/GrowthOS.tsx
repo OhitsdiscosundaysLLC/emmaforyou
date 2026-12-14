@@ -179,7 +179,7 @@ export default function GrowthOS() {
         </section>
 
         {/* Metrics panel */}
-        <aside className="gos-panel">
+        <div className="gos-panel">
           <p className="gos-panel-label">This enquiry</p>
           <div className="gos-meter" aria-hidden="true">
             <motion.span animate={{ width: `${progress * 100}%` }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} />
@@ -217,7 +217,7 @@ export default function GrowthOS() {
             <li>Website</li>
             <li>Google</li>
           </ul>
-        </aside>
+        </div>
       </div>
     </div>
   );

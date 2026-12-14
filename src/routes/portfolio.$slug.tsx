@@ -103,20 +103,20 @@ function CaseStudyPage() {
                 <p className="mt-3 inline-block rounded-full border border-white/20 px-3 py-1 text-xs font-medium text-[#b3b8dc]">{EVIDENCE_LABEL[evidenceFor(p.name).status]}</p>
                 <p className="hero-ink-sub">{p.desc}</p>
               </div>
-              <motion.dl initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }} className="svc-facts">
+              <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }} className="svc-facts">
 <ClaimGate id="portfolio-outcomes"><div className="svc-fact">
-                  <span className="svc-fact-icon"><Target /></span>
-                  <div><dt className="text-xs text-[#8f94bf]">Outcome</dt><dd className="mt-0.5 font-display text-xl font-semibold text-white">{featured ? `${featured.metric} ${featured.metricLabel}` : p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></dd></div>
+                  <span className="svc-fact-icon" aria-hidden="true"><Target /></span>
+                  <dl><dt className="text-xs text-[#8f94bf]">Outcome</dt><dd className="mt-0.5 font-display text-xl font-semibold text-white">{featured ? `${featured.metric} ${featured.metricLabel}` : p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></dd></dl>
                 </div></ClaimGate>
                 <div className="svc-fact">
-                  <span className="svc-fact-icon"><Layers /></span>
-                  <div><dt className="text-xs text-[#8f94bf]">Category</dt><dd className="mt-0.5 text-sm text-white">{p.category}</dd></div>
+                  <span className="svc-fact-icon" aria-hidden="true"><Layers /></span>
+                  <dl><dt className="text-xs text-[#8f94bf]">Category</dt><dd className="mt-0.5 text-sm text-white">{p.category}</dd></dl>
                 </div>
                 <div className="svc-fact">
-                  <span className="svc-fact-icon"><ArrowUpRight /></span>
-                  <ClaimGate id="portfolio-urls"><div><dt className="text-xs text-[#8f94bf]">Project</dt><dd className="mt-0.5 text-sm text-white">{p.url}</dd></div></ClaimGate>
+                  <span className="svc-fact-icon" aria-hidden="true"><ArrowUpRight /></span>
+                  <ClaimGate id="portfolio-urls"><dl><dt className="text-xs text-[#8f94bf]">Project</dt><dd className="mt-0.5 text-sm text-white">{p.url}</dd></dl></ClaimGate>
                 </div>
-              </motion.dl>
+              </motion.div>
             </div>
           </div>
         </section>
@@ -147,7 +147,7 @@ function CaseStudyPage() {
               )}</ClaimGate>
             </motion.div>
 
-            <motion.aside {...reveal} className="space-y-5">
+            <motion.div {...reveal} className="space-y-5">
               <div className="svc-panel">
                 <h3 className="font-display font-semibold">What we delivered</h3>
                 <ul className="mt-4 space-y-2.5">
@@ -164,7 +164,7 @@ function CaseStudyPage() {
               <Link to="/services/$slug" params={{ slug: service.slug }} className="flex items-center justify-between gap-3 rounded-[18px] border border-border bg-card p-5 text-sm font-semibold hover:border-[color:var(--emma-violet)]">
                 How {service.name} works <ArrowRight className="h-4 w-4 text-[color:var(--emma-violet)]" />
               </Link>
-            </motion.aside>
+            </motion.div>
           </div>
         </section>
 

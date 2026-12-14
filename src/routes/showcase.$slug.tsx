@@ -60,7 +60,7 @@ function ShowcaseItemPage() {
   if (state !== "ready" || !item) {
     return (
       <div className="min-h-screen bg-background"><Navbar />
-        <main className="grid min-h-[70vh] place-items-center px-6 pt-28 text-center">
+        <main id="main-content" className="grid min-h-[70vh] place-items-center px-6 pt-28 text-center">
           {state === "loading" ? <Loader2 className="h-8 w-8 animate-spin text-[var(--emma-violet)]" aria-label="Loading" /> : (
             <div><h1 className="font-display text-2xl font-bold">This item isn't available</h1><p className="mt-2 text-muted-foreground">It may have been removed by the person who made it.</p><Link to="/showcase" className="mt-5 inline-flex items-center gap-1 font-semibold text-[var(--emma-violet)]">See the showcase <ArrowRight className="h-4 w-4" /></Link></div>
           )}

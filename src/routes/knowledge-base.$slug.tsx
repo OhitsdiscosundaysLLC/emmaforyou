@@ -31,7 +31,7 @@ export const Route = createFileRoute("/knowledge-base/$slug")({
     return found;
   },
   notFoundComponent: () => (
-    <div className="min-h-screen bg-background"><Navbar /><div className="pt-40 text-center"><h1 className="font-display text-3xl font-bold"><KineticText text="Article not found" base={60} /></h1><Link to="/knowledge-base" className="mt-4 inline-block text-sm underline">Back to knowledge base</Link></div></div>
+    <div className="min-h-screen bg-background"><Navbar /><main id="main-content" className="pt-40 text-center"><h1 className="font-display text-3xl font-bold"><KineticText text="Article not found" base={60} /></h1><Link to="/knowledge-base" className="mt-4 inline-block text-sm underline">Back to knowledge base</Link></main></div>
   ),
   head: ({ loaderData }) =>
     loaderData

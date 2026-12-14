@@ -18,10 +18,10 @@ export const Route = createFileRoute("/blog/$slug")({
   notFoundComponent: () => (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="pt-40 text-center">
+      <main id="main-content" className="pt-40 text-center">
         <h1 className="font-display text-3xl font-bold"><KineticText text="Article not found" base={60} /></h1>
         <Link to="/blog" className="mt-4 inline-block text-sm underline">Back to blog</Link>
-      </div>
+      </main>
     </div>
   ),
   head: ({ loaderData }) =>

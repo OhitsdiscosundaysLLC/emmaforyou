@@ -25,9 +25,10 @@ export default function ConsentNotice() {
     <div
       role="dialog"
       aria-live="polite"
+      /* Phones: sits above the fixed "Quick actions" bar (ConversionLayer, z-65, ~66px) so both buttons can be tapped. */
       aria-label="Cookie choice"
       data-no-reveal
-      className="lg fixed bottom-4 left-4 z-[60] max-w-sm rounded-2xl border border-border bg-background/95 p-4 text-sm shadow-[var(--shadow-card)]"
+      className="lg fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] left-4 right-4 z-[70] max-w-sm rounded-2xl md:bottom-4 md:right-auto border border-border bg-background/95 p-4 text-sm shadow-[var(--shadow-card)]"
     >
       <p className="text-foreground">
         May we use Google Analytics cookies to see which pages help visitors? No advertising, and you can change this any time.{" "}

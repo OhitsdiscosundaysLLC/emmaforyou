@@ -53,7 +53,9 @@ function TestimonialCard({ t, ghost }: { t: typeof TESTIMONIALS[0]; ghost?: bool
 /** One rail; the second copy that makes the loop seamless is hidden from assistive tech. */
 function MarqueeRow({ items, reverse }: { items: typeof TESTIMONIALS; reverse?: boolean }) {
   return (
-    <div className={`tp-rail ${reverse ? "tp-rev" : ""}`}>
+    // Focusable + labelled so keyboard users can scroll the rail when it becomes swipeable (reduced motion); focus also pauses it.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+    <div className={`tp-rail ${reverse ? "tp-rev" : ""}`} role="region" aria-label={reverse ? "Client reviews, second row" : "Client reviews"} tabIndex={0}>
       <div className="tp-track">
         {items.map((t) => <TestimonialCard key={t.name} t={t} />)}
         {items.map((t) => <TestimonialCard key={`dup-${t.name}`} t={t} ghost />)}

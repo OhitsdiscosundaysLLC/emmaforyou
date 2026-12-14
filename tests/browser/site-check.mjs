@@ -82,32 +82,35 @@ async function keyboard(page, stops = 40) {
 
 /** Mobile navigation and the search dialog: open, focus moves in, Escape closes, focus returns. */
 async function dialogs(page) {
+  // The site's own controls: the visible "Open menu" button (mobile) and the visible "Search the site" button.
   const out = {};
-  const menu = page.locator('header button[aria-label*="menu" i], header button[aria-controls]').first();
-  if (await menu.count() && await menu.isVisible()) {
-    await menu.click();
-    await page.waitForTimeout(500);
-    out.menu = await page.evaluate(() => {
-      const d = document.querySelector('[role="dialog"][aria-modal="true"], [role="dialog"], nav[aria-label] [aria-expanded="true"]');
-      const btn = document.querySelector('header button[aria-label*="menu" i], header button[aria-controls]');
-      const ae = document.activeElement;
-      return { dialogRole: d ? d.getAttribute("role") : null, ariaModal: d?.getAttribute("aria-modal") ?? null, expanded: btn?.getAttribute("aria-expanded") ?? null, focusInside: !!(d && ae && d.contains(ae)), accessibleName: d ? (d.getAttribute("aria-label") || d.getAttribute("aria-labelledby") || null) : null };
-    });
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(400);
-    out.menu.closedByEscape = await page.evaluate(() => { const d = document.querySelector('[role="dialog"]'); return !d || d.offsetParent === null; });
-    out.menu.focusReturned = await page.evaluate(() => !!document.activeElement?.closest("header"));
-  } else out.menu = { notFound: true };
-  const search = page.locator('header button:has-text("Search"), header button[aria-label*="search" i]').first();
-  if (await search.count() && await search.isVisible()) {
-    await search.click(); await page.waitForTimeout(700);
-    out.search = await page.evaluate(() => {
-      const d = document.querySelector('[role="dialog"]'); const ae = document.activeElement;
-      return { dialogRole: d ? "dialog" : null, ariaModal: d?.getAttribute("aria-modal") ?? null, focusInside: !!(d && ae && d.contains(ae)), focusedTag: ae?.tagName.toLowerCase() ?? null, accessibleName: d ? (d.getAttribute("aria-label") || d.getAttribute("aria-labelledby")) : null };
-    });
-    await page.keyboard.press("Escape"); await page.waitForTimeout(400);
-    out.search.closedByEscape = await page.evaluate(() => !document.querySelector('[role="dialog"]'));
-  } else out.search = { notFound: true };
+  // Decline the cookie notice first (it is a non-modal role="dialog" and would otherwise be mistaken for the menu).
+  const consent = page.locator('[role="dialog"][aria-label="Cookie choice"] button').last();
+  if (await consent.count() && await consent.isVisible()) { await consent.click(); await page.waitForTimeout(300); }
+  const visible = async (sel) => { const all = page.locator(sel); for (let i = 0; i < await all.count(); i++) if (await all.nth(i).isVisible()) return all.nth(i); return null; };
+  const state = (triggerSel) => page.evaluate((triggerSel) => {
+    const ds = [...document.querySelectorAll('[role="dialog"]:not([aria-label="Cookie choice"])')].filter((d) => d.getClientRects().length && getComputedStyle(d).visibility !== "hidden");
+    const d = ds[ds.length - 1] ?? null; const ae = document.activeElement;
+    const btn = document.querySelector(triggerSel);
+    const named = d ? (d.getAttribute("aria-label") || (d.getAttribute("aria-labelledby") && document.getElementById(d.getAttribute("aria-labelledby"))?.textContent?.trim()) || null) : null;
+    return { dialogRole: d ? "dialog" : null, ariaModal: d?.getAttribute("aria-modal") ?? null, expanded: btn?.getAttribute("aria-expanded") ?? null, focusInside: !!(d && ae && d.contains(ae)), focused: ae ? `${ae.tagName.toLowerCase()}${ae.getAttribute("aria-label") ? `[${ae.getAttribute("aria-label")}]` : ""}` : null, accessibleName: named };
+  }, triggerSel);
+  const tabCycle = async () => { // Does Tab stay inside the open dialog for 25 presses?
+    for (let i = 0; i < 25; i++) { await page.keyboard.press("Tab"); if (!(await page.evaluate(() => { const ds = [...document.querySelectorAll('[role="dialog"]:not([aria-label="Cookie choice"])')].filter((d) => d.getClientRects().length); const d = ds[ds.length - 1]; return !!(d && d.contains(document.activeElement)); }))) return false; }
+    return true;
+  };
+  const closed = () => page.evaluate(() => ![...document.querySelectorAll('[role="dialog"]:not([aria-label="Cookie choice"])')].some((d) => d.getClientRects().length && getComputedStyle(d).visibility !== "hidden"));
+  for (const [key, sel] of [["menu", 'button[aria-label="Open menu"]'], ["search", 'button[aria-label="Search the site"]']]) {
+    const btn = await visible(sel);
+    if (!btn) { out[key] = { notFound: true }; continue; }
+    await btn.focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(800);
+    out[key] = await state(sel);
+    out[key].focusTrapped = out[key].dialogRole ? await tabCycle() : false;
+    await page.keyboard.press("Escape"); await page.waitForTimeout(500);
+    out[key].closedByEscape = await closed();
+    out[key].focusReturned = await page.evaluate((sel) => { const ae = document.activeElement; return !!ae && ae.matches(sel); }, sel);
+    if (!out[key].closedByEscape) { await page.keyboard.press("Escape"); await page.waitForTimeout(300); }
+  }
   return out;
 }
 
@@ -152,7 +155,7 @@ async function layout(page, width) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ args: ["--no-sandbox"] });
+  const browser = await chromium.launch({ args: ["--no-sandbox"], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
   const report = { base: BASE, at: new Date().toISOString(), pages: {} };
   let first = true;
   const open = async (ctx, p) => {

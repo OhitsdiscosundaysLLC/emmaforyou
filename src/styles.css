@@ -2675,3 +2675,15 @@ html[data-motion="reduced"] .svg-game-player, html[data-motion="reduced"] .svg-g
 @keyframes svg-motion-head { from { transform: translateX(0); } to { transform: translateX(237px); } }
 @media (prefers-reduced-motion: reduce) { .svg-motion-ball, .svg-motion-head { animation: none; } }
 html[data-motion="reduced"] .svg-motion-ball, html[data-motion="reduced"] .svg-motion-head { animation: none; }
+
+/* ---------- Accessible accent text (14 Dec 2026) ----------
+   The brand violet (#6d5bff) is 4.2–4.3:1 against both the light page and midnight ink, just under WCAG AA's 4.5:1
+   for normal-size text (axe "color-contrast"). Fills, borders, buttons and focus rings keep the exact brand colour;
+   only TEXT in violet uses this shade: 10% deeper on light surfaces, 20% lighter on dark ones (≥ 5:1 on every
+   site background). Derived with color-mix so owner design presets (--emma-violet) still apply. */
+:root { --emma-violet-text: color-mix(in oklab, var(--emma-violet) 90%, #000); }
+:root[data-theme="dark"], .hero-ink, .band-ink, .nav-on-ink { --emma-violet-text: color-mix(in oklab, var(--emma-violet) 80%, #fff); }
+:root[data-theme="dark"] .bg-white, :root[data-theme="dark"] .bg-\[\#fff\] { --emma-violet-text: color-mix(in oklab, var(--emma-violet) 90%, #000); }
+.sx-kicker, .text-\[var\(--emma-violet\)\], .text-\[color\:var\(--emma-violet\)\] { color: var(--emma-violet-text); }
+.sx-head-ink .sx-kicker { color: #c4baff; }
+@media print { .text-\[var\(--emma-violet\)\], .text-\[color\:var\(--emma-violet\)\], .sx-kicker { color: #4b3bd6; } }

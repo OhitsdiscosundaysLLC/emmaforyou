@@ -21,7 +21,7 @@ export const Route = createFileRoute("/niche/$slug")({
     return { niche };
   },
   notFoundComponent: () => (
-    <div className="min-h-screen bg-background"><Navbar /><div className="pt-40 text-center"><h1 className="font-display text-3xl font-bold"><KineticText text="Niche not found" base={60} /></h1><Link to="/" className="mt-4 inline-block text-sm underline">Go home</Link></div></div>
+    <div className="min-h-screen bg-background"><Navbar /><main id="main-content" className="pt-40 text-center"><h1 className="font-display text-3xl font-bold"><KineticText text="Niche not found" base={60} /></h1><Link to="/" className="mt-4 inline-block text-sm underline">Go home</Link></main></div>
   ),
   head: ({ loaderData }) =>
     loaderData

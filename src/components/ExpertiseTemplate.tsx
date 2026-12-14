@@ -102,11 +102,11 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
           </div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.15 }} className="svx-side">
             <div className="svx-scene sv-scene" aria-hidden="true"><Scene kind={kind} /></div>
-            <dl className="svc-facts">
+            <div className="svc-facts">
               <Fact icon={<Clock />} label="Typical timeline" value={x.timeline} />
               <Fact icon={<Layers />} label="How we work together" value={x.engagement} />
               <Fact icon={<Target />} label="Next step" value="A free call, then a clear plan and fixed quote" />
-            </dl>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -352,11 +352,11 @@ export default function ExpertiseTemplate({ data }: { data: ServiceItem }) {
 function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="svc-fact">
-      <span className="svc-fact-icon">{icon}</span>
-      <div>
+      <span className="svc-fact-icon" aria-hidden="true">{icon}</span>
+      <dl>
         <dt className="text-xs text-[#8f94bf]">{label}</dt>
         <dd className="mt-0.5 text-sm text-white">{value}</dd>
-      </div>
+      </dl>
     </div>
   );
 }
