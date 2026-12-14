@@ -123,7 +123,7 @@ export function crossPageChecks(pages: PageResult[], home?: { title: string; des
 
 export interface ExportInput { site: string; auditedAt: string; homeScore?: number; homeChecks?: { label: string; status: string; detail: string }[]; pages: PageResult[] }
 
-const csvCell = (v: unknown) => {
+export const csvCell = (v: unknown) => {
   const s = String(v ?? "");
   const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s; // no spreadsheet formula injection
   return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;

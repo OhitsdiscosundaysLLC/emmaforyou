@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ExternalLink, Search, ChevronDown, ArrowRight, Info } from "lucide-react";
+import { ExternalLink, Search, ChevronDown, ArrowRight, Info, FileSpreadsheet, FileText, FileDown, Printer } from "lucide-react";
 import { pageHead } from "@/lib/seo";
 import { api, listItems, updateWorkspace, type Item } from "@/lib/ecom/workspace";
 import type { StoreAudit, AuditFinding, Category } from "@/lib/ecom/audit-server";
+import { byPriority, exportName, normaliseStoreAddress, storeAuditCsv, storeAuditMarkdown } from "@/lib/ecom/audit-export";
 import { Card, ErrorBox, EvidenceBadge, PageIntro, Progress, SaveToWorkspace, ScoreRing, useWorkspace } from "@/components/ecom/ui";
 
 export const Route = createFileRoute("/ecommerce/grow")({
@@ -13,6 +14,12 @@ export const Route = createFileRoute("/ecommerce/grow")({
 });
 
 const CAT_LABEL: Record<Category, string> = { technical: "Technical", seo: "SEO", conversion: "Conversion & trust", product: "Product pages" };
+function download(name: string, type: string, text: string) {
+  const href = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement("a"), { href, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 2000);
+}
 const SEV: Record<string, string> = { high: "bg-red-500/12 text-red-700 dark:text-red-300", medium: "bg-amber-500/12 text-amber-700 dark:text-amber-300", low: "bg-muted text-muted-foreground" };
 
 function StoreAuditPage() {
@@ -25,15 +32,27 @@ function StoreAuditPage() {
   const [previous, setPrevious] = useState<Item<StoreAudit> | null>(null);
   const [saved, setSaved] = useState<Item<StoreAudit> | null>(null);
   const [filter, setFilter] = useState<"issues" | "all">("issues");
+  const [inputError, setInputError] = useState("");
+  const [expandAll, setExpandAll] = useState(false);
+  // Printing shows every check expanded; the screen goes back to how it was afterwards.
+  useEffect(() => {
+    const before = () => setPrinting(true); const after = () => setPrinting(false);
+    window.addEventListener("beforeprint", before); window.addEventListener("afterprint", after);
+    return () => { window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); };
+  }, []);
+  const [printing, setPrinting] = useState(false);
 
   useEffect(() => { if (workspace?.store_url && !url) setUrl(workspace.store_url); }, [workspace]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function run(e?: React.FormEvent) {
     e?.preventDefault();
-    if (busy || !url.trim()) return;
+    if (busy) return;
+    const addr = normaliseStoreAddress(url);
+    if (!addr.ok) { setInputError(addr.message); return; }
+    setInputError("");
     setBusy(true); setError(""); setAudit(null); setSaved(null);
     try {
-      const r = await api<{ audit: StoreAudit }>("/api/ecom-audit", { url: url.trim() });
+      const r = await api<{ audit: StoreAudit }>("/api/ecom-audit", { url: addr.url });
       setAudit(r.audit);
       if (workspace) {
         const host = new URL(r.audit.finalUrl).hostname;
@@ -45,18 +64,22 @@ function StoreAuditPage() {
     finally { setBusy(false); }
   }
 
-  const shown = audit ? audit.findings.filter((f) => filter === "all" || !f.pass) : [];
+  const shown = audit ? audit.findings.filter((f) => printing || filter === "all" || !f.pass).sort(byPriority) : [];
   return (
     <div>
       <PageIntro eyebrow="Grow my existing store" title="Store audit">Enter your store's home page or a product page. We check what any visitor can see: speed, search basics, trust signals and product pages. It can't see your private sales data; use <Link to="/ecommerce/diagnose" className="font-semibold text-foreground underline">Sales diagnosis</Link> for that.</PageIntro>
-      <form onSubmit={run} className="flex flex-col gap-2 sm:flex-row" role="search">
-        <label htmlFor="store-url" className="sr-only">Store or product address</label>
-        <input id="store-url" className="input flex-1" type="url" inputMode="url" placeholder="https://yourstore.com or a product link" value={url} onChange={(e) => setUrl(e.target.value)} autoComplete="url" />
-        <button type="submit" disabled={busy || !url.trim()} className="btn-primary-gradient inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-white disabled:opacity-60"><Search className="h-4 w-4" aria-hidden="true" />Audit</button>
+      <form onSubmit={run} noValidate className="no-print flex flex-col gap-2 sm:flex-row sm:items-start" role="search">
+        <div className="flex-1">
+          <label htmlFor="store-url" className="sr-only">Store or product address</label>
+          <input id="store-url" className="input w-full" type="text" inputMode="url" placeholder="yourstore.com or a product link" value={url} onChange={(e) => { setUrl(e.target.value); setInputError(""); }} autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={300}
+            aria-invalid={Boolean(inputError)} aria-describedby={inputError ? "store-url-error" : undefined} />
+          {inputError && <p id="store-url-error" role="alert" className="mt-1 text-xs text-red-700 dark:text-red-300">{inputError}</p>}
+        </div>
+        <button type="submit" disabled={busy} className="btn-primary-gradient inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold text-white disabled:opacity-60"><Search className="h-4 w-4" aria-hidden="true" />Audit</button>
       </form>
       <p className="mt-2 text-xs text-muted-foreground">Works with Shopify, WooCommerce, Wix, BigCommerce, Squarespace, Magento, PrestaShop, OpenCart, Shopware, Ecwid, Salesforce Commerce, headless and custom stores, and listings on Amazon, Etsy, eBay, Walmart and Jumia where those pages allow automated visits.</p>
 
-      <div className="mt-6 space-y-4">
+      <div className={`mt-6 space-y-4 ${audit ? "print-area" : ""}`}>
         {busy && <Progress label="Auditing the store…" steps={["Opening the page", "Finding product pages", "Checking links, robots.txt and sitemap", "Asking Google PageSpeed for mobile speed (up to a minute)"]} />}
         {error && <ErrorBox message={error} onRetry={() => run()} />}
         {audit && (
@@ -76,10 +99,18 @@ function StoreAuditPage() {
                 <SaveToWorkspace kind="audit" title={`Store audit: ${new URL(audit.finalUrl).hostname}`} data={audit} savedId={saved?.id} onSaved={(i) => setSaved(i as Item<StoreAudit>)} />
                 <Link to="/ecommerce/plan" className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted">Turn fixes into an action plan <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
               </div>
+              <div className="no-print mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3" role="group" aria-label="Download this audit">
+                <span className="text-xs text-muted-foreground">No account needed:</span>
+                <button type="button" onClick={() => download(exportName(audit, "csv"), "text/csv;charset=utf-8", storeAuditCsv(audit))} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold hover:bg-muted"><FileSpreadsheet className="h-4 w-4" aria-hidden="true" />Fix list (CSV)</button>
+                <button type="button" onClick={() => download(exportName(audit, "md"), "text/markdown;charset=utf-8", storeAuditMarkdown(audit))} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold hover:bg-muted"><FileText className="h-4 w-4" aria-hidden="true" />Checklist (Markdown)</button>
+                <button type="button" onClick={() => download(exportName(audit, "json"), "application/json", JSON.stringify(audit, null, 2))} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold hover:bg-muted"><FileDown className="h-4 w-4" aria-hidden="true" />Raw data (JSON)</button>
+                <button type="button" onClick={() => window.print()} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold hover:bg-muted"><Printer className="h-4 w-4" aria-hidden="true" />Print or save as PDF</button>
+              </div>
             </Card>
 
             {audit.pagespeed !== "unavailable" && audit.pagespeed && (
-              <Card title="Google PageSpeed (mobile)">
+              <Card title="Google Lighthouse lab test (mobile)">
+                <p className="-mt-1 mb-3 text-xs text-muted-foreground">A simulated phone test by Google PageSpeed Insights, not data from your real visitors.{audit.pagespeed.measuredAt ? ` Measured ${new Date(audit.pagespeed.measuredAt).toLocaleString()}${audit.pagespeed.cached ? " (reused from an earlier test of this page)" : ""}.` : ""}</p>
                 <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   {[["Performance", audit.pagespeed.performance], ["Accessibility", audit.pagespeed.accessibility], ["SEO", audit.pagespeed.seo], ["Largest content", audit.pagespeed.lcp]].map(([k, v]) => <div key={k as string}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-display text-lg font-bold">{v ?? "—"}</dd></div>)}
                 </dl>
@@ -92,9 +123,12 @@ function StoreAuditPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold">{audit.findings.filter((f) => !f.pass).length} things to fix <span className="text-sm font-normal text-muted-foreground">of {audit.findings.length} checks</span></h2>
+              <div className="no-print flex flex-wrap gap-1">
+              <button type="button" onClick={() => setExpandAll((x) => !x)} aria-pressed={expandAll} className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted">{expandAll ? "Collapse all" : "Expand all"}</button>
               <div role="group" aria-label="Show" className="flex gap-1">{(["issues", "all"] as const).map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${filter === f ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"}`}>{f === "issues" ? "Issues" : "All checks"}</button>)}</div>
+              </div>
             </div>
-            <ul className="space-y-2">{shown.map((f) => <FindingRow key={f.id} f={f} />)}</ul>
+            <ul className="space-y-2">{shown.map((f) => <FindingRow key={f.id} f={f} forceOpen={expandAll || printing} />)}</ul>
             {audit.limits.length > 0 && <Card title="Limits of this scan"><ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">{audit.limits.map((l) => <li key={l}>{l}</li>)}</ul></Card>}
             <details className="rounded-2xl border border-border bg-card p-4 text-sm"><summary className="cursor-pointer font-semibold">Addresses checked</summary><ul className="mt-2 space-y-1 text-xs">{audit.pages.map((p) => <li key={p.url} className="flex flex-wrap gap-2"><span className="text-muted-foreground">{p.kind}</span><span className="break-all">{p.url}</span><span className="text-muted-foreground">HTTP {p.status || "—"} · {(p.ms / 1000).toFixed(1)}s{p.error ? ` · ${p.error}` : ""}</span></li>)}</ul></details>
           </>
@@ -107,8 +141,11 @@ function StoreAuditPage() {
   );
 }
 
-function FindingRow({ f }: { f: AuditFinding }) {
-  const [open, setOpen] = useState(false);
+function FindingRow({ f, forceOpen }: { f: AuditFinding; forceOpen?: boolean }) {
+  const [own, setOpen] = useState(false);
+  const [lastForce, setLastForce] = useState(forceOpen);
+  if (forceOpen !== lastForce) { setLastForce(forceOpen); setOpen(Boolean(forceOpen)); } // "Expand/Collapse all" resets each row
+  const open = own;
   return (
     <li className="rounded-2xl border border-border bg-card">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full flex-wrap items-center gap-2 px-4 py-3 text-left">

@@ -42,3 +42,11 @@ Tests: `tests/tools/logic.spec.ts`.
 - **Inspiration examples** — "Want something like this?" opens the prototype builder with an *original* idea in the same
   style (kind, mood, industry). It never asks for a copy of the example.
 - **Tools page** — live usage counters and the showcase strip.
+- **Store audit (`/ecommerce/grow`)** — the address box accepts `mystore.com` (it was a `type="url"` field, so the browser
+  refused anything without `https://`) and explains bad input inline; fixes are listed high → medium → low priority;
+  "Expand all / Collapse all"; the PageSpeed card is labelled a Lighthouse *lab* test with Google's measurement time
+  and a note when the result was reused; downloads without an account: CSV fix list (formula-safe), Markdown checklist,
+  raw JSON, and "Print or save as PDF" (every check expanded, form and buttons hidden). Saving to a workspace still
+  needs an account, as before. Pure logic in `lib/ecom/audit-export.ts`. Tests: `tests/tools/store-audit-export.spec.ts`
+  (16), `tests/browser/store-audit.flow.mjs` (30, mocked API, 390/1280 px, downloads, print, axe).
+
