@@ -33,7 +33,7 @@ const wa = toWhatsApp(items[0]);
 t("WhatsApp: bold subject, greeting, ask, no sign-off", wa.startsWith("*Welcome to Ada's Kitchen*") && wa.includes("Hi [First name],") && /favourite dish\?/.test(wa) && !/Best,/.test(wa), wa);
 t("WhatsApp: capped length", toWhatsApp(items[1]).length <= 700);
 const csv = toCsv(items);
-t("CSV: header + quoted cells with escaped quotes", csv.startsWith("day,subject,preview,body\r\n") && csv.includes('""jollof""') && csv.split("\r\n").length >= 3);
+t("CSV: header + quoted cells with escaped quotes", csv.startsWith("\uFEFFday,subject,preview,body\r\n") && csv.includes('""jollof""') && csv.split("\r\n").length >= 3);
 t("Text export has every subject", toText(items).includes("Subject: Welcome to Ada's Kitchen") && toText(items).includes("---"));
 
 // ── receptionist: my business

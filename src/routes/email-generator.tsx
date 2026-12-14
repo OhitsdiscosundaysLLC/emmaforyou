@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-import { toCsv, toText, toWhatsApp, mailtoTest } from "@/lib/email-tools";
+import { useEffect, useRef, useState } from "react";
+import { toCsv, toText, toWhatsApp, mailtoTest, applyEdits, readEmailDraft, EMAIL_DRAFT_KEY, type EmailEdits } from "@/lib/email-tools";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -63,12 +63,30 @@ function EmailGen() {
 
   const seqKey = pickSequence(goal, businessType);
   const templateItems = applyTone(SEQUENCES[seqKey]?.({ businessName: businessName || "Your Brand", ownerName: name || "Friend" }) || [], tone);
-  const items = aiItems ?? templateItems;
+  const [edits, setEdits] = useState<EmailEdits>({});
+  const [editing, setEditing] = useState<number | null>(null);
+  const items = applyEdits(aiItems ?? templateItems, edits);
+  // Private browser draft: answers, generated emails and edits (never the email address or WhatsApp number).
+  const loaded = useRef(false);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    try {
+      const d = readEmailDraft(localStorage.getItem(EMAIL_DRAFT_KEY));
+      if (d) { setName(d.form.name); setBusinessName(d.form.businessName); setBusinessType(d.form.businessType); setGoal(d.form.goal); setTone(d.form.tone); setOffer(d.form.offer); setAiItems(d.aiItems); setEdits(d.edits); setStep(d.step); setRestored(true); }
+    } catch { /* storage blocked */ }
+    loaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try { localStorage.setItem(EMAIL_DRAFT_KEY, JSON.stringify({ form: { name, businessName, businessType, goal, tone, offer }, aiItems, edits, step, savedAt: new Date().toISOString() })); } catch { /* full or blocked */ }
+  }, [name, businessName, businessType, goal, tone, offer, aiItems, edits, step]);
+  const startOver = () => { try { localStorage.removeItem(EMAIL_DRAFT_KEY); } catch { /* */ } setName(""); setBusinessName(""); setEmail(""); setWhatsapp(""); setOffer(""); setAiItems(null); setEdits({}); setEditing(null); setRestored(false); setStep("form"); };
+  const setEdit = (day: number, k: "subject" | "preview" | "body", v: string) => setEdits((e) => ({ ...e, [day]: { ...(e[day] ?? {}), [k]: v } }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    setBusy(true); setError(""); setAiItems(null); setSaveFailed(false);
+    setBusy(true); setError(""); setAiItems(null); setSaveFailed(false); setEdits({}); setEditing(null);
     const [saved, gen] = await Promise.all([
       submitEmailGen({ name, email, whatsapp, business_name: businessName, business_type: businessType, sequence_goal: goal, tone }),
       fetch("/api/email-sequence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ businessName, ownerName: name, businessType, goal, tone, offer }) })
@@ -102,25 +120,26 @@ function EmailGen() {
           </motion.div>
 
           {step === "form" ? (
-            <form onSubmit={submit} className="mx-auto mt-12 max-w-2xl rounded-3xl border border-border bg-card p-8">
+            <form onSubmit={submit} aria-busy={busy} className="mx-auto mt-12 max-w-2xl rounded-3xl border border-border bg-card p-8">
+              {restored && <p className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-muted px-4 py-2.5 text-xs text-muted-foreground">Your answers were restored from this browser. <button type="button" onClick={startOver} className="font-semibold text-foreground underline">Start over</button></p>}
               <div className="grid gap-3 md:grid-cols-2">
-                <input className="input" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required />
-                <input className="input" placeholder="Business name" value={businessName} onChange={(e) => setBusinessName(e.target.value)} required />
-                <input className="input" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                <input className="input" placeholder="WhatsApp" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} required />
-                <select className="input" value={businessType} onChange={(e) => setBusinessType(e.target.value)}>
+                <label className="text-sm font-medium">Your name<input className="input mt-1" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required /></label>
+                <label className="text-sm font-medium">Business name<input className="input mt-1" autoComplete="organization" value={businessName} onChange={(e) => setBusinessName(e.target.value)} maxLength={120} required /></label>
+                <label className="text-sm font-medium">Email<input className="input mt-1" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} required /></label>
+                <label className="text-sm font-medium">WhatsApp<input className="input mt-1" inputMode="tel" autoComplete="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={40} required /></label>
+                <div className="text-sm font-medium"><label htmlFor="eg-type">Business type</label><select id="eg-type" className="input mt-1" value={businessType} onChange={(e) => setBusinessType(e.target.value)}>
                   {BIZ.map((b) => <option key={b}>{b}</option>)}
-                </select>
-                <select className="input" value={goal} onChange={(e) => setGoal(e.target.value)} aria-label="Sequence goal">
+                </select></div>
+                <div className="text-sm font-medium"><label htmlFor="eg-goal">Sequence goal</label><select id="eg-goal" className="input mt-1" value={goal} onChange={(e) => setGoal(e.target.value)}>
                   {GOALS.map((g) => <option key={g}>{g}</option>)}
-                </select>
-                <input className="input md:col-span-2" placeholder="Offer or detail to mention (optional), e.g. 10% off first order" value={offer} onChange={(e) => setOffer(e.target.value)} maxLength={200} aria-label="Offer or detail to mention" />
+                </select></div>
+                <label className="text-sm font-medium md:col-span-2">Offer or detail to mention <span className="font-normal text-muted-foreground">(optional)</span><input className="input mt-1" placeholder="e.g. 10% off first order" value={offer} onChange={(e) => setOffer(e.target.value)} maxLength={200} /></label>
               </div>
               <div className="mt-4">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Tone</p>
-                <div className="flex flex-wrap gap-2">
+                <p id="tone-label" className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">Tone</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="tone-label">
                   {TONES.map((t) => (
-                    <button key={t} type="button" onClick={() => setTone(t)} className={`rounded-full px-4 py-2 text-sm font-medium transition ${tone === t ? "bg-foreground text-background" : "border border-border bg-background text-muted-foreground hover:text-foreground"}`}>{t}</button>
+                    <button key={t} type="button" aria-pressed={tone === t} onClick={() => setTone(t)} className={`rounded-full px-4 py-2 text-sm font-medium transition ${tone === t ? "bg-foreground text-background" : "border border-border bg-background text-muted-foreground hover:text-foreground"}`}>{t}</button>
                   ))}
                 </div>
               </div>
@@ -128,6 +147,8 @@ function EmailGen() {
               <button disabled={busy} className="btn-primary-gradient mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 font-semibold text-white disabled:opacity-60">
                 {busy ? "Writing your emails…" : "Generate my sequence →"}
               </button>
+              {busy && <p role="status" className="sr-only">Writing your emails. This takes up to a minute.</p>}
+              <p className="mt-3 text-xs text-muted-foreground">We save your name, business and contact details so EmmaForYou can follow up about your sequence. The emails themselves stay in this browser unless you choose to show them on the showcase above. <a href="/privacy" className="underline">Privacy</a></p>
             </form>
           ) : (
             <div className="mt-12">
@@ -138,9 +159,9 @@ function EmailGen() {
                 {shown && <div className="mt-2"><ShowcasePublished key={shown} slug={shown} /></div>}
                 {saveFailed && <p role="alert" className="mt-2 text-xs text-amber-600">We couldn't save your details, so we won't be able to follow up automatically. Message us on WhatsApp if you'd like help.</p>}
                 <h3 className="mt-2 font-display text-2xl font-bold">{businessName || "Your Brand"} · {businessType}</h3>
-                <div className="mt-5 flex flex-wrap gap-1 rounded-full border border-border p-1 text-xs sm:w-max" role="tablist" aria-label="How to view the sequence">
+                <div className="mt-5 flex flex-wrap gap-1 rounded-full border border-border p-1 text-xs sm:w-max" role="group" aria-label="How to view the sequence">
                   {([["email", "Emails"], ["whatsapp", "WhatsApp version"], ["inbox", "Inbox preview"]] as const).map(([id, label]) => (
-                    <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`flex-1 rounded-full px-3 py-1.5 font-semibold sm:flex-none ${view === id ? "bg-foreground text-background" : "text-muted-foreground"}`}>{label}</button>
+                    <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={`flex-1 rounded-full px-3 py-1.5 font-semibold sm:flex-none ${view === id ? "bg-foreground text-background" : "text-muted-foreground"}`}>{label}</button>
                   ))}
                 </div>
                 {view === "inbox" ? (
@@ -166,12 +187,20 @@ function EmailGen() {
                         <span className="flex items-center gap-2 text-xs text-muted-foreground">
                           {view === "email" ? `${it.body.split(/\s+/).filter(Boolean).length} words · subject ${it.subject.length} chars` : `${wa.length} characters`}
                           <button type="button" onClick={() => copy(`${view}-${it.day}`, view === "email" ? `Subject: ${it.subject}\n\n${it.body}` : wa)} className="rounded-full border border-border px-2.5 py-1 font-semibold text-foreground hover:border-[var(--emma-violet)]">{copied === `${view}-${it.day}` ? "Copied" : "Copy"}</button>
+                          {view === "email" && <button type="button" aria-expanded={editing === it.day} onClick={() => setEditing((d) => (d === it.day ? null : it.day))} className="rounded-full border border-border px-2.5 py-1 font-semibold text-foreground hover:border-[var(--emma-violet)]">{editing === it.day ? "Done" : "Edit"}</button>}
                           {view === "email" ? <a href={mailtoTest(it)} className="rounded-full border border-border px-2.5 py-1 font-semibold text-foreground hover:border-[var(--emma-violet)]">Test send</a>
                             : <a href={`https://wa.me/?text=${encodeURIComponent(wa)}`} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#25d366] px-2.5 py-1 font-semibold text-white">Send on WhatsApp</a>}
                         </span>
                       </div>
-                      {view === "email" ? (<>
-                        <h4 className="mt-3 font-display text-lg font-bold">{it.subject}</h4>
+                      {view === "email" && editing === it.day ? (
+                        <div className="mt-3 space-y-2" data-email-editor={it.day}>
+                          <label className="block text-xs font-semibold">Subject<input className="input mt-1" value={it.subject} maxLength={150} onChange={(e) => setEdit(it.day, "subject", e.target.value)} /></label>
+                          <label className="block text-xs font-semibold">Preview text<input className="input mt-1" value={it.preview} maxLength={200} onChange={(e) => setEdit(it.day, "preview", e.target.value)} /></label>
+                          <label className="block text-xs font-semibold">Email<textarea className="input mt-1 min-h-48 font-sans text-sm" value={it.body} maxLength={5000} onChange={(e) => setEdit(it.day, "body", e.target.value)} /></label>
+                          {edits[it.day] && <button type="button" onClick={() => setEdits((e) => { const n = { ...e }; delete n[it.day]; return n; })} className="text-xs text-muted-foreground underline">Undo my changes to this email</button>}
+                        </div>
+                      ) : view === "email" ? (<>
+                        <h4 className="mt-3 font-display text-lg font-bold">{it.subject}{edits[it.day] && <span className="ml-2 align-middle text-[11px] font-semibold text-muted-foreground">(edited)</span>}</h4>
                         <p className="mt-1 text-xs text-muted-foreground italic">Preview: {it.preview}</p>
                         <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">{it.body}</pre>
                       </>) : (
@@ -188,7 +217,8 @@ function EmailGen() {
                   <button type="button" onClick={() => copy("all", view === "whatsapp" ? items.map((it) => `Day ${it.day}\n${toWhatsApp(it)}`).join("\n\n---\n\n") : toText(items))} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">{copied === "all" ? "Copied" : `Copy all ${items.length}`}</button>
                   <button type="button" onClick={() => download(`${(businessName || "sequence").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${goal.toLowerCase()}-emails.csv`, toCsv(items), "text/csv")} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Download CSV</button>
                   <button type="button" onClick={() => download(`${(businessName || "sequence").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-${goal.toLowerCase()}-emails.txt`, toText(items), "text/plain")} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Download text</button>
-                  <button type="button" onClick={() => setStep("form")} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Edit answers</button>
+                  <button type="button" onClick={() => setStep("form")} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Change answers</button>
+                  <button type="button" onClick={startOver} className="rounded-full px-4 py-2 text-sm text-muted-foreground underline">Start over</button>
                 </div>
                 <div className="mt-6 rounded-2xl bg-muted/40 p-5 text-center">
                   <p className="font-display text-base font-bold">Want us to set this up + automate it?</p>

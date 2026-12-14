@@ -68,4 +68,12 @@ Tests: `tests/tools/logic.spec.ts`.
   (9), `tests/browser/roi.flow.mjs` (16).
 - **Accent text, site-wide** — the 25 CSS rules that coloured TEXT with the brand violet now use `--emma-violet-text`
   (see the accessible accent text block at the end of `styles.css`); borders, fills and buttons keep `--emma-violet`.
+- **Email sequence generator** — every field has a visible label (dropdowns linked by `id` so their names don't
+  include the selected option); tone and view switches report their state (`aria-pressed`); each email can be edited
+  in place (subject, preview, body; "(edited)" mark, per-email undo) and copies/exports use the edits; answers, emails
+  and edits are kept privately in this browser for 30 days (`efy_email_draft_v1`; never the email address or phone
+  number), with "Start over"; the page now says that name, business and contact details are saved for follow-up and the
+  emails are not (unless the visitor ticks the showcase box, which stays unticked by default). CSV export neutralises
+  `= + @` formulas and has a BOM for Excel. Tests: `tests/tools/email-tools.spec.ts` (9), `tests/browser/email.flow.mjs`
+  (28, API mocked, lead insert intercepted).
 
