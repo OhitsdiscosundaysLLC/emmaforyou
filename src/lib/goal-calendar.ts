@@ -50,3 +50,23 @@ export function planProgress(plan: GoalPlan, done: Iterable<string>): { done: nu
   const d = [...done].filter((k) => keys.has(k)).length;
   return { done: d, total, pct: total ? Math.round((d / total) * 100) : 0 };
 }
+
+/** The plan as a Markdown checklist with the visitor's ticks and weekly notes (built in the browser, never uploaded). */
+export function planMarkdown(plan: GoalPlan, done: Iterable<string>, notes: Record<number, string> = {}, goal = ""): string {
+  const d = new Set(done);
+  const pr = planProgress(plan, d);
+  const L = [`# ${plan.headline}`, "", goal ? `Goal: ${goal}` : "", `North star: ${plan.northStar}`, `Progress: ${pr.done}/${pr.total} actions done (${pr.pct}%)`, "", "## Milestones", ""].filter((x, i) => x !== "" || i > 0);
+  for (const m of plan.milestones) L.push(`- Month ${m.month}: ${m.outcome} (measure: ${m.measure})`);
+  L.push("", "## Week by week", "");
+  for (const w of plan.weeks) {
+    L.push(`### Week ${w.week}: ${w.focus}`, "");
+    w.actions.forEach((a, i) => L.push(`- [${d.has(`${w.week}-${i}`) ? "x" : " "}] ${a}`));
+    const n = (notes[w.week] ?? "").trim();
+    if (n) L.push("", `Notes: ${n.replace(/\s*\n\s*/g, " / ")}`);
+    L.push("");
+  }
+  L.push("## Weekly habits", "", ...plan.habits.map((h) => `- ${h}`));
+  if (plan.checkin) L.push("", `Weekly check-in: ${plan.checkin}`);
+  if (plan.risks.length) L.push("", "## When things get in the way", "", ...plan.risks.map((r) => `- **${r.risk}**: ${r.plan}`));
+  return L.join("\n") + "\n";
+}

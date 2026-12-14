@@ -84,4 +84,9 @@ Tests: `tests/tools/logic.spec.ts`.
   submission used to be saved) and says what is stored. Content fixes: question 1's fix was about websites (now about
   leads); "could 2–3x your growth" (unsupported) removed. Tests: `tests/tools/quiz.spec.ts` (8),
   `tests/browser/quiz.flow.mjs` (30, insert intercepted, linked pages checked for 200).
+- **90-day goal planner** — "Build" explains a too-short goal and focuses it instead of staying silently disabled;
+  errors offer "Try again"; private weekly notes under each week (saved with the ticks in `efy_goal_plan_v1`, printed
+  in the PDF); "Copy as checklist" / "Download checklist (.md)" with ticks and notes (`planMarkdown`); the page says the
+  plan stays in the browser and nothing is published without the (unticked) showcase box. Tests:
+  `tests/tools/goal-text.spec.ts` (4), `tests/browser/goal.flow.mjs` (18, API mocked).
 
