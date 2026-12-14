@@ -89,4 +89,13 @@ Tests: `tests/tools/logic.spec.ts`.
   in the PDF); "Copy as checklist" / "Download checklist (.md)" with ticks and notes (`planMarkdown`); the page says the
   plan stays in the browser and nothing is published without the (unticked) showcase box. Tests:
   `tests/tools/goal-text.spec.ts` (4), `tests/browser/goal.flow.mjs` (18, API mocked).
+- **Smart contract check** — explains a too-short paste instead of a silent disabled button; detects things that are
+  clearly secrets (hex private keys assigned to key-like names, PEM keys, Infura/Alchemy/QuickNode/Ankr URLs with keys,
+  explorer API keys, 12/24-word recovery phrases; ordinary 64-hex Solidity constants are not flagged) and stops before
+  sending until the visitor confirms; the server redacts the same patterns before the AI review (`redactSecrets`); the
+  page says the code goes to the server and the AI provider and isn't stored; findings sorted critical → info;
+  "Download report (.md, for GitHub)"; footer domain fixed; "Try again" on errors. **Blocked (not free to run here):**
+  Slither/solc static analysis would need a separate always-on server (Slither is also AGPL), so it isn't used; the
+  pattern scan + AI review remain, labelled "not a security audit". Tests: `tests/tools/contract-secrets.spec.ts` (6),
+  `tests/browser/contract.flow.mjs` (18).
 

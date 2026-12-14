@@ -115,3 +115,48 @@ export function riskFrom(findings: ContractFinding[], claimed: ContractReport["r
   const order: ContractReport["risk"][] = ["low", "medium", "high", "critical"];
   return order[Math.max(order.indexOf(floor), order.indexOf(claimed))];
 }
+
+/* ---------------------------------------------------------------- secrets (free, local) ---------------------------
+   Visitors sometimes paste deploy scripts or configs along with a contract. These patterns aim at things that are
+   clearly secrets, not at ordinary Solidity: 64-hex constants such as type hashes or Merkle roots are normal, so a hex
+   value only counts when its name says key/secret/private/mnemonic. Used to warn in the browser and, on the server,
+   to redact before anything is sent to the AI provider. */
+const SECRET_RULES: { kind: string; re: RegExp }[] = [
+  { kind: "private key", re: /\b[A-Za-z_]*(?:priv(?:ate)?_?key|secret|signer_?key|deployer_?key|pk)[A-Za-z_]*\b\s*[:=]\s*["'`]?(?:0x)?[0-9a-fA-F]{64}\b/gi },
+  { kind: "PEM private key", re: /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z]+ )?PRIVATE KEY-----|$)/g },
+  { kind: "RPC or explorer API key", re: /https?:\/\/[a-z0-9.-]*(?:infura\.io\/v3|alchemy(?:api)?\.(?:io|com)\/v2|quiknode\.pro|ankr\.com\/[a-z_]+)\/[A-Za-z0-9_-]{16,}/gi },
+  { kind: "API key", re: /\b(?:ETHERSCAN|BSCSCAN|POLYGONSCAN|ALCHEMY|INFURA)_?API_?KEY\b\s*[:=]\s*["'`]?[A-Za-z0-9]{20,}/gi },
+  { kind: "recovery phrase", re: /["'`]((?:[a-z]{3,8} ){11}[a-z]{3,8}|(?:[a-z]{3,8} ){23}[a-z]{3,8})["'`]/g },
+];
+
+export function findSecrets(code: string): { kind: string; line: number }[] {
+  const out: { kind: string; line: number }[] = [];
+  for (const { kind, re } of SECRET_RULES) {
+    re.lastIndex = 0;
+    for (const m of code.matchAll(re)) out.push({ kind, line: code.slice(0, m.index ?? 0).split("\n").length });
+  }
+  return out.sort((a, b) => a.line - b.line);
+}
+
+export function redactSecrets(code: string): string {
+  let s = code;
+  for (const { kind, re } of SECRET_RULES) s = s.replace(re, `[${kind} removed]`);
+  return s;
+}
+
+export const sortFindings = (f: ContractFinding[]) => [...f].sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
+
+/** A report to paste into a GitHub issue or send to a developer. */
+export function contractMarkdown(r: ContractReport, checkedAt: string): string {
+  const L = [`# Smart contract check: ${r.risk} risk`, "", `Checked ${checkedAt} with the free EmmaForYou smart contract check. Contracts: ${r.contracts.join(", ") || "—"}. Compiler: ${r.compiler}.`, "", r.summary, "",
+    "> Automated pattern scan" + (r.aiWritten ? " plus AI review" : " only (AI review unavailable)") + ". It can miss issues and can flag false positives. It is not a security audit.", "", `## Findings (${r.findings.length})`, ""];
+  if (!r.findings.length) L.push("No issues found in this check.");
+  for (const f of sortFindings(r.findings)) {
+    L.push(`### [${f.severity.toUpperCase()}] ${f.title}`, "");
+    if (f.location) L.push(`Location: \`${f.location.replace(/`/g, "'")}\``, "");
+    L.push(f.description, "", `**Fix:** ${f.recommendation}`, "");
+  }
+  if (r.gas.length) L.push("## Gas savings", "", ...r.gas.map((g) => `- **${g.title}**: ${g.recommendation}`), "");
+  if (r.good.length) L.push("## Done well", "", ...r.good.map((g) => `- ${g}`), "");
+  return L.join("\n");
+}
