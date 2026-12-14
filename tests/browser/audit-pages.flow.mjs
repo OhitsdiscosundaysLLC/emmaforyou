@@ -99,7 +99,7 @@ async function run(width) {
 
   // Nothing published or saved by this step
   const other = posts.filter((u) => !/^\/api\/(audit|audit-pages)$/.test(u) && !/^\/api\/(track|events?)$/.test(u));
-  t(`${tag} no showcase, share or save calls were made (only the audit APIs and analytics)`, other.every((u) => u === "/rest/v1/site_events" || u === "/rest/v1/rpc/site_live_settings"), { posts });
+  t(`${tag} no showcase, share or save calls were made (only the audit APIs and analytics)`, other.every((u) => u === "/rest/v1/site_events" || u === "/rest/v1/rpc/site_live_settings" || u === "/cdn-cgi/rum" /* Cloudflare edge analytics beacon on the live domain */), { posts });
   // axe on the finished step
   await page.addScriptTag({ content: AXE });
   const ax = await page.evaluate(async () => (await window.axe.run(document.querySelector('section[aria-labelledby]:has(h3)') ?? document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] })).violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, t: v.nodes[0]?.target })));
