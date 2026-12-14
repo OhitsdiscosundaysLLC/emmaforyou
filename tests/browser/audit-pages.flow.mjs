@@ -33,6 +33,7 @@ async function run(width) {
   const browser = await chromium.launch({ args: ["--no-sandbox"], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 768, hasTouch: width < 768, acceptDownloads: true, reducedMotion: "reduce" });
   const page = await ctx.newPage();
+  if (process.env.SHARE_QUERY) await page.goto(`${BASE}/?${process.env.SHARE_QUERY}`, { waitUntil: "load" }); // protected Vercel previews
   const tag = `[${width}px]`;
   const posts = [];
   page.on("request", (q) => { if (q.method() !== "GET") posts.push(new URL(q.url()).pathname); });

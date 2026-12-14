@@ -19,6 +19,7 @@ async function run(width) {
   const browser = await chromium.launch({ args: ["--no-sandbox"], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, isMobile: width < 768, hasTouch: width < 768, acceptDownloads: true, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
   const page = await ctx.newPage();
+  if (process.env.SHARE_QUERY) await page.goto(`${BASE}/?${process.env.SHARE_QUERY}`, { waitUntil: "load" }); // protected Vercel previews
   let calls = 0; let inserts = 0;
   await page.route("**/api/proposal", async (r) => { calls++; if (calls === 1) return r.fulfill({ status: 503, json: { message: "Our AI tools are taking a short break." } }); await new Promise((s) => setTimeout(s, 500)); return r.fulfill({ json: { proposal, aiWritten: false } }); });
   await page.route("**/rest/v1/proposal_acceptances**", (r) => { inserts++; return r.fulfill({ status: 201, body: "" }); });
