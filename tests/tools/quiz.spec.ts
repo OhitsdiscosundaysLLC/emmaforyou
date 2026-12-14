@@ -1,0 +1,22 @@
+/** Growth quiz: ranked fixes, links to real catalogue pages, checklist export, private draft (lib/quiz-data.ts). */
+import { QUIZ_QUESTIONS, bucketFor, quizMarkdown, rankGaps, readQuizDraft } from "@/lib/quiz-data";
+import { catalog } from "@/lib/service-catalog";
+const R: [string, boolean, unknown?][] = [];
+const t = (n: string, ok: boolean, info?: unknown) => R.push([n, ok, info]);
+const cat = new Map(catalog().map((c) => [c.id, c]));
+const missing = QUIZ_QUESTIONS.filter((q) => !cat.has(q.help)).map((q) => q.help);
+t("every fix links to a real catalogue page", missing.length === 0, missing);
+t("first question's fix is about leads, not websites", /lead/i.test(QUIZ_QUESTIONS[0].noFix) && !/website/i.test(QUIZ_QUESTIONS[0].noFix));
+t("no unsupported growth multiplier in results", [0, 4, 6, 8, 10].every((s) => !/\dx|\d–\dx/i.test(bucketFor(s).headline)));
+const all = Array(10).fill(false);
+const ranked = rankGaps(all);
+t("all ten gaps ranked, response speed first", ranked.length === 10 && ranked[0].index === 3 && ranked[ranked.length - 1].index === 8, ranked.map((g) => g.index));
+t("only 'No' answers become fixes", rankGaps([true, false, true, true, true, true, true, true, true, null as unknown as boolean]).map((g) => g.index).join() === "1");
+const links = Object.fromEntries([...cat].map(([id, c]) => [id, { name: c.name, href: c.href }]));
+const md = quizMarkdown([true, false, true, false, true, true, true, true, true, true], links);
+t("checklist: score, ranked fixes with real links, answers", md.startsWith("# My digital growth score: 8/10") && md.indexOf("Slow response") < md.indexOf("too slow or non-existent") && md.includes("https://www.emmaforyou.online/services/ai-automation") && md.includes("Do you post content on social media at least 4 times per week? Yes"));
+t("draft: valid answers restored", JSON.stringify(readQuizDraft("[true,false]")) === "[true,false]");
+t("draft: junk ignored", [null, "x", "[1,2]", JSON.stringify(Array(11).fill(true))].every((x) => readQuizDraft(x as string | null) === null));
+const failed = R.filter(([, o]) => !o);
+for (const [n, o, i] of R) console.log(`${o ? "PASS" : "FAIL"} ${n}${!o && i !== undefined ? ` :: ${JSON.stringify(i)}` : ""}`);
+console.log(`\n${R.length - failed.length}/${R.length} passed`); process.exit(failed.length ? 1 : 0);

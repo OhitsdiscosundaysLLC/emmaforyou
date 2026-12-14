@@ -76,4 +76,12 @@ Tests: `tests/tools/logic.spec.ts`.
   emails are not (unless the visitor ticks the showcase box, which stays unticked by default). CSV export neutralises
   `= + @` formulas and has a BOM for Excel. Tests: `tests/tools/email-tools.spec.ts` (9), `tests/browser/email.flow.mjs`
   (28, API mocked, lead insert intercepted).
+- **Growth quiz** — keyboard and screen-reader friendly (focus moves to each new question once it has slid in, the
+  question number is announced, emoji hidden from screen readers, progress bar has a value); "Change last answer" and
+  "Start again"; answers kept privately in this browser (`efy_quiz_v1`) so a reload resumes; results list every gap
+  ranked by `weight` (not just the first three in question order), each linking to a real catalogue page (ids checked
+  in tests); copy/download a Markdown checklist or print. Sending the result now needs a WhatsApp number (an empty
+  submission used to be saved) and says what is stored. Content fixes: question 1's fix was about websites (now about
+  leads); "could 2–3x your growth" (unsupported) removed. Tests: `tests/tools/quiz.spec.ts` (8),
+  `tests/browser/quiz.flow.mjs` (30, insert intercepted, linked pages checked for 200).
 
