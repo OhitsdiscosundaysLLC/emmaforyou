@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { evidenceFor, EVIDENCE_LABEL } from "@/lib/portfolio-evidence";
 import { ClaimGate, ClaimTag } from "@/components/future/ClaimTag";
 import { Link } from "@tanstack/react-router";
@@ -25,6 +25,7 @@ export default function ProjectCard({ p, index = 0, size = "md", className = "" 
   const settings = useSettings();
   const standIn = liveStandIn(p, settings);
   const [state, setState] = useState<"loading" | "ok" | "broken">("loading");
+  const uid = useId(); // name = the visible heading (WCAG 2.5.3); category + outcome as the description
   return (
     <motion.article
       initial={{ opacity: 0, y: 24 }}
@@ -33,7 +34,7 @@ export default function ProjectCard({ p, index = 0, size = "md", className = "" 
       className={`pc group ${size === "lg" ? "pc-lg" : ""} ${className}`}
       data-tilt="3"
     >
-      <Link to="/portfolio/$slug" params={{ slug: projectSlug(p.name) }} className="pc-link" aria-label={`${p.name} case study`}>
+      <Link to="/portfolio/$slug" params={{ slug: projectSlug(p.name) }} className="pc-link" aria-labelledby={`${uid}-name`} aria-describedby={`${uid}-cat ${uid}-out`}>
         <div className="pc-media" data-scroll>
           {state === "broken" ? <ProjectVisual p={p} className="pc-img" /> : (
             <img src={liveImage(p, settings)} alt={standIn ? `Illustrative photo for the ${p.name} project` : `${p.name}: ${p.category} project by EmmaForYou`} loading="lazy" decoding="async" className="pc-img" data-state={state}
@@ -42,14 +43,14 @@ export default function ProjectCard({ p, index = 0, size = "md", className = "" 
           )}
           <div className="pc-shade" />
           <span className="pc-glare" aria-hidden="true" />
-          <span className="pc-cat">{p.category}</span>
+          <span className="pc-cat" id={`${uid}-cat`}>{p.category}</span>
           {standIn && state !== "broken" && <span className="pc-standin" title="Stock photo shown until the client's own screenshots are added">Illustrative photo</span>}
-          <ClaimGate id="portfolio-outcomes"><span className="pc-outcome">{p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></span></ClaimGate>
+          <ClaimGate id="portfolio-outcomes"><span className="pc-outcome" id={`${uid}-out`}>{p.outcome}<ClaimTag id="portfolio-outcomes" className="ml-1 align-middle" /></span></ClaimGate>
         </div>
         <div className="pc-body">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="pc-name">{p.name}</h3>
+              <h3 className="pc-name" id={`${uid}-name`}>{p.name}<span className="sr-only">, case study</span></h3>
               <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{EVIDENCE_LABEL[evidenceFor(p.name).status]}</p>
               <ClaimGate id="portfolio-urls"><p className="pc-url">{p.url}</p></ClaimGate>
             </div>

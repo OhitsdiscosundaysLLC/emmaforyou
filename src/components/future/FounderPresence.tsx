@@ -160,7 +160,7 @@ export function FounderMark({ kind, tone, size, role, href }: { kind: Kind; tone
     return (
       <figure className={`efy-fp-mark efy-fp-${tone}`} style={{ width: w }} data-founder-presence="global">
         <img src="/images/emmanuel-portrait-480.webp" width={480} height={600} alt="" aria-hidden="true" decoding="async" style={{ width: w, height: h }} />
-        <figcaption><Link to={href} className="efy-fp-cap" aria-label={`Meet ${label}`}><span className="efy-fp-name">{FOUNDER.name}</span><span className="efy-fp-role">{role}</span></Link></figcaption>
+        <figcaption><Link to={href} className="efy-fp-cap"><span className="efy-fp-name">{FOUNDER.name}</span><span className="efy-fp-role">{role}</span></Link></figcaption>
       </figure>
     );
   }
@@ -168,7 +168,7 @@ export function FounderMark({ kind, tone, size, role, href }: { kind: Kind; tone
     return (
       <div className={`efy-fp-line efy-fp-${tone}`} data-founder-presence="global">
         <div className="efy-fp-line-in">
-          <Link to={href} className="efy-fp-sig" aria-label={`Meet ${label}`}>
+          <Link to={href} className="efy-fp-sig">
             <span className="efy-fp-ring" style={{ width: 40, height: 40 }}><img src="/images/emmanuel-face-96.webp" width={96} height={96} alt="" decoding="async" /></span>
             <span className="efy-fp-text"><span className="efy-fp-name">{FOUNDER.name}</span><span className="efy-fp-role">{role}</span></span>
           </Link>
@@ -183,7 +183,7 @@ export function FounderMark({ kind, tone, size, role, href }: { kind: Kind; tone
     </Link>
   );
   return (
-    <Link to={href} className={`efy-fp-sig efy-fp-chip efy-fp-${tone} efy-fp-${size}`} aria-label={`Meet ${label}`} data-founder-presence="global">
+    <Link to={href} className={`efy-fp-sig efy-fp-chip efy-fp-${tone} efy-fp-${size}`} data-founder-presence="global">
       <span className="efy-fp-ring" style={{ width: ring, height: ring }}><img src="/images/emmanuel-face-256.webp" width={256} height={256} alt="" decoding="async" /></span>
       <span className="efy-fp-text"><span className="efy-fp-name">{FOUNDER.name}</span><span className="efy-fp-role">{role}</span></span>
     </Link>

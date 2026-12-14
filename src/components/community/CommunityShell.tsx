@@ -90,7 +90,7 @@ export default function CommunityShell({ children }: { children: ReactNode }) {
                 return <Link key={it.label} to={it.to as any} params={it.params as any} className={cls} title={it.label} aria-label={label} aria-current={it.active ? "page" : undefined}>{inner}</Link>;
               })}
             </nav>
-            <button type="button" onClick={() => startPost()} className={`btn-primary-gradient mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-white`} aria-label="Create a post">
+            <button type="button" onClick={() => startPost()} className={`btn-primary-gradient mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-white`} aria-label="Create post">
               <PlusSquare className="h-5 w-5" aria-hidden="true" /><span className={collapsed ? "sr-only" : "hidden lg:inline"}>Create post</span>
             </button>
             {!collapsed && (
@@ -138,7 +138,7 @@ export default function CommunityShell({ children }: { children: ReactNode }) {
           <BottomItem to="/community/search" label="Explore" icon={Search} active={is("/community/search")} />
           <li><button type="button" onClick={() => startPost()} className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground"><span className="btn-primary-gradient inline-flex h-8 w-10 items-center justify-center rounded-xl text-white"><PlusSquare className="h-5 w-5" aria-hidden="true" /></span>Create</button></li>
           {uid ? <BottomItem to="/community/notifications" label="Alerts" aria="Notifications" icon={Bell} active={is("/community/notifications")} badge={unread} />
-            : <li><button type="button" onClick={() => openAuth("Join to get notified about replies and follows.", "signin")} className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground" aria-label="Notifications"><Bell className="h-5 w-5" aria-hidden="true" />Alerts</button></li>}
+            : <li><button type="button" onClick={() => openAuth("Join to get notified about replies and follows.", "signin")} className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground"><Bell className="h-5 w-5" aria-hidden="true" />Alerts</button></li>}
           {uid ? (
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             <BottomItem {...(profileHref as any)} label="Profile" icon={User} active={is("/community/u/") || is("/community/settings")} />
