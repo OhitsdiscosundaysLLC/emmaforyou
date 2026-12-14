@@ -116,6 +116,18 @@ export default function EmmaChat({ variant, onClose, onNavigate, starterCount = 
     window.addEventListener("efy-chat-sync", onSync);
     return () => window.removeEventListener("efy-chat-sync", onSync);
   }, []);
+  function downloadChat() {
+    const lines = [`Chat with Emma AI (EmmaForYou), ${new Date().toUTCString()}`, ""];
+    for (const m of messages) {
+      lines.push(`${m.role === "user" ? "You" : "Emma"}: ${m.content}`);
+      const src = (m as { sources?: { title?: string; href?: string }[] }).sources ?? [];
+      if (src.length) lines.push(`  Sources: ${src.map((x) => `${x.title ?? ""} (https://www.emmaforyou.online${x.href ?? ""})`).join("; ")}`);
+      lines.push("");
+    }
+    const href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href, download: "emma-ai-chat.txt" });
+    document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(href), 2000);
+  }
   function newChat() {
     try { localStorage.removeItem(CHAT_KEY); lastSaved.current = ""; window.dispatchEvent(new CustomEvent("efy-chat-sync", { detail: instance.current })); } catch { /* ignore */ }
     setMessages([{ role: "assistant", content: GREETING }]); setChatId(newId()); setLeadSaved(false); setAnswers({}); setAsking(null); setError(""); setHits([]);
@@ -315,9 +327,13 @@ export default function EmmaChat({ variant, onClose, onNavigate, starterCount = 
                 <input id={inputId} ref={inputRef} onFocus={loadSearch} value={voice.listening ? voice.interim || "Listening…" : input} readOnly={voice.listening} onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask Emma AI about your project…" maxLength={800} className="h-11 min-w-0 flex-1 rounded-full border border-input bg-background px-4 text-sm text-foreground outline-none focus:border-[var(--emma-violet)]" />
                 <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--emma-violet)] text-white disabled:opacity-40">
-                  {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+                  {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Send className="h-5 w-5" aria-hidden="true" />}
                 </button>
               </form>
+              <p className="flex flex-wrap items-center gap-x-2 px-4 pb-3 text-[11px] text-muted-foreground" data-chat-privacy>
+                <span>Chats stay in this browser for 7 days and are saved by EmmaForYou for up to 90 days to improve answers (longer if you pass a question to the team). Don't share passwords or payment details. <Link to="/privacy" className="underline">Privacy</Link></span>
+                {messages.length > 1 && <button type="button" onClick={downloadChat} className="font-semibold text-foreground underline">Download this chat</button>}
+              </p>
     </>
   );
 }
@@ -340,7 +356,11 @@ function EscalateCard({ chatId, page, info, onDone }: { chatId: string; page: st
   const ok = name.trim() && contactOk && question.trim().length >= 3 && consent && chatId;
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!ok || state === "saving") return;
+    if (state === "saving") return;
+    if (!ok) {
+      const miss = [!name.trim() && "your name", !contactOk && (method === "email" ? "a valid email" : "a number with country code"), question.trim().length < 3 && "your question", !consent && "the consent tick"].filter(Boolean);
+      setState("error"); setErr(`Please add ${miss.join(", ")}.`); return;
+    }
     setState("saving"); setErr("");
     try {
       const res = await fetch("/api/assistant-escalate", {
@@ -379,8 +399,8 @@ function EscalateCard({ chatId, page, info, onDone }: { chatId: string; page: st
       <label className="sr-only" htmlFor={`${fid}-b`}>Business name (optional)</label>
       <input id={`${fid}-b`} placeholder="Business name (optional)" value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={160} autoComplete="organization" className="h-9 rounded-full border border-input bg-background px-3 text-xs" />
       <label className="flex items-start gap-2 text-[11px] text-muted-foreground"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" /> I agree that EmmaForYou may store these details and this conversation to answer my question (<Link to="/privacy" className="underline">privacy</Link>).</label>
-      <button type="submit" disabled={!ok || state === "saving"} className="rounded-full bg-[var(--emma-violet)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">{state === "saving" ? "Saving…" : "Send my question"}</button>
-      {state === "error" && <p role="alert" className="text-[11px] text-red-600">{err} You can also message us on WhatsApp.</p>}
+      <button type="submit" disabled={state === "saving"} className="rounded-full bg-[var(--emma-violet)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">{state === "saving" ? "Saving…" : "Send my question"}</button>
+      {state === "error" && <p role="alert" className="text-[11px] text-red-700 dark:text-red-300">{err} You can also message us on WhatsApp.</p>}
     </form>
   );
 }
@@ -394,9 +414,12 @@ function RecNext({ rec, page, leadSaved, savedName, onSaved }: { rec: Recommenda
   const isEmail = contact.includes("@");
   const ok = name.trim() && (isEmail ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.trim()) : contact.replace(/\D/g, "").length >= 7) && consent;
   const wa = buildWa(`Hi Emmanuel, Emma (your website assistant) suggested I talk to you.\n${rec.summary.split("\n").filter((l) => !l.startsWith("Lead:")).join("\n")}`);
+  const [miss, setMiss] = useState("");
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!ok || state === "saving") return;
+    if (state === "saving") return;
+    if (!ok) { setMiss(`Please add ${[!name.trim() && "your name", !(isEmail ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.trim()) : contact.replace(/\D/g, "").length >= 7) && "a WhatsApp number or email", !consent && "the tick"].filter(Boolean).join(", ")}.`); return; }
+    setMiss("");
     setState("saving");
     const { error } = await leadsDb.from("tool_requests").insert({
       tool: "Ask Emma (qualified)", name: name.trim().slice(0, 120),
@@ -412,15 +435,16 @@ function RecNext({ rec, page, leadSaved, savedName, onSaved }: { rec: Recommenda
       <NextCallTimes source="ask-emma" compact title="Pick a free call time" />
       <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { from: "ask-emma-rec" })} className="flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-4 py-2 text-xs font-semibold text-white">Send this to Emmanuel on WhatsApp</a>
       {leadSaved || state === "done" ? (
-        <p className="text-xs text-emerald-700 dark:text-emerald-400">{savedName ? `Thanks ${savedName}! Emmanuel has your answers and will get back to you.` : "Emmanuel already has your details."}</p>
+        <p className="text-xs text-emerald-700 dark:text-emerald-400">{savedName ? `Thanks ${savedName}! Your details and answers are saved, so EmmaForYou can reply to you.` : "Your details are already saved."}</p>
       ) : (
         <form onSubmit={save} className="grid gap-2" aria-label="Leave your details">
-          <p className="text-xs text-muted-foreground">Or leave your details and Emmanuel will message you:</p>
+          <p className="text-xs text-muted-foreground">Or leave your details so EmmaForYou can message you:</p>
           <input aria-label="Your name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} className="h-9 rounded-full border border-input bg-background px-3 text-xs" />
           <input aria-label="WhatsApp number or email" placeholder="WhatsApp number (with country code) or email" value={contact} onChange={(e) => setContact(e.target.value)} maxLength={200} className="h-9 rounded-full border border-input bg-background px-3 text-xs" />
           <label className="flex items-start gap-2 text-[11px] text-muted-foreground"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" /> EmmaForYou may contact me about this.</label>
-          <button type="submit" disabled={!ok || state === "saving"} className="rounded-full bg-[var(--emma-violet)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">{state === "saving" ? "Sending…" : "Send my details"}</button>
-          {state === "error" && <p role="alert" className="text-[11px] text-red-600">That didn't send. Please try WhatsApp instead.</p>}
+          <button type="submit" disabled={state === "saving"} className="rounded-full bg-[var(--emma-violet)] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">{state === "saving" ? "Sending…" : "Send my details"}</button>
+          {miss && <p role="alert" className="text-[11px] text-red-700 dark:text-red-300">{miss}</p>}
+          {state === "error" && <p role="alert" className="text-[11px] text-red-700 dark:text-red-300">That didn't send. Please try WhatsApp instead.</p>}
         </form>
       )}
     </div>

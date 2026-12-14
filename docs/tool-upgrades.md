@@ -107,4 +107,10 @@ Tests: `tests/tools/logic.spec.ts`.
   Tests: `tests/tools/app-planner.spec.ts` (7), `tests/browser/app-planner.flow.mjs` (22).
 - **Prototype builder** — accepts the planner hand-off (above); its existing private resume, versions, HTML download and
   opt-in-only showcase (unticked by default) are unchanged.
+- **Ask Emma** — under the chat box: chats stay in the browser for 7 days and are saved by EmmaForYou for up to 90 days
+  (longer when passed to the team), matching `assistant_conversations_prune()` (checked 14 Dec 2026), and a warning not
+  to share passwords or payment details; "Download this chat" (text transcript with sources); the "pass to the team"
+  and "leave your details" forms say what's missing instead of staying silently disabled; the confirmation no longer
+  says "Emmanuel has your answers and will get back to you" (saved ≠ notified). Test: `tests/browser/emma.flow.mjs` (16,
+  APIs mocked).
 
