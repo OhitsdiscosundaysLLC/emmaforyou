@@ -6,7 +6,7 @@ import { track } from "@/lib/analytics";
 
 export interface ShowcaseChoice { show: boolean; showBusiness: boolean; showSite: boolean }
 
-/** The visitor's choice, remembered per tool (ticked by default for prototypes, plans and emails). */
+/** The visitor's choice, remembered per tool once THEY change it. Always starts unticked (private by default). */
 export function useShowcaseChoice(kind: ShowcaseKind): [ShowcaseChoice, (c: ShowcaseChoice) => void] {
   const key = `efy_showcase_pref_${kind}`;
   const [c, setC] = useState<ShowcaseChoice>({ show: DEFAULT_SHOW[kind], showBusiness: false, showSite: false });

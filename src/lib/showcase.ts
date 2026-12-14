@@ -21,12 +21,12 @@ export const KIND_LABEL: Record<ShowcaseKind, { one: string; many: string; tool:
 // Every tool result is published to the public showcase automatically (the owner's choice, Nov 2026).
 // Visitors are told before they generate and can untick it or remove the item later with their private link.
 /**
- * What a visitor's opt-in box starts as. Concepts the visitor described themselves (prototypes, plans, emails) are
- * published by default (owner decision: automatic publication). Tools that start from an EXISTING website (audit,
- * makeover) stay off by default: that site may not be the visitor's, and its content and brand would become public.
- * Restored 2026-12-13 after 15e588f had switched them on without a recorded reason (see docs/showcase.md).
+ * What a visitor's opt-in box starts as: ALWAYS UNTICKED. Visitor projects are private by default; nothing reaches
+ * the public showcase unless the visitor ticks the box themselves (owner rule, 2026-12-14: "public sharing must
+ * require clear affirmative permission"). History: audit/makeover were switched on in 15e588f and restored off in
+ * c045782; prototypes, plans and emails were pre-ticked until this change.
  */
-export const DEFAULT_SHOW: Record<ShowcaseKind, boolean> = { app: true, website: true, emails: true, plan: true, makeover: false, audit: false };
+export const DEFAULT_SHOW: Record<ShowcaseKind, boolean> = { app: false, website: false, emails: false, plan: false, makeover: false, audit: false };
 
 // Whole words only (plus plural), so "space" isn't a spa and "current" isn't rent.
 const words = (list: string) => new RegExp(`\\b(?:${list})(?:s|es)?\\b`, "i");

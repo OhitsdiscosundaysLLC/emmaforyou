@@ -49,3 +49,9 @@ filtered by industry, on each `/niche/$slug` page.
   phone numbers and was scrubbed in place (numbers and phone links only; not hidden or deleted). The other items
   contained no contact details (one placeholder `you@example.com`).
 - Tests: `tests/showcase/logic.spec.ts` — the defaults test asserts the policy again, plus 9 HTML-scrubbing checks.
+
+## Private by default (2026-12-14, owner rule)
+Every opt-in box now starts **unticked** for every tool (`DEFAULT_SHOW` all false). Nothing a visitor makes reaches
+`/showcase` or the homepage strip unless they tick "Publish the result…" themselves; a remembered choice is only
+stored when the visitor changes the box. The server publishes prototypes only when the request carries `show: true`
+from that box. Test: `tests/showcase/logic.spec.ts` ("nothing is published unless the visitor ticks it").

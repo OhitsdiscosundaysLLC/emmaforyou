@@ -222,7 +222,7 @@ export default function PrototypeBuilder() {
           ...(mode === "refine" && base ? { html: base.html, refinement: changeText } : {}),
           ...(mode === "repair" && base ? { html: base.html, refinement: repairError, repair: true } : {}),
           ...(mode === "refine" && target ? { target } : {}),
-          // The server publishes the finished prototype to the showcase itself (unless unticked) and replaces this
+          // Only when the visitor ticked the box: the server publishes the finished prototype and replaces this
           // visitor's previous version of it, so the showcase always shows the latest working version.
           showcase: showChoice.show
             ? { show: true, showBusiness: showChoice.showBusiness, business: business.trim() || undefined, platform, ...(replaceItem ? { replace: replaceItem } : {}) }

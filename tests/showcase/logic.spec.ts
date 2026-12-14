@@ -64,9 +64,9 @@ t("title: extra appended and capped", genericTitle("emails", "restaurant", "Welc
 t("title: every niche gives a clean title", NICHES.every((n) => /^[A-Z]/.test(genericTitle("website", n.slug)) && !/\s{2}/.test(genericTitle("website", n.slug))), NICHES.map((n) => genericTitle("website", n.slug)));
 
 // ── defaults and validation
-// Policy: tools that start from an existing website (audit, makeover) are NOT published unless the visitor ticks it;
-// concepts the visitor described (prototypes, plans, emails) are published by default (owner: automatic publication).
-t("defaults: existing-site tools off", DEFAULT_SHOW.audit === false && DEFAULT_SHOW.makeover === false && DEFAULT_SHOW.app && DEFAULT_SHOW.website && DEFAULT_SHOW.plan && DEFAULT_SHOW.emails);
+// Policy (owner, 2026-12-14): visitor projects are private by default; publishing needs the visitor's own tick.
+t("defaults: nothing is published unless the visitor ticks it", Object.values(DEFAULT_SHOW).every((v) => v === false));
+t("defaults: existing-site tools off", DEFAULT_SHOW.audit === false && DEFAULT_SHOW.makeover === false);
 t("schema: rejects bad sig", !showcaseRequestSchema.safeParse({ kind: "app", sig: "nope", content: {} }).success);
 t("schema: rejects unknown kind", !showcaseRequestSchema.safeParse({ kind: "video", sig: "a".repeat(64), content: {} }).success);
 const ok = showcaseRequestSchema.safeParse({ kind: "plan", sig: "a".repeat(64), content: {} });
