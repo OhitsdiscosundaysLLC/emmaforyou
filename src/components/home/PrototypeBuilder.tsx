@@ -131,8 +131,11 @@ export default function PrototypeBuilder() {
   useEffect(() => {
     try {
       const q = new URLSearchParams(window.location.search);
-      const idea = q.get("proto_idea");
-      const k = q.get("proto_kind");
+      // The app planner hands its brief over in sessionStorage (one use), so it never appears in a URL or analytics.
+      let handoff: { kind?: string; idea?: string } | null = null;
+      try { handoff = JSON.parse(sessionStorage.getItem("efy_proto_handoff") ?? "null"); sessionStorage.removeItem("efy_proto_handoff"); } catch { handoff = null; }
+      const idea = q.get("proto_idea") ?? (typeof handoff?.idea === "string" ? handoff.idea : null);
+      const k = q.get("proto_kind") ?? (handoff?.kind === "app" || handoff?.kind === "website" ? handoff.kind : null);
       if (k === "app" || k === "website") setKind(k);
       if (!idea) setResume(loadProject());
       if (idea) {

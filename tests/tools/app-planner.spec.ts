@@ -1,0 +1,21 @@
+/** App feature planner: state migration, version-1 choice, Markdown export, prototype brief (lib/app-planner.ts). */
+import { phaseOf, plannerMarkdown, prototypeBrief, readPlanner, sizeOf } from "@/lib/app-planner";
+const R: [string, boolean, unknown?][] = [];
+const t = (n: string, ok: boolean, info?: unknown) => R.push([n, ok, info]);
+const groups = [{ name: "Accounts", items: ["Login", "Roles"] }, { name: "Payments", items: ["Pay", "Refunds"] }];
+const all = groups.flatMap((g) => g.items);
+const ess = new Set(["Login"]);
+t("old saved list migrates", JSON.stringify(readPlanner(null, JSON.stringify(["Login", "Pay", "Bogus"]), all)) === JSON.stringify({ sel: ["Login", "Pay"], phase: {}, idea: "" }));
+const st = readPlanner(JSON.stringify({ sel: ["Login", "Pay", "Refunds"], phase: { Pay: "v1", Bogus: "v1", Refunds: "soon" }, idea: "Bookings for salons" }), null, all);
+t("unknown features and phases dropped", JSON.stringify(st.phase) === JSON.stringify({ Pay: "v1" }));
+t("essential defaults to v1, others to later, visitor choice wins", phaseOf(st, "Login", ess) === "v1" && phaseOf(st, "Refunds", ess) === "later" && phaseOf(st, "Pay", ess) === "v1");
+const md = plannerMarkdown(st, groups, ess);
+t("export splits version 1 and later, with the idea", md.includes("**The app:** Bookings for salons") && md.indexOf("- [ ] Pay") < md.indexOf("## Later") && md.indexOf("- [ ] Refunds") > md.indexOf("## Later") && md.includes("3 features: 2 in version 1"));
+t("sizes", sizeOf(0) === "—" && sizeOf(8) === "Small" && sizeOf(15) === "Medium" && sizeOf(30) === "Large");
+const brief = prototypeBrief(st, ess);
+t("prototype brief: idea + version-1 features only", brief === "Bookings for salons. Version 1 needs: Login; Pay.", brief);
+const long = prototypeBrief({ sel: Array(40).fill("Create, view, edit and delete records"), phase: {}, idea: "x" }, new Set(["Create, view, edit and delete records"]));
+t("brief fits the builder's 500-character limit", long.length <= 500 && long.endsWith("…"), long.length);
+const failed = R.filter(([, o]) => !o);
+for (const [n, o, i] of R) console.log(`${o ? "PASS" : "FAIL"} ${n}${!o && i !== undefined ? ` :: ${JSON.stringify(i)}` : ""}`);
+console.log(`\n${R.length - failed.length}/${R.length} passed`); process.exit(failed.length ? 1 : 0);

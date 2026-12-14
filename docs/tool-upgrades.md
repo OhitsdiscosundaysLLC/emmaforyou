@@ -98,4 +98,13 @@ Tests: `tests/tools/logic.spec.ts`.
   Slither/solc static analysis would need a separate always-on server (Slither is also AGPL), so it isn't used; the
   pattern scan + AI review remain, labelled "not a security audit". Tests: `tests/tools/contract-secrets.spec.ts` (6),
   `tests/browser/contract.flow.mjs` (18).
+- **App feature planner (`/solutions/app-planner`)** — an optional "What is the app for?" field; each ticked feature can
+  be set to "Version 1" or "Later" (essentials start in version 1); first-version size counts version-1 features only;
+  "Copy plan" (reports when the browser blocks copying instead of showing "Copied") and "Download (.md)" split by phase;
+  "Build a clickable prototype of version 1" hands the idea + version-1 features to the prototype builder through
+  `sessionStorage` (one use), so the visitor's idea never appears in a URL or in Google Analytics page views. State is
+  kept privately in `efy_app_planner_v2` (the old `efy_app_planner` list migrates). Logic: `lib/app-planner.ts`.
+  Tests: `tests/tools/app-planner.spec.ts` (7), `tests/browser/app-planner.flow.mjs` (22).
+- **Prototype builder** — accepts the planner hand-off (above); its existing private resume, versions, HTML download and
+  opt-in-only showcase (unticked by default) are unchanged.
 
