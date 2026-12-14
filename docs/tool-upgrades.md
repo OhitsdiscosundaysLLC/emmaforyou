@@ -49,4 +49,16 @@ Tests: `tests/tools/logic.spec.ts`.
   raw JSON, and "Print or save as PDF" (every check expanded, form and buttons hidden). Saving to a workspace still
   needs an account, as before. Pure logic in `lib/ecom/audit-export.ts`. Tests: `tests/tools/store-audit-export.spec.ts`
   (16), `tests/browser/store-audit.flow.mjs` (30, mocked API, 390/1280 px, downloads, print, axe).
+- **Store platform detection fix** (`lib/ecom/platforms.ts`) — WooCommerce, BigCommerce, Squarespace, PrestaShop,
+  Shopware, Ecwid and commercetools were "detected" whenever the page *mentioned* the name (found on 14 Dec 2026: our
+  own homepage, which lists platforms we work with, was labelled WooCommerce). Detection now uses only each platform's
+  own code markers (asset paths, CDN hosts, script globals, body classes). Tests: `tests/tools/platform-detect.spec.ts` (14).
+- **Proposal (`/proposal`)** — "Build my proposal" and "Accept proposal" are no longer silently disabled: pressing them
+  lists what's missing, marks the fields (`aria-invalid` + message) and moves focus to the first one; errors offer
+  "Try again"; the website question is a radio group. Answers and the finished proposal are kept privately in this
+  browser for 30 days (`efy_proposal_draft_v1`, never sent anywhere until the visitor builds or accepts; "Start over"
+  clears it). New "Copy as text" and "Download text (.md)" next to Download PDF, for pasting into an email (prices from
+  `pricing-data` only). After accepting, the page no longer claims "Emmanuel has been notified" (the alert email is
+  best-effort): it says the acceptance is saved and Emmanuel will message to confirm before any invoice.
+  Tests: `tests/tools/proposal-tools.spec.ts` (13), `tests/browser/proposal.flow.mjs` (34, mocked API, insert intercepted).
 

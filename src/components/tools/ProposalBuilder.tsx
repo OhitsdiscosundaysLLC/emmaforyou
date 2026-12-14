@@ -1,22 +1,23 @@
 // @ts-nocheck -- generated DB/router types lag behind; runtime verified
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, Download, FileSignature, Loader2, PenLine, Sparkles } from "lucide-react";
+import { CheckCircle2, Copy, Download, FileSignature, FileText, Loader2, PenLine, RotateCcw, Sparkles } from "lucide-react";
 import { BUDGETS, GOALS, INDUSTRIES, SERVICES, TIMELINES, type ProposalDoc, type ProposalRequest } from "@/lib/proposal";
 import { TIERS } from "@/lib/pricing-data";
 import { supabase } from "@/integrations/supabase/client";
 import { buildWa } from "@/lib/leads";
 import { track } from "@/lib/analytics";
 import { SITE_URL } from "@/lib/seo";
+import { DRAFT_KEY, acceptMissing, missingFields, proposalMarkdown, readDraft, type FieldKey } from "@/lib/proposal-tools";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as { from: (t: string) => any };
 
 const EMPTY: ProposalRequest = { business: "", contactName: "", industry: INDUSTRIES[0], location: "", hasWebsite: "no", goals: [], services: [], budget: BUDGETS[1], timeline: TIMELINES[1], notes: "" };
 
-function Chip({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) {
+function Chip({ on, children, onClick, radio }: { on: boolean; children: React.ReactNode; onClick: () => void; radio?: boolean }) {
   return (
-    <button type="button" role="checkbox" aria-checked={on} onClick={onClick}
+    <button type="button" role={radio ? "radio" : "checkbox"} aria-checked={on} onClick={onClick}
       className={`rounded-full border px-3.5 py-2 text-sm transition ${on ? "border-[var(--emma-violet)] bg-[var(--emma-violet)] text-white" : "border-border bg-card text-foreground hover:border-[var(--emma-violet)]"}`}>
       {children}
     </button>
@@ -29,12 +30,28 @@ export default function ProposalBuilder() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [doc, setDoc] = useState<ProposalDoc | null>(null);
+  const [tried, setTried] = useState(false);
+  const [restored, setRestored] = useState<string | null>(null);
+  const refs = { business: useRef<HTMLInputElement>(null), contactName: useRef<HTMLInputElement>(null), goals: useRef<HTMLFieldSetElement>(null) };
+  // Private draft in this browser only, so a reload or a closed tab doesn't lose the answers or the proposal.
+  const loaded = useRef(false);
+  useEffect(() => {
+    try { const d = readDraft(localStorage.getItem(DRAFT_KEY)); if (d) { setForm({ ...EMPTY, ...d.form }); setDoc(d.doc); setAiWritten(d.aiWritten); setRestored(d.savedAt); } } catch { /* storage blocked */ }
+    loaded.current = true;
+  }, []);
+  useEffect(() => {
+    if (!loaded.current) return;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ form, doc, aiWritten, savedAt: new Date().toISOString() })); } catch { /* storage blocked or full */ }
+  }, [form, doc, aiWritten]);
+  const startOver = () => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* */ } setForm(EMPTY); setDoc(null); setTried(false); setRestored(null); setError(""); };
   const set = <K extends keyof ProposalRequest>(k: K, v: ProposalRequest[K]) => setForm((f) => ({ ...f, [k]: v }));
   const toggle = (k: "goals" | "services", v: string) => setForm((f) => ({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] }));
 
   async function generate(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
+    const missing = missingFields(form);
+    if (missing.length) { setTried(true); const r = refs[missing[0].key].current; r?.focus(); r?.scrollIntoView?.({ block: "center" }); return; }
     setBusy(true);
     setError("");
     try {
@@ -52,27 +69,30 @@ export default function ProposalBuilder() {
     }
   }
 
-  const ready = form.business.trim().length >= 2 && form.contactName.trim().length >= 2 && form.goals.length > 0;
+  const missing = missingFields(form);
+  const errFor = (k: FieldKey) => (tried ? missing.find((m) => m.key === k)?.message : undefined);
 
   return (
     <div className="space-y-10">
       {!doc && (
-        <form onSubmit={generate} className="no-print space-y-7 rounded-[24px] border border-border bg-card p-6 shadow-[var(--shadow-card)] md:p-8">
+        <form onSubmit={generate} noValidate aria-busy={busy} className="no-print space-y-7 rounded-[24px] border border-border bg-card p-6 shadow-[var(--shadow-card)] md:p-8">
+          {restored && <p className="flex flex-wrap items-center gap-2 rounded-xl bg-muted px-4 py-2.5 text-xs text-muted-foreground">Your answers from {new Date(restored).toLocaleString()} were restored from this browser. <button type="button" onClick={startOver} className="inline-flex items-center gap-1 font-semibold text-foreground underline"><RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />Start over</button></p>}
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-medium text-foreground">Business name<input required value={form.business} onChange={(e) => set("business", e.target.value)} maxLength={120} className="roi-input mt-1.5" placeholder="e.g. Glow Studio" /></label>
-            <label className="text-sm font-medium text-foreground">Your name<input required value={form.contactName} onChange={(e) => set("contactName", e.target.value)} maxLength={80} className="roi-input mt-1.5" placeholder="e.g. Ada Okafor" /></label>
+            <label className="text-sm font-medium text-foreground">Business name<input ref={refs.business} required value={form.business} onChange={(e) => set("business", e.target.value)} maxLength={120} className="roi-input mt-1.5" placeholder="e.g. Glow Studio" aria-invalid={Boolean(errFor("business"))} aria-describedby={errFor("business") ? "pb-business-err" : undefined} />{errFor("business") && <span id="pb-business-err" className="mt-1 block text-xs font-normal text-red-700 dark:text-red-300">{errFor("business")}</span>}</label>
+            <label className="text-sm font-medium text-foreground">Your name<input ref={refs.contactName} required value={form.contactName} onChange={(e) => set("contactName", e.target.value)} maxLength={80} className="roi-input mt-1.5" placeholder="e.g. Ada Okafor" aria-invalid={Boolean(errFor("contactName"))} aria-describedby={errFor("contactName") ? "pb-name-err" : undefined} />{errFor("contactName") && <span id="pb-name-err" className="mt-1 block text-xs font-normal text-red-700 dark:text-red-300">{errFor("contactName")}</span>}</label>
             <label className="text-sm font-medium text-foreground">Industry<select value={form.industry} onChange={(e) => set("industry", e.target.value)} className="roi-input mt-1.5">{INDUSTRIES.map((x) => <option key={x}>{x}</option>)}</select></label>
             <label className="text-sm font-medium text-foreground">City / country<input value={form.location} onChange={(e) => set("location", e.target.value)} maxLength={80} className="roi-input mt-1.5" placeholder="e.g. Lagos, Nigeria" /></label>
           </div>
           <fieldset>
             <legend className="text-sm font-medium text-foreground">Do you have a website?</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {([["no", "No"], ["outdated", "Yes, but it's outdated"], ["yes", "Yes, and it works"]] as const).map(([v, l]) => <Chip key={v} on={form.hasWebsite === v} onClick={() => set("hasWebsite", v)}>{l}</Chip>)}
+            <div role="radiogroup" aria-label="Do you have a website?" className="mt-2 flex flex-wrap gap-2">
+              {([["no", "No"], ["outdated", "Yes, but it's outdated"], ["yes", "Yes, and it works"]] as const).map(([v, l]) => <Chip key={v} radio on={form.hasWebsite === v} onClick={() => set("hasWebsite", v)}>{l}</Chip>)}
             </div>
           </fieldset>
-          <fieldset>
-            <legend className="text-sm font-medium text-foreground">What do you want to achieve? <span className="font-normal text-muted-foreground">Choose any</span></legend>
+          <fieldset ref={refs.goals} tabIndex={-1} aria-describedby={errFor("goals") ? "pb-goals-err" : undefined} className="outline-none">
+            <legend className="text-sm font-medium text-foreground">What do you want to achieve? <span className="font-normal text-muted-foreground">Choose at least one</span></legend>
             <div className="mt-2 flex flex-wrap gap-2">{GOALS.map((g) => <Chip key={g} on={form.goals.includes(g)} onClick={() => toggle("goals", g)}>{g}</Chip>)}</div>
+            {errFor("goals") && <p id="pb-goals-err" className="mt-2 text-xs text-red-700 dark:text-red-300">{errFor("goals")}</p>}
           </fieldset>
           <fieldset>
             <legend className="text-sm font-medium text-foreground">Services you're considering <span className="font-normal text-muted-foreground">Optional</span></legend>
@@ -86,26 +106,37 @@ export default function ProposalBuilder() {
             <textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} maxLength={600} rows={3} className="roi-input mt-1.5" placeholder="e.g. We get most orders on Instagram DMs and miss lots of messages at night." />
           </label>
           <div className="flex flex-wrap items-center gap-4">
-            <button disabled={!ready || busy} className="btn-primary-gradient inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-semibold text-white disabled:opacity-50">
+            <button disabled={busy} className="btn-primary-gradient inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-semibold text-white disabled:opacity-50">
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />} {busy ? "Drafting your proposal…" : "Build my proposal"}
             </button>
-            <p className="text-xs text-muted-foreground">Takes about 20 seconds. Prices come from our published plans.</p>
+            <p className="text-xs text-muted-foreground">Takes about 20 seconds. Prices come from our published plans. Your answers stay in this browser until you send them.</p>
           </div>
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+          {busy && <p role="status" className="sr-only">Drafting your proposal. This takes about 20 seconds.</p>}
+          {tried && missing.length > 0 && <p role="alert" className="text-sm text-red-700 dark:text-red-300">Before we can draft it: {missing.map((m) => m.message.replace(/\.$/, "").toLowerCase()).join("; ")}.</p>}
+          {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error} <button type="submit" className="font-semibold underline">Try again</button></p>}
         </form>
       )}
-      {doc && <ProposalDocument doc={doc} req={form} aiWritten={aiWritten} onEdit={() => setDoc(null)} />}
+      {doc && <ProposalDocument doc={doc} req={form} aiWritten={aiWritten} onEdit={() => setDoc(null)} onStartOver={startOver} />}
     </div>
   );
 }
 
-function ProposalDocument({ doc, req, aiWritten, onEdit }: { doc: ProposalDoc; req: ProposalRequest; aiWritten: boolean; onEdit: () => void }) {
+function ProposalDocument({ doc, req, aiWritten, onEdit, onStartOver }: { doc: ProposalDoc; req: ProposalRequest; aiWritten: boolean; onEdit: () => void; onStartOver: () => void }) {
   const tier = TIERS.find((t) => t.name === doc.recommendedPlan)!;
   const custom = "custom" in tier && tier.custom;
   const date = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   const [signed, setSigned] = useState<{ name: string; at: string } | null>(null);
   const [comparing, setComparing] = useState(false);
   const validUntil = new Date(Date.now() + 30 * 864e5).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  const [copied, setCopied] = useState(false);
+  const text = () => proposalMarkdown(doc, req, { ...tier, custom: Boolean(custom) }, { date, validUntil, site: SITE_URL.replace(/^https?:\/\//, "") });
+  const fileBase = `proposal-${req.business.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "emmaforyou"}`;
+  const downloadText = () => {
+    const href = URL.createObjectURL(new Blob([text()], { type: "text/markdown;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href, download: `${fileBase}.md` });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(href), 2000);
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(text()); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { downloadText(); } };
 
   return (
     <article id="proposal-doc" className="print-area scroll-mt-28 overflow-hidden rounded-[24px] border border-border bg-card shadow-[var(--shadow-card-hover)]">
@@ -187,15 +218,19 @@ function ProposalDocument({ doc, req, aiWritten, onEdit }: { doc: ProposalDoc; r
             <p className="flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-300"><FileSignature className="h-5 w-5" /> Accepted</p>
             <p className="mt-3 font-[cursive] text-3xl text-foreground">{signed.name}</p>
             <p className="mt-1 text-xs text-muted-foreground">Signed electronically on {signed.at} for {req.business}</p>
-            <p className="no-print mt-3 text-sm text-foreground">Emmanuel has been notified and will message you to confirm the kickoff call and send your first invoice. <Link to="/book" className="font-semibold text-[var(--emma-violet)] underline-offset-4 hover:underline">Pick a kickoff time now</Link>.</p>
+            <p className="no-print mt-3 text-sm text-foreground">Your acceptance is saved. Emmanuel will message you to confirm the kickoff call before any invoice is sent. <Link to="/book" className="font-semibold text-[var(--emma-violet)] underline-offset-4 hover:underline">Pick a kickoff time now</Link>.</p>
           </section>
         ) : (
           <AcceptBlock doc={doc} req={req} onSigned={setSigned} />
         )}
       </div>
       <div className="no-print flex flex-wrap gap-3 border-t border-border px-6 py-5 md:px-10">
-        <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-[var(--emma-violet)]"><Download className="h-4 w-4" /> Download PDF</button>
-        <button onClick={onEdit} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-[var(--emma-violet)]"><PenLine className="h-4 w-4" /> Change my answers</button>
+        <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-[var(--emma-violet)]"><Download className="h-4 w-4" aria-hidden="true" /> Download PDF</button>
+        <button type="button" onClick={copy} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-[var(--emma-violet)]"><Copy className="h-4 w-4" aria-hidden="true" /> {copied ? "Copied" : "Copy as text"}</button>
+        <button type="button" onClick={downloadText} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-[var(--emma-violet)]"><FileText className="h-4 w-4" aria-hidden="true" /> Download text (.md)</button>
+        <span role="status" className="sr-only">{copied ? "Proposal copied to the clipboard" : ""}</span>
+        <button onClick={onEdit} className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground hover:border-[var(--emma-violet)]"><PenLine className="h-4 w-4" aria-hidden="true" /> Change my answers</button>
+        <button type="button" onClick={onStartOver} className="inline-flex items-center gap-2 rounded-full px-3 py-2.5 text-sm text-muted-foreground underline"><RotateCcw className="h-4 w-4" aria-hidden="true" /> Start over</button>
         <a href={buildWa(`Hi Emmanuel, I built a proposal for ${req.business} on your site (${doc.recommendedPlan} plan). I have a few questions.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 text-sm font-semibold text-white">Ask a question on WhatsApp</a>
       </div>
     </article>
@@ -208,11 +243,13 @@ function AcceptBlock({ doc, req, onSigned }: { doc: ProposalDoc; req: ProposalRe
   const [email, setEmail] = useState("");
   const [agree, setAgree] = useState(false);
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");
-  const ok = name.trim().length >= 2 && agree && (whatsapp.trim().length >= 6 || email.includes("@"));
+  const todo = acceptMissing({ name, whatsapp, email, agree });
+  const ok = todo.length === 0;
+  const [tried, setTried] = useState(false);
 
   async function accept(e: React.FormEvent) {
     e.preventDefault();
-    if (!ok) return;
+    if (!ok) { setTried(true); return; }
     setState("saving");
     const { error } = await db.from("proposal_acceptances").insert({
       full_name: name.trim().slice(0, 120), business_name: req.business.slice(0, 160), plan: doc.recommendedPlan,
@@ -237,10 +274,11 @@ function AcceptBlock({ doc, req, onSigned }: { doc: ProposalDoc; req: ProposalRe
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--emma-violet)]" />
         I'd like to start with the {doc.recommendedPlan} plan as outlined above, for {req.business}.
       </label>
-      <button disabled={!ok || state === "saving"} className="btn-primary-gradient mt-4 inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold text-white disabled:opacity-50">
+      {tried && !ok && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">To accept, please {todo.join(", ")}.</p>}
+      <button disabled={state === "saving"} className="btn-primary-gradient mt-4 inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold text-white disabled:opacity-50">
         {state === "saving" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSignature className="h-4 w-4" />} Accept proposal
       </button>
-      {state === "error" && <p role="alert" className="mt-3 text-sm text-red-600">That didn't save. Please try again or message us on WhatsApp.</p>}
+      {state === "error" && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">That didn't save. Please try again or message us on WhatsApp.</p>}
     </form>
   );
 }
