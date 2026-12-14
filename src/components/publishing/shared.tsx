@@ -4,6 +4,7 @@
  * and the professional-help call to action.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { parseNumberInput } from "@/lib/roi-export";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Cloud, Loader2, Lock, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -252,3 +253,26 @@ export async function accessToken(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
   return data.session?.access_token ?? null;
 }
+
+/**
+ * Number box that keeps what the visitor types (so it can be cleared and retyped), explains out-of-range values and
+ * settles on leaving the field. A plain controlled type="number" with `|| 0` snapped an empty field to 0/min, so typing
+ * "240" into the page count gave "1240".
+ */
+export function NumberInput({ value, onChange, min = 0, max, step, empty = "min", className = inputCls, label }: { value: number | null; onChange: (n: number | null) => void; min?: number; max?: number; step?: number; empty?: "min" | "null"; className?: string; label?: string }) {
+  const [text, setText] = useState(value == null ? "" : String(value));
+  const [msg, setMsg] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  useEffect(() => { if (!focused) setText(value == null ? "" : String(value)); }, [value, focused]);
+  const id = useRef(`n${Math.random().toString(36).slice(2, 8)}`).current;
+  return (
+    <>
+      <input type="text" inputMode={step && step < 1 ? "decimal" : "numeric"} aria-label={label} className={className} value={text} aria-invalid={Boolean(msg)} aria-describedby={msg ? `${id}-m` : undefined}
+        onFocus={() => setFocused(true)}
+        onChange={(e) => { setText(e.target.value); const r = parseNumberInput(e.target.value, min, max); setMsg(r.message); if (r.value !== null) onChange(r.value); }}
+        onBlur={() => { setFocused(false); const r = parseNumberInput(text, min, max); const v = r.value ?? (empty === "null" ? null : min); onChange(v); setText(v == null ? "" : String(v)); setMsg(null); }} />
+      {msg && <span id={`${id}-m`} role="status" className="mt-1 block text-xs font-normal text-amber-700 dark:text-amber-300">{msg}</span>}
+    </>
+  );
+}
+

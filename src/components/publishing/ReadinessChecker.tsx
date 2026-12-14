@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { CheckCircle2, CircleAlert, Info, Loader2, Upload, XCircle } from "lucide-react";
 import { type CoverFacts, type ListingFacts, type ManuscriptFacts, type Check, runChecks, inspectEpub, inspectPdf } from "@/lib/books/readiness";
 import { track } from "@/lib/analytics";
-import { Field, Notice, Panel, SaveBar, ServiceCta, inputCls, report, useAccountGate, useBookState } from "./shared";
+import { Field, NumberInput, Notice, Panel, SaveBar, ServiceCta, inputCls, report, useAccountGate, useBookState } from "./shared";
 
 interface State { manuscript: ManuscriptFacts | null; cover: CoverFacts | null; listing: ListingFacts; keywordText: string }
 const initial = (): State => ({ manuscript: null, cover: null, listing: { title: "", subtitle: "", author: "", description: "", keywords: [], categories: 0, isbn: "", format: "ebook", pages: null }, keywordText: "" });
@@ -85,8 +85,8 @@ export default function ReadinessChecker() {
             <Field label="Author"><input className={inputCls} value={state.listing.author} onChange={(e) => setL("author", e.target.value)} /></Field>
             <Field label="ISBN (optional)"><input className={inputCls} value={state.listing.isbn} onChange={(e) => setL("isbn", e.target.value)} /></Field>
             <Field label="Format"><select className={inputCls} value={state.listing.format} onChange={(e) => setL("format", e.target.value)}><option value="ebook">eBook</option><option value="paperback">Paperback</option><option value="both">Both</option></select></Field>
-            <Field label="Paperback pages"><input type="number" min={0} className={inputCls} value={state.listing.pages ?? ""} onChange={(e) => setL("pages", e.target.value ? Number(e.target.value) : null)} /></Field>
-            <Field label="Categories chosen"><input type="number" min={0} max={10} className={inputCls} value={state.listing.categories} onChange={(e) => setL("categories", Number(e.target.value) || 0)} /></Field>
+            <Field label="Paperback pages"><NumberInput min={0} max={5000} empty="null" value={state.listing.pages ?? null} onChange={(n) => setL("pages", n)} /></Field>
+            <Field label="Categories chosen"><NumberInput min={0} max={10} value={state.listing.categories} onChange={(n) => setL("categories", n ?? 0)} /></Field>
           </div>
           <Field label="Description"><textarea className={inputCls} rows={4} value={state.listing.description} onChange={(e) => setL("description", e.target.value)} /></Field>
           <Field label="Keywords (one per line)"><textarea className={inputCls} rows={3} value={state.keywordText} onChange={(e) => setState((x) => ({ ...x, keywordText: e.target.value }))} /></Field>

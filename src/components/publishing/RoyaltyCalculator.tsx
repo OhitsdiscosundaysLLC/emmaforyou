@@ -1,7 +1,7 @@
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { PRESETS, type Scenario, blankScenario, calc, fmt, presetValues } from "@/lib/books/royalty";
 import { CHECKED, SOURCES } from "@/lib/books/specs";
-import { Field, GhostBtn, Notice, Panel, SaveBar, ServiceCta, inputCls, useAccountGate, useBookState } from "./shared";
+import { Field, NumberInput, GhostBtn, Notice, Panel, SaveBar, ServiceCta, inputCls, useAccountGate, useBookState } from "./shared";
 
 interface State { title: string; currency: string; scenarios: (Scenario & { preset: string })[] }
 const initial = (): State => ({ title: "", currency: "USD", scenarios: [{ ...blankScenario("eBook at 4.99"), preset: "kdp-ebook-70" }, { ...blankScenario("Paperback at 12.99"), ...presetValues("kdp-paperback-60"), price: 12.99, preset: "kdp-paperback-60" }] });
@@ -28,7 +28,7 @@ export default function RoyaltyCalculator() {
         {state.scenarios.map((sc, i) => {
           const r = results[i];
           const P = PRESETS[sc.preset];
-          const num = (k: keyof Scenario, label: string, step = 0.01, hint?: string) => <Field label={label} hint={hint}><input type="number" step={step} min={0} className={inputCls} value={sc[k] as number} onChange={(e) => upd(i, { [k]: Math.max(0, Number(e.target.value) || 0) } as Partial<Scenario>)} /></Field>;
+          const num = (k: keyof Scenario, label: string, step = 0.01, hint?: string) => <Field label={label} hint={hint}><NumberInput step={step} min={0} value={sc[k] as number} onChange={(n) => upd(i, { [k]: n ?? 0 } as Partial<Scenario>)} /></Field>;
           return (
             <Panel key={i} title={undefined}>
               <div className="flex items-center gap-2"><input aria-label="Scenario name" className={`${inputCls} mt-0 font-semibold`} value={sc.name} onChange={(e) => upd(i, { name: e.target.value })} />{state.scenarios.length > 1 && <button type="button" aria-label="Remove scenario" className="text-muted-foreground" onClick={() => setState((x) => ({ ...x, scenarios: x.scenarios.filter((_, j) => j !== i) }))}><Trash2 className="h-4 w-4" /></button>}</div>

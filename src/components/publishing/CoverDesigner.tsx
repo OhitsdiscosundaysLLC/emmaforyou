@@ -5,7 +5,7 @@ import { CHECKED, EBOOK_COVER, PRINT_COVER, SOURCES, TRIMS, wrapDims } from "@/l
 import { safeFileName } from "@/lib/books/manuscript";
 import { track } from "@/lib/analytics";
 import { useFlag } from "@/lib/site-settings";
-import { Field, GhostBtn, Notice, Panel, PrimaryBtn, SaveBar, ServiceCta, accessToken, bookAi, downloadBytes, inputCls, report, useAccountGate, useBookState } from "./shared";
+import { Field, NumberInput, GhostBtn, Notice, Panel, PrimaryBtn, SaveBar, ServiceCta, accessToken, bookAi, downloadBytes, inputCls, report, useAccountGate, useBookState } from "./shared";
 
 const GENRES = ["Literary fiction", "Romance", "Thriller / crime", "Fantasy", "Science fiction", "Horror", "Children's", "Young adult", "Memoir", "Business", "Self-help", "Health & wellness", "Faith & inspiration", "Poetry", "Cookbook", "History", "Other"];
 type Concept = CoverDesign & { name: string; why: string; tagline?: string; imagePrompt?: string };
@@ -258,7 +258,7 @@ export default function CoverDesigner() {
             {state.format === "print" && (
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <Field label="Trim size"><select className={inputCls} value={state.trim} onChange={(e) => setState((x) => ({ ...x, trim: e.target.value }))}>{Object.entries(TRIMS).map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}</select></Field>
-                <Field label="Page count" hint={`Min ${PRINT_COVER.minPages}. Use your final interior PDF's count.`}><input type="number" min={PRINT_COVER.minPages} max={828} className={inputCls} value={state.pages} onChange={(e) => setState((x) => ({ ...x, pages: Math.max(1, Math.min(828, Number(e.target.value) || 0)) }))} /></Field>
+                <Field label="Page count" hint={`Min ${PRINT_COVER.minPages}. Use your final interior PDF's count.`}><NumberInput min={1} max={828} value={state.pages} onChange={(n) => setState((x) => ({ ...x, pages: n ?? 1 }))} /></Field>
                 <Field label="Paper"><select className={inputCls} value={state.paper} onChange={(e) => setState((x) => ({ ...x, paper: e.target.value }))}><option value="white">White</option><option value="cream">Cream</option><option value="premium-color">Premium colour</option><option value="standard-color">Standard colour</option></select></Field>
                 <Field label="Back-cover blurb"><textarea className={inputCls} rows={4} maxLength={1400} value={text.blurb} onChange={(e) => setText("blurb", e.target.value)} /></Field>
                 <Field label="Author bio (back cover)"><textarea className={inputCls} rows={4} maxLength={500} value={text.bio} onChange={(e) => setText("bio", e.target.value)} /></Field>

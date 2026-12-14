@@ -113,4 +113,11 @@ Tests: `tests/tools/logic.spec.ts`.
   and "leave your details" forms say what's missing instead of staying silently disabled; the confirmation no longer
   says "Emmanuel has your answers and will get back to you" (saved ≠ notified). Test: `tests/browser/emma.flow.mjs` (16,
   APIs mocked).
+- **Publishing tools** — all 10 `/publishing` pages scanned on 14 Dec 2026: no axe WCAG A/AA violations and no
+  horizontal overflow at the 9 widths. Fixed the number fields that couldn't be retyped (royalty calculator inputs, cover
+  page count, readiness listing): a shared `NumberInput` in `components/publishing/shared.tsx` (uses `parseNumberInput`)
+  keeps what's typed, explains out-of-range values and settles on blur; the cover page count used to snap an empty field
+  to 1, so typing 240 gave 1240 → 828. Test: `tests/browser/publishing-numbers.flow.mjs` (22). Existing private drafts,
+  in-browser file generation and account-only saving are unchanged. **Costs money:** AI cover art calls a paid,
+  usage-based image API (OpenAI) and needs an account; nothing new was added that uses it.
 
