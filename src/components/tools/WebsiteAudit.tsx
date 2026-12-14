@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { buildWa } from "@/lib/leads";
 import { track } from "@/lib/analytics";
 import { useI18n } from "@/lib/i18n";
+import { AuditKeyPages } from "./AuditKeyPages";
 import { ShowcaseOptIn, ShowcasePublished, publishToShowcase, useShowcaseChoice } from "../showcase/ShowcaseOptIn";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -334,8 +335,10 @@ function Report({ r, prev, onRecheck }: { r: AuditResult; prev: AuditSnapshot | 
             </div>
           ))}
         </div>
-        <p className="mt-6 text-xs text-muted-foreground">Automated checks of the homepage HTML at {r.finalUrl}, plus Google PageSpeed Insights where available. Scores are indicators to prioritise work, not guarantees of rankings or sales. Report by EmmaForYou · emmaforyou.lovable.app</p>
+        <p className="mt-6 text-xs text-muted-foreground">Automated checks of the homepage HTML at {r.finalUrl}, plus Google PageSpeed Insights where available. Scores are indicators to prioritise work, not guarantees of rankings or sales. Report by EmmaForYou · www.emmaforyou.online</p>
       </div>
+
+      <AuditKeyPages r={r} />
 
       <Compare r={r} />
 

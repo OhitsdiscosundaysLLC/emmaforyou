@@ -20,6 +20,22 @@
 
 Tests: `tests/tools/logic.spec.ts`.
 
+## Dec 2026 (free-only phase)
+
+- **Website audit: "Check your key pages"** (`components/tools/AuditKeyPages.tsx`, `lib/audit-pages.ts`,
+  `POST /api/audit-pages`). After the homepage report, the visitor taps "Find my key pages": the server reads the
+  homepage links (nav/header links and service, pricing, contact, booking and product pages rank first; files, admin,
+  cart/login and other sites are skipped) and suggests five. The visitor ticks up to six or types their own paths
+  (validated in the browser and again on the server: same host only, `www.` ignored, no credentials). Each page gets 11
+  checks (loads, title, description, H1, noindex incl. `X-Robots-Tag`, canonical, viewport, image alt text, word count,
+  HTML weight, server response, plus mixed content) and titles repeated across pages are flagged. Downloads: a CSV fix
+  list (one row per check, formula-safe, opens in Excel/Sheets), a Markdown checklist (fixes first) and the raw JSON.
+  No AI, no paid API; every fetch goes through `net/safe-fetch` (DNS check, per-hop redirects, caps); a redirect to
+  another site isn't followed into it. Limits via `ai/guard.ts`: discovery 30/hour per visitor, checks 6/hour (600/150
+  global), refunded when nothing could be checked. Nothing is stored or published by this step.
+  Tests: `tests/tools/audit-pages.spec.ts` (32), browser flow `tests/browser/audit-pages.flow.mjs` (38, mocked APIs,
+  390 px and 1280 px, incl. downloads and axe).
+
 ## Content pages
 - **Knowledge base articles** — "Listen to this article" (browser voice, visitor's language, `speakLong` in `lib/use-voice.ts`)
   and a "Put this into practice" box linking each topic to its matching free tool.

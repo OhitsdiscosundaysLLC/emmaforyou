@@ -98,3 +98,17 @@ GitHub's licensing guidance: no detectable license = all rights reserved = not u
   ranges, DNS answers, redirect to 169.254.169.254, redirect loops, byte cap, timeout, HEAD).
   Residual risk: DNS rebinding between our check and the platform's own lookup — Vercel functions and Workers
   can't reach private networks, so this is defence in depth.
+- **2026-12-14 — browser test tooling (test-only, not in `package.json`)**: axe-core 4.11 (MPL-2.0, unmodified, no
+  dependencies), Playwright 1.57 (Apache-2.0) and Lighthouse 12 (Apache-2.0) are installed in a scratch folder
+  (`NODE_PATH=…`) when `tests/browser/*.mjs` run; nothing ships to visitors and nothing is paid. Where Playwright has no
+  build for the host OS (the Vercel Sandbox runs Ubuntu 26.04) `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64`
+  works, or set `CHROME_PATH` to an installed Chrome. Sandboxes used for network tests stay inside Vercel's free allowance.
+- **2026-12-14 — website audit, key pages step** (no new dependency): see `docs/tool-upgrades.md`. Reuses
+  `net/safe-fetch` and `ai/guard.ts` limits; rule-based only.
+- **Safe-fetch notes (2026-12-14)**: the DNS-over-HTTPS check fails open only when *both* resolvers (Cloudflare and
+  Google) are unreachable; any private answer always blocks. On Node (Vercel) the connection itself refuses private
+  addresses (`net/node-transport.ts`), so rebinding is also stopped at connect time; Cloudflare Workers (Lovable) have no
+  lookup hook, so there only the pre-check applies (Workers can't reach private networks anyway).
+- **PageSpeed (2026-12-13)**: `lib/pagespeed.ts` — keyless by default, optional `PAGESPEED_API_KEY`, 12 h cache
+  (`pagespeed_cache`), 30-minute pause after quota errors, lab (Lighthouse) and field (Chrome UX Report) kept apart, and
+  Google's own measurement time shown. No billing is needed or enabled.

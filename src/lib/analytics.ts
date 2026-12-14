@@ -63,6 +63,7 @@ export type AnalyticsEvent =
   | "assistant_qualified"
   | "assistant_qualify_start"
   | "audit_compare"
+  | "audit_pages"
   | "call_time_click"
   | "language_offer"
   | "plan_calendar_download"
