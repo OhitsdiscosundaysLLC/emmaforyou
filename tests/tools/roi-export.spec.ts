@@ -1,0 +1,21 @@
+/** ROI calculator: typed-number parsing and CSV export (lib/roi-export.ts). */
+import { parseNumberInput, roiMonthsCsv } from "@/lib/roi-export";
+import { calculateRoi, DEFAULT_ASSUMPTIONS } from "@/lib/roi-model";
+const R: [string, boolean, unknown?][] = [];
+const t = (n: string, ok: boolean, info?: unknown) => R.push([n, ok, info]);
+const P = parseNumberInput;
+t("empty field is allowed while typing (no snap to 0)", P("").value === null && P("").message === null);
+t("normal numbers", P("35").value === 35 && P("2.5").value === 2.5 && P("1,200,000").value === 1200000);
+t("above max uses max and says so", P("150", 0, 100).value === 100 && /highest value is 100/.test(P("150", 0, 100).message ?? ""));
+t("below min uses min and says so", P("-5", 0, 100).value === 0 && /lowest value is 0/.test(P("-5", 0).message ?? ""));
+t("text is rejected without changing the value", P("abc").value === null && P("abc").message === "Enter a number.");
+const r = calculateRoi({ monthlyEnquiries: 80, missedPercent: 35, closeRatePercent: 20, customerValue: 100 }, DEFAULT_ASSUMPTIONS, { monthlyFee: 50, setupFee: 0, months: 12 });
+const csv = roiMonthsCsv(r, "USD");
+const lines = csv.split("\r\n");
+t("CSV header names the currency", lines[0] === "﻿Month,Revenue today (USD),Projected revenue (USD),Extra revenue (USD),Cost (USD),Cumulative net (USD)");
+t("one row per month", lines.filter((l) => /^\d+,/.test(l)).length === r.months.length && r.months.length === 12);
+t("last row's cumulative net matches the model", lines[12].split(",")[5] === String(Math.round(r.months[11].cumulativeNet)), lines[12]);
+t("says it's an estimate, not a promise", csv.includes("Not a promise of results."));
+const failed = R.filter(([, o]) => !o);
+for (const [n, o, i] of R) console.log(`${o ? "PASS" : "FAIL"} ${n}${!o && i !== undefined ? ` :: ${JSON.stringify(i)}` : ""}`);
+console.log(`\n${R.length - failed.length}/${R.length} passed`); process.exit(failed.length ? 1 : 0);

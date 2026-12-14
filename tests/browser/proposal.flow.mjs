@@ -61,7 +61,7 @@ async function run(width) {
   await page.locator("form", { hasText: "Ready to go?" }).locator("input[inputmode=tel]").fill("+234 800 000 0000");
   await page.locator("form", { hasText: "Ready to go?" }).locator('input[type="checkbox"]').check();
   await page.getByRole("button", { name: "Accept proposal" }).click();
-  await page.getByText("Accepted").first().waitFor();
+  await page.getByText("Your acceptance is saved.").waitFor({ timeout: 15000 });
   t(`${tag} accepted (insert intercepted, nothing stored)`, inserts === 1);
   t(`${tag} no claim that Emmanuel was notified`, !(await page.getByText(/has been notified/).count()) && await page.getByText("Your acceptance is saved.").isVisible());
 

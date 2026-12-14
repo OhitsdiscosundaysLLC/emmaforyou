@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { parseNumberInput, roiMonthsCsv } from "@/lib/roi-export";
 import { SCENARIOS, decodeRoi, encodeRoi, scenarioAssumptions, type ScenarioId } from "@/lib/roi-share";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calculator, CheckCircle2, ChevronDown, Info, Link2, Loader2, Printer, RotateCcw, SlidersHorizontal, Wallet } from "lucide-react";
+import { Calculator, CheckCircle2, ChevronDown, FileSpreadsheet, Info, Link2, Loader2, Printer, RotateCcw, SlidersHorizontal, Wallet } from "lucide-react";
 import {
   ASSUMPTION_NOTES,
   CURRENCIES,
@@ -207,6 +208,11 @@ export default function RoiCalculator({ compact = false }: { compact?: boolean }
             <div className="no-print mt-5 flex flex-wrap gap-2" data-roi-share>
               <button type="button" onClick={shareLink} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"><Link2 className="h-3.5 w-3.5" aria-hidden="true" /> {linkCopied ? "Link copied" : "Copy link to this calculation"}</button>
               <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"><Printer className="h-3.5 w-3.5" aria-hidden="true" /> Save as PDF</button>
+              <button type="button" onClick={() => {
+                const href = URL.createObjectURL(new Blob([roiMonthsCsv(result, currency)], { type: "text/csv;charset=utf-8" }));
+                const a = Object.assign(document.createElement("a"), { href, download: `roi-estimate-${months}-months-${currency}.csv` });
+                document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(href), 2000);
+              }} className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"><FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" /> Month by month (CSV)</button>
             </div>
           )}
           {!compact && <RoiLeadForm result={result} industry={industry} currency={currency} months={months} monthlyFee={monthlyFee} enquiries={enquiries} closeRate={closeRate} customerValue={customerValue} />}
@@ -325,26 +331,41 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 function NumberField({ label, hint, value, onChange, min, max, prefix, suffix }: { label: string; hint?: string; value: number; onChange: (n: number) => void; min?: number; max?: number; prefix?: string; suffix?: string }) {
+  // Keep what the visitor types (so a field can be cleared and retyped); only valid numbers reach the calculation.
+  const id = useId();
+  const [text, setText] = useState(Number.isFinite(value) ? String(value) : "");
+  const [message, setMessage] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  useEffect(() => { if (!focused) setText(Number.isFinite(value) ? String(value) : ""); }, [value, focused]);
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
       <span className="roi-input flex items-center gap-1.5 focus-within:ring-2 focus-within:ring-ring">
         {prefix && <span className="text-muted-foreground">{prefix}</span>}
         <input
-          type="number"
+          type="text"
           inputMode="decimal"
           className="w-full min-w-0 bg-transparent outline-none tabular-nums"
-          value={Number.isFinite(value) ? value : ""}
-          min={min}
-          max={max}
+          value={text}
+          aria-invalid={Boolean(message)}
+          aria-describedby={message ? `${id}-msg` : undefined}
+          onFocus={() => setFocused(true)}
           onChange={(e) => {
-            const n = e.target.value === "" ? 0 : Number(e.target.value);
-            onChange(max !== undefined ? Math.min(max, Math.max(min ?? 0, n)) : Math.max(min ?? 0, n));
+            setText(e.target.value);
+            const r = parseNumberInput(e.target.value, min ?? 0, max);
+            setMessage(r.message);
+            if (r.value !== null) onChange(r.value);
+          }}
+          onBlur={() => {
+            setFocused(false);
+            const r = parseNumberInput(text, min ?? 0, max);
+            const v = r.value ?? (min ?? 0);
+            onChange(v); setText(String(v)); setMessage(null);
           }}
         />
         {suffix && <span className="text-muted-foreground">{suffix}</span>}
       </span>
-      {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+      {message ? <span id={`${id}-msg`} role="status" className="mt-1 block text-xs text-amber-700 dark:text-amber-300">{message}</span> : hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
     </label>
   );
 }

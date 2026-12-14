@@ -61,4 +61,11 @@ Tests: `tests/tools/logic.spec.ts`.
   `pricing-data` only). After accepting, the page no longer claims "Emmanuel has been notified" (the alert email is
   best-effort): it says the acceptance is saved and Emmanuel will message to confirm before any invoice.
   Tests: `tests/tools/proposal-tools.spec.ts` (13), `tests/browser/proposal.flow.mjs` (34, mocked API, insert intercepted).
+- **ROI calculator** — number fields keep what the visitor types (a field can be cleared and retyped; before, emptying
+  one snapped to 0 so typing "35" gave "035"), out-of-range values are explained ("The highest value is 100; using
+  100") and settle when leaving the field; new "Month by month (CSV)" download of the projection, labelled as an
+  estimate. Contrast fix for the assumption pills (violet on lilac was 3.9:1). Tests: `tests/tools/roi-export.spec.ts`
+  (9), `tests/browser/roi.flow.mjs` (16).
+- **Accent text, site-wide** — the 25 CSS rules that coloured TEXT with the brand violet now use `--emma-violet-text`
+  (see the accessible accent text block at the end of `styles.css`); borders, fills and buttons keep `--emma-violet`.
 
