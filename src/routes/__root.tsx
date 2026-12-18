@@ -53,6 +53,7 @@ export const Route = createRootRoute({
       { title: "EmmaForYou — AI Automation, Websites & Digital Growth Agency" },
       { name: "description", content: ORG_DESCRIPTION },
       { name: "author", content: "EmmaForYou" },
+      { name: "seoclerks-verify", content: "816a3fad0624a3a9832d0a54a4af4299" },
       { name: "theme-color", content: "#0b0d24" },
       { name: "format-detection", content: "telephone=no" },
       ...VERIFICATION_META,
